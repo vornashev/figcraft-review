@@ -1,0 +1,49 @@
+{
+  "product": {
+    "No": "68",
+    "Product Type": "Freelancer Platform",
+    "Keywords": "freelancer, platform",
+    "Primary Style Recommendation": "Flat Design + Minimalism & Swiss Style",
+    "Secondary Styles": "Vibrant & Block-based , Micro-interactions",
+    "Landing Page Pattern": "Feature-Rich Showcase + Conversion",
+    "Dashboard Style (if applicable)": "Marketplace Analytics",
+    "Color Palette Focus": "Professional Blue + Success Green + Neutral",
+    "Key Considerations": "Profile creation. Portfolio. Skill matching. Messaging. Payment. Reviews. Project management."
+  },
+  "palette": {
+    "No": "68",
+    "Product Type": "Freelancer Platform",
+    "Primary": "#6366F1",
+    "On Primary": "#000000",
+    "Secondary": "#818CF8",
+    "On Secondary": "#0F172A",
+    "Accent": "#16A34A",
+    "On Accent": "#000000",
+    "Background": "#EEF2FF",
+    "Foreground": "#312E81",
+    "Card": "#FFFFFF",
+    "Card Foreground": "#312E81",
+    "Muted": "#EBEFF9",
+    "Muted Foreground": "#475569",
+    "Border": "#C7D2FE",
+    "Destructive": "#DC2626",
+    "On Destructive": "#FFFFFF",
+    "Ring": "#6366F1",
+    "Notes": "Creative indigo + hire green [Accent adjusted from #22C55E]"
+  },
+  "reasoning": {
+    "No": "68",
+    "UI_Category": "Freelancer Platform",
+    "Recommended_Pattern": "Feature-Rich + Conversion",
+    "Style_Priority": "Flat Design + Minimalism & Swiss Style",
+    "Color_Mood": "Professional Blue + Success Green",
+    "Typography_Mood": "Clear + Professional typography",
+    "Key_Effects": "Skill match animations + Review reveals",
+    "Decision_Rules": "{\"must_have\":[\"constraint:portfolio-display\",\"constraint:skill-matching\"]}",
+    "Anti_Patterns": "Poor profiles + No reviews",
+    "Severity": "HIGH",
+    "Reasoning": "",
+    "Confidence": ""
+  },
+  "landing_pattern": null
+}

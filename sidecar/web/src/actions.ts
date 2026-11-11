@@ -1,4 +1,5 @@
 // What the page does: sending, the queue, remarks, skills, files, the server's events and the keys.
+import {lang, t} from "./i18n";
 import {api, type Chat, type Comment, type Lane, type Message, type Seg, type ServerState, type Skill, type VariantSettings} from "./api";
 import * as ed from "./composer";
 import {CATEGORIES, EXCLUSIVE, GROUPS, REMARKS, SOURCE, commentChip, layerChip, originName, originOf, plural, remarkChip, short, skillChip} from "./lib/format";
@@ -58,12 +59,12 @@ const sendBody = (segs: Seg[]) => {
 const sent = (chat: Chat) => set({chat, draftSkills: null, draftAuto: true, times: 1});  // ×N is for one message
 export function clearDraft() { draftEpoch++; set({uploads: 0, failed: []}); ed.clearEditor(); }
 export async function send() {
-  if (get().uploads) return toast("Дождись загрузки файлов");
+  if (get().uploads) return toast(t("Дождись загрузки файлов"));
   const segs = ed.segments();
   if (!segs.length) return;
-  const t = get().target;
-  if (t) {  // VF: into one variant's lane — beside the run's other lanes, so never queued
-    try { set({chat: await laneAct({run: t.run, n: t.n, kind: "more", segments: segs}), target: null}); clearDraft(); } catch (err) { fail(err); }
+  const lane = get().target;
+  if (lane) {  // VF: into one variant's lane — beside the run's other lanes, so never queued
+    try { set({chat: await laneAct({run: lane.run, n: lane.n, kind: "more", segments: segs}), target: null}); clearDraft(); } catch (err) { fail(err); }
     return;
   }
   if (running()) {
@@ -76,7 +77,7 @@ export async function send() {
 }
 export const stop = () => { set({escArmed: false}); return api("/api/stop", {chat: get().chat!.id}).catch(fail); };
 // a broken turn goes on in the same chat: the agent keeps what it did
-export const continueTurn = () => handoff([{kind: "text", text: "Продолжи с того места, где остановился: не повторяй сделанное"}]);
+export const continueTurn = () => handoff([{kind: "text", text: t("Продолжи с того места, где остановился: не повторяй сделанное")}]);
 export const unqueue = (k: number) => set((s) => ({queued: {...s.queued, [s.chat!.id]: s.queued[s.chat!.id].filter((_, i) => i !== k)}}));
 let flushing = false;
 export async function flushQueue() {  // the next queued message once no agent works in this file
@@ -99,20 +100,20 @@ export function newChat() {
 }
 // A chat whose context grew big goes on in a new one: its last answer, which says what was done, opens the draft.
 export function freshChat(msg: Message) {
-  const title = get().chat?.title || "чата";
+  const title = get().chat?.title || t("чата");
   const said = (msg.parts || []).filter((p) => p.kind === "text").map((p) => (p as {text: string}).text).join("\n").trim();
   newChat();
-  ed.insertText(`Продолжаем «${short(title, 60)}». Что сделано в прошлом чате:\n${short(said, 2000)}\n\nДальше: `);
+  ed.insertText(t("Продолжаем «{0}». Что сделано в прошлом чате:\n{1}\n\nДальше: ", {0: short(title, 60), 1: short(said, 2000)}));
 }
 export async function openChat(id: string) {
   try { set({chat: await api("/api/chat?id=" + id), view: "chat", menu: null, target: null}); ed.editor().focus(); } catch (err) { fail(err); }
 }
 // Deleting waits while «Вернуть» is on screen; only then does the server forget the chat.
 export function deleteChat(id: string) {
-  const s = get(), title = s.S.chats.find((c) => c.id === id)?.title || "Чат", wasOpen = s.chat?.id === id;
+  const s = get(), title = s.S.chats.find((c) => c.id === id)?.title || t("Чат"), wasOpen = s.chat?.id === id;
   set((st) => ({gone: [...st.gone, id], chat: wasOpen ? null : st.chat, menu: null}));
   const timer = setTimeout(() => api("/api/delete", {chat: id}).catch(fail).finally(() => set((st) => ({gone: st.gone.filter((x) => x !== id)}))), 6000);
-  toast(`Чат «${short(title, 32)}» удалён`, {action: ["Вернуть", () => {
+  toast(t("Чат «{0}» удалён", {0: short(title, 32)}), {action: [t("Вернуть"), () => {
     clearTimeout(timer);
     set((st) => ({gone: st.gone.filter((x) => x !== id)}));
     if (wasOpen) openChat(id);
@@ -131,9 +132,9 @@ export async function copyChat(id: string) {  // the conversation as Markdown: w
     const said = (m: Chat["messages"][number]) => m.role === "user"
       ? (m.segments || [{kind: "text", text: m.text}]).map((x) => x.kind === "text" ? x.text : x.label ? `[${x.label}]` : "").join("")
       : (m.parts || []).filter((x) => x.kind === "text").map((x) => x.text).join("\n\n");
-    const md = `# ${c.title}\n\n` + c.messages.map((m) => `**${m.role === "user" ? "Вы" : "Агент"}:** ${said(m)}`).join("\n\n") + "\n";
+    const md = `# ${c.title}\n\n` + c.messages.map((m) => `**${m.role === "user" ? t("Вы") : t("Агент")}:** ${said(m)}`).join("\n\n") + "\n";
     await navigator.clipboard.writeText(md);
-    toast("Чат скопирован как Markdown", {tone: "ok"});
+    toast(t("Чат скопирован как Markdown"), {tone: "ok"});
   } catch (err) { fail(err); }
 }
 
@@ -146,8 +147,8 @@ export function copyMessage(segs: Seg[]) {
   document.addEventListener("copy", put);
   const ok = document.execCommand("copy");  // the copy event is the only way to put a type of our own on the clipboard
   document.removeEventListener("copy", put);
-  if (ok) toast("Сообщение скопировано", {tone: "ok"});
-  else navigator.clipboard.writeText(plain).then(() => toast("Скопирован текст сообщения", {tone: "ok"}), fail);
+  if (ok) toast(t("Сообщение скопировано"), {tone: "ok"});
+  else navigator.clipboard.writeText(plain).then(() => toast(t("Скопирован текст сообщения"), {tone: "ok"}), fail);
 }
 
 // ---- an empty chat: three ways to start, or anything else in the input ----
@@ -157,12 +158,12 @@ export function startChoices(s = get()) {
   const w = waiting(s).length + answered(s).length;
   const sel = (s.S.selection || []).filter((n) => !n.more);
   return [
-    {title: "Пройти по замечаниям", desc: open || w ? `${open} открыто · ${w} ждёт ответа` : "Открытых замечаний нет — агент проверит файл",
-     segs: (): Seg[] => [REMARKS, {kind: "text", text: " Поправь макет по открытым замечаниям"}]},
-    {title: "Проверить выделенное", desc: sel.length ? `Выделено: ${short(sel[0].name, 28)}${sel.length > 1 ? ` +${sel.length - 1}` : ""}` : "Ничего не выделено — агент спросит, что смотреть",
-     segs: (): Seg[] => [{kind: "text", text: "Проверь выделенное: что не так и что поправить "}, ...sel.map(layerChip)]},
-    {title: "Привести к токенам", desc: "Цвета и тексты — к переменным и стилям файла",
-     segs: (): Seg[] => [{kind: "text", text: "Приведи цвета и тексты к переменным и стилям файла "}, ...sel.map(layerChip)]},
+    {title: t("Пройти по замечаниям"), desc: open || w ? t("{open} открыто · {w} ждёт ответа", {open, w}) : t("Открытых замечаний нет — агент проверит файл"),
+     segs: (): Seg[] => [REMARKS, {kind: "text", text: t(" Поправь макет по открытым замечаниям")}]},
+    {title: t("Проверить выделенное"), desc: sel.length ? t("Выделено: {0}{1}", {0: short(sel[0].name, 28), 1: sel.length > 1 ? ` +${sel.length - 1}` : ""}) : t("Ничего не выделено — агент спросит, что смотреть"),
+     segs: (): Seg[] => [{kind: "text", text: t("Проверь выделенное: что не так и что поправить ")}, ...sel.map(layerChip)]},
+    {title: t("Привести к токенам"), desc: t("Цвета и тексты — к переменным и стилям файла"),
+     segs: (): Seg[] => [{kind: "text", text: t("Приведи цвета и тексты к переменным и стилям файла ")}, ...sel.map(layerChip)]},
   ];
 }
 export const startShown = (s = get()) => s.view === "chat" && !s.settingsOpen && !s.library && !s.start.off && !s.chat?.messages?.length && !ed.filled();
@@ -186,12 +187,12 @@ export async function loadRemarks() {
 }
 export const act = (num: number, action: string, text?: string) => api("/api/remark", {num, action, text}).catch(fail);
 export const actComment = (id: number, action: string, text?: string) => api("/api/comment", {id, action, text}).catch(fail);
-export const fixComment = (c: Comment) => handoff([commentChip(c), {kind: "text", text: " Поправь по этому комментарию"}]);
+export const fixComment = (c: Comment) => handoff([commentChip(c), {kind: "text", text: t(" Поправь по этому комментарию")}]);
 export function showRemarks() { set({view: "remarks", menu: null}); loadRemarks(); }
-export async function handoff(segs: Seg[] = [REMARKS, {kind: "text", text: " Поправь макет по открытым замечаниям"}]) {  // to the agent, in the current chat of this file or a new one
+export async function handoff(segs: Seg[] = [REMARKS, {kind: "text", text: t(" Поправь макет по открытым замечаниям")}]) {  // to the agent, in the current chat of this file or a new one
   try { sent(await api("/api/send", sendBody(segs))); set({view: "chat"}); } catch (err) { fail(err); }
 }
-export const fixRemark = (n: number) => { const r = get().R.list.find((x) => x.num === n); if (r) handoff([remarkChip(r), {kind: "text", text: " Поправь это замечание"}]); };
+export const fixRemark = (n: number) => { const r = get().R.list.find((x) => x.num === n); if (r) handoff([remarkChip(r), {kind: "text", text: t(" Поправь это замечание")}]); };
 export function askRemark(n: number) {  // the remark into the input, for a question of one's own
   const r = get().R.list.find((x) => x.num === n);
   if (!r) return;
@@ -200,7 +201,7 @@ export function askRemark(n: number) {  // the remark into the input, for a ques
 }
 export function remarkOrder(s = get()) {
   const by = (st: string[]) => s.R.list.filter((r) => st.includes(r.status));
-  const groups = ([["open", "Открыто", by(["open"])], ["question", "Ждёт вашего ответа", by(["question"])], ["review", "Проверь", by(["review"])]] as const)
+  const groups = ([["open", t("Открыто"), by(["open"])], ["question", t("Ждёт вашего ответа"), by(["question"])], ["review", t("Проверь"), by(["review"])]] as const)
     .filter(([k, , list]) => list.length && (s.R.filter === "all" || s.R.filter === k));
   return {groups, order: groups.flatMap(([, , list]) => list), closed: by(["done", "rejected"]), by};
 }
@@ -363,16 +364,16 @@ export async function addFile(file: File) {
   const epoch = draftEpoch, image = file.type.startsWith("image/");
   set((s) => ({uploads: s.uploads + 1}));
   try {
-    const data = await new Promise<string>((ok, no) => { const f = new FileReader(); f.onload = () => ok(f.result as string); f.onerror = () => no(new Error("Не удалось прочитать файл")); f.readAsDataURL(file); });
+    const data = await new Promise<string>((ok, no) => { const f = new FileReader(); f.onload = () => ok(f.result as string); f.onerror = () => no(new Error(t("Не удалось прочитать файл"))); f.readAsDataURL(file); });
     const up = await api("/api/upload", {data, type: file.type, name: file.name || ""});
     if (epoch !== draftEpoch) return;
     if (image) {
       const used = [...(get().chat?.messages || []).flatMap((m) => m.segments || []), ...ed.segments()].filter((s) => s.kind === "image");
       const n = Math.max(0, ...used.map((s, i) => +(s.label?.match(/\d+$/)?.[0] || i + 1))) + 1;
-      ed.insertChips([{kind: "image", path: up.path, label: `Картинка ${n}`, icon: "image", title: file.name || "Вставленная картинка"}]);
-    } else ed.insertChips([{kind: "file", path: up.path, label: file.name || "файл", size: up.size ?? file.size, icon: "attach", title: file.name}]);
+      ed.insertChips([{kind: "image", path: up.path, label: t("Картинка {n}", {n}), icon: "image", title: file.name || t("Вставленная картинка")}]);
+    } else ed.insertChips([{kind: "file", path: up.path, label: file.name || t("файл"), size: up.size ?? file.size, icon: "attach", title: file.name}]);
   } catch (err) {
-    if (epoch === draftEpoch) { set((s) => ({failed: [...s.failed, {file, error: (err as Error).message || "Связь оборвалась"}]})); fail(err); }
+    if (epoch === draftEpoch) { set((s) => ({failed: [...s.failed, {file, error: (err as Error).message || t("Связь оборвалась")}]})); fail(err); }
   } finally { if (epoch === draftEpoch) set((s) => ({uploads: Math.max(0, s.uploads - 1)})); }
 }
 export function addFiles(dt: {files?: FileList | File[] | null} | null) {
@@ -393,11 +394,11 @@ export const openViewer = (pics: Seg[], index: number) => set({menu: null, slash
 // ---- the plus menu's tasks ----
 
 export function insertTask(a: "vars" | "design") {
-  if (a === "vars") { ed.focusAtCaret(); ed.insertText("Сделай 2–3 варианта по variations.md: другой визуальный язык, те же сценарии и состояния. Что поменять: "); return; }
+  if (a === "vars") { ed.focusAtCaret(); ed.insertText(t("Сделай 2–3 варианта по variations.md: другой визуальный язык, те же сценарии и состояния. Что поменять: ")); return; }
   clearDraft(); ed.editor().focus();
   ed.insertText(get().S.designMd?.exists
-    ? "Обнови DESIGN.md по product-context.md: что изменилось в продукте и макете. "
-    : "Составь DESIGN.md для этого проекта по product-context.md: посмотри макет и файлы проекта, неизвестное отметь TODO с вопросом.");
+    ? t("Обнови DESIGN.md по product-context.md: что изменилось в продукте и макете. ")
+    : t("Составь DESIGN.md для этого проекта по product-context.md: посмотри макет и файлы проекта, неизвестное отметь TODO с вопросом."));
 }
 export function insertMention() { ed.focusAtCaret(); ed.insertText(" @"); ed.updateMention(); }
 // ×N: the orchestrator and the lanes are kept for every chat; a lane left unset draws with the orchestrator's agent
@@ -414,7 +415,7 @@ export function aimAt(t: State["target"]) {  // «Доработать»: the ne
 }
 export function mixDraft(lanes: {n: number; title: string}[]) {  // «Смешать…»: the orchestrator gets what to take from where
   ed.clearEditor();
-  ed.insertText(`Смешай варианты в новой рамке: ${lanes.map((l) => `из ${l.n} «${l.title}» — …`).join("; ")}`);
+  ed.insertText(t("Смешай варианты в новой рамке: {0}", {0: lanes.map((l) => t("из {n} «{title}» — …", {n: l.n, title: l.title})).join("; ")}));
   set({target: null});
   ed.editor().focus();
 }
@@ -456,6 +457,7 @@ export function connect() {
     const e = JSON.parse(m.data), s = get();
     if (e.type === "state") {
       const next: ServerState = e.state;
+      if (next.lang && next.lang !== lang && !new URLSearchParams(location.search).has("lang")) return location.reload();  // texts are read once
       const docChanged = s.S.doc.path !== next.doc.path;
       if (s.S.settings.agent) next.settings = {...next.settings, agent: s.S.settings.agent, model: s.S.settings.model};
       next.selection ||= [];
@@ -524,6 +526,6 @@ function chatsKeys(e: KeyboardEvent) {  // ↑ ↓ through the remarks and the c
 }
 export const remarksCount = () => {
   const s = get(), open = s.R.list.filter((r) => r.status === "open").length + s.R.comments.filter((c) => !c.answered).length;
-  return `${open} открыто · ${waiting(s).length + answered(s).length} ждёт ответа`;
+  return t("{open} открыто · {1} ждёт ответа", {open, 1: waiting(s).length + answered(s).length});
 };
 export const pinnedCount = () => plural(pinned().length, ["закреплён", "закреплено", "закреплено"]);

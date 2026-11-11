@@ -1,0 +1,60 @@
+{
+  "product": {
+    "No": "139",
+    "Product Type": "Gift & Wishlist",
+    "Keywords": "gift, wishlist, present, birthday, occasion, registry, idea, shop, list, share, surprise",
+    "Primary Style Recommendation": "Vibrant & Block-based + Soft UI Evolution",
+    "Secondary Styles": "Claymorphism , Flat Design",
+    "Landing Page Pattern": "Minimal & Direct + Conversion",
+    "Dashboard Style (if applicable)": "N/A - List focused",
+    "Color Palette Focus": "Celebration warm pink/gold/red + category colors + surprise accent",
+    "Key Considerations": "Add from any URL. Price range filter. Reserved-by-others system. Occasion calendar. Collaborative list. Surprise mode."
+  },
+  "palette": {
+    "No": "139",
+    "Product Type": "Gift & Wishlist",
+    "Primary": "#DC2626",
+    "On Primary": "#FFFFFF",
+    "Secondary": "#D97706",
+    "On Secondary": "#000000",
+    "Accent": "#EC4899",
+    "On Accent": "#000000",
+    "Background": "#FFF1F2",
+    "Foreground": "#0F172A",
+    "Card": "#FFFFFF",
+    "Card Foreground": "#0F172A",
+    "Muted": "#FCF1F1",
+    "Muted Foreground": "#475569",
+    "Border": "#FAE4E4",
+    "Destructive": "#DC2626",
+    "On Destructive": "#FFFFFF",
+    "Ring": "#DC2626",
+    "Notes": "Gift red + gold + surprise pink"
+  },
+  "reasoning": {
+    "No": "139",
+    "UI_Category": "Gift & Wishlist",
+    "Recommended_Pattern": "Minimal & Direct + Conversion",
+    "Style_Priority": "Vibrant & Block-based + Soft UI Evolution",
+    "Color_Mood": "Celebration warm pink/gold/red + category colors + surprise accent",
+    "Typography_Mood": "Energetic + Bold + Large",
+    "Key_Effects": "Large section gaps 48px+ + Color shift hover + Scroll-snap",
+    "Decision_Rules": "{\"if_conversion_focused\":[\"constraint:add-urgency-colors\"]}",
+    "Anti_Patterns": "Muted colors + Low energy",
+    "Severity": "HIGH",
+    "Reasoning": "",
+    "Confidence": ""
+  },
+  "landing_pattern": {
+    "No": "5",
+    "Pattern Name": "Funnel (3-Step Conversion)",
+    "Keywords": "funnel, conversion, conversion-optimized, conversion optimized, steps, wizard, onboarding",
+    "Section Order": "Hero > Step 1 (problem) > Step 2 (solution) > Step 3 (action) > CTA progression",
+    "Primary CTA Placement": "Each step: mini-CTA. Final: main CTA",
+    "Color Strategy": "Step colors: 1 (Red/Problem), 2 (Orange/Process), 3 (Green/Solution). CTA: Brand color",
+    "Recommended Effects": "Step number animations, progress bar fill, step transitions smooth scroll",
+    "Conversion Optimization": "Progressive disclosure. Show only essential info per step. Use progress indicators. Multiple CTAs.",
+    "Pattern ID": "funnel-3-step-conversion",
+    "Aliases": "Conversion + Feature-Rich|Conversion-Optimized|Conversion-Optimized + Feature-Rich|Feature-Rich + Conversion|Hero-Centric + Conversion|Minimal & Direct + Conversion|Minimal + Conversion"
+  }
+}

@@ -1,17 +1,18 @@
 //! The review without FigCraft: labels, statuses and the widget's layers. Matches agent/review.py.
 //!
 //! A label is `#N · text` (text may run over several lines), then `↳ Author: reply` lines. The
-//! status is the annotation's category.
+//! status is the annotation's category, named in Russian or English: both are read.
 
+use crate::i18n::{self, Lang, fill, tr};
 use figcraft_plugin_sdk::{Value, json};
 
-/// (key, category name, colour).
-pub const STATUSES: [(&str, &str, &str); 5] = [
-    ("open", "Открыто", "#F7768E"),
-    ("question", "Вопрос", "#E0AF68"),
-    ("done", "Готово", "#9ECE6A"),
-    ("rejected", "Отклонено", "#737AA2"),
-    ("review", "Проверь", "#7DCFFF"),
+/// (key, Russian category name, English one, colour).
+pub const STATUSES: [(&str, &str, &str, &str); 5] = [
+    ("open", "Открыто", "Open", "#F7768E"),
+    ("question", "Вопрос", "Question", "#E0AF68"),
+    ("done", "Готово", "Done", "#9ECE6A"),
+    ("rejected", "Отклонено", "Rejected", "#737AA2"),
+    ("review", "Проверь", "Check", "#7DCFFF"),
 ];
 
 /// Rows the widget draws at most (each is up to 6 layers of the 256 a widget may have).
@@ -81,16 +82,31 @@ pub fn build(n: &Note) -> String {
     s
 }
 
+/// The status a category names, in either language.
 pub fn status_by_name(category: Option<&str>) -> Option<&'static str> {
-    STATUSES.iter().find(|(_, name, _)| Some(*name) == category).map(|(key, _, _)| *key)
+    STATUSES.iter().find(|(_, ru, en, _)| category == Some(*ru) || category == Some(*en)).map(|(key, ..)| *key)
 }
 
-pub fn status_name(key: &str) -> &'static str {
-    STATUSES.iter().find(|(k, _, _)| *k == key).map_or(STATUSES[0].1, |(_, name, _)| name)
+/// The language a category name is in.
+pub fn name_lang(category: &str) -> Option<Lang> {
+    STATUSES.iter().find_map(|(_, ru, en, _)| {
+        if category == *ru {
+            Some(Lang::Ru)
+        } else if category == *en {
+            Some(Lang::En)
+        } else {
+            None
+        }
+    })
+}
+
+pub fn status_name(key: &str, lang: Lang) -> &'static str {
+    let s = STATUSES.iter().find(|(k, ..)| *k == key).unwrap_or(&STATUSES[0]);
+    if lang == Lang::Ru { s.1 } else { s.2 }
 }
 
 pub fn status_color(key: &str) -> &'static str {
-    STATUSES.iter().find(|(k, _, _)| *k == key).map_or(STATUSES[0].2, |(_, _, c)| c)
+    STATUSES.iter().find(|(k, ..)| *k == key).map_or(STATUSES[0].3, |s| s.3)
 }
 
 pub fn closed(status: Option<&str>) -> bool {
@@ -144,36 +160,30 @@ pub fn toggled(status: Option<&str>) -> &'static str {
 }
 
 /// `3 замечания · 1 готово`.
-pub fn summary(rs: &[Remark]) -> String {
+pub fn summary(rs: &[Remark], lang: Lang) -> String {
     let n = rs.len();
     if n == 0 {
-        return "Замечаний нет".into();
+        return tr(lang, "Замечаний нет").into();
     }
-    let word = match (n % 10, n % 100) {
-        (_, 11..=14) => "замечаний",
-        (1, _) => "замечание",
-        (2..=4, _) => "замечания",
-        _ => "замечаний",
-    };
-    let mut s = format!("{n} {word}");
+    let mut s = i18n::remarks(lang, n);
     let done = rs.iter().filter(|r| closed(r.status)).count();
     if done > 0 {
-        s.push_str(&format!(" · {done} готово"));
+        s.push_str(&fill(tr(lang, " · {} готово"), &[&done]));
     }
     let asked = rs.iter().filter(|r| r.status == Some("question")).count();
     if asked > 0 {
-        s.push_str(&format!(" · {asked} с вопросом"));
+        s.push_str(&fill(tr(lang, " · {} с вопросом"), &[&asked]));
     }
     let review = rs.iter().filter(|r| r.status == Some("review")).count();
     if review > 0 {
-        s.push_str(&format!(" · {review} проверить"));
+        s.push_str(&fill(tr(lang, " · {} проверить"), &[&review]));
     }
     s
 }
 
 /// A reply as shown: `ask --option`'s «вопрос · варианты: 1) A; 2) B» becomes «вопрос — A / B».
 pub fn reply_text(t: &str) -> String {
-    match t.split_once(" · варианты: ") {
+    match i18n::OPTIONS.iter().find_map(|m| t.split_once(m)) {
         Some((q, opts)) => {
             let opts: Vec<&str> = opts.split("; ").map(|o| o.split_once(") ").map_or(o, |(_, x)| x)).collect();
             format!("{q} — {}", opts.join(" / "))
@@ -263,7 +273,7 @@ fn row(r: &Remark, pages: bool) -> Value {
     ];
     if let Some((a, t)) = r.note.replies.last() {
         texts.push(json!({"type": "text", "name": "Reply", "text": short(&format!("↳ {a}: {}", reply_text(t)), 160), "size": 10,
-                          "color": if status == "question" { STATUSES[1].2 } else { DIM }, "width": 368}));
+                          "color": if status == "question" { STATUSES[1].3 } else { DIM }, "width": 368}));
     }
     json!({"type": "frame", "name": format!("#{}", r.note.num.unwrap_or(0)), "target": format!("o.{}.{}", r.layer, r.page),
            "layout": "horizontal", "gap": 10, "align": "min", "padding": 10, "radius": 8, "fill": ROW,
@@ -271,7 +281,7 @@ fn row(r: &Remark, pages: bool) -> Value {
 }
 
 /// The widget: the document's remarks, open ones first (closed ones only with `show_done`).
-pub fn view(rs: &[Remark], show_done: bool, title: &str) -> Value {
+pub fn view(rs: &[Remark], show_done: bool, title: &str, lang: Lang) -> Value {
     let pages = rs.iter().map(|r| r.page).collect::<std::collections::BTreeSet<_>>().len() > 1;
     let shown: Vec<&Remark> = ordered(rs).into_iter().filter(|r| show_done || !closed(r.status)).collect();
     let done = rs.iter().filter(|r| closed(r.status)).count();
@@ -279,29 +289,29 @@ pub fn view(rs: &[Remark], show_done: bool, title: &str) -> Value {
         json!({"type": "frame", "name": "Header", "layout": "horizontal", "gap": 8, "align": "center", "children": [
             {"type": "frame", "name": "Heading", "layout": "vertical", "gap": 2, "width": 260, "align": "min", "children": [
                 {"type": "text", "name": "Title", "text": short(title, 32), "size": 13, "bold": true, "color": TEXT},
-                {"type": "text", "name": "Summary", "text": summary(rs), "size": 11, "color": FAINT},
+                {"type": "text", "name": "Summary", "text": summary(rs, lang), "size": 11, "color": FAINT},
             ]},
-            chip("done", &if show_done { "Скрыть готовые".to_string() } else { format!("Готовые {done}") }, show_done),
+            chip("done", &if show_done { tr(lang, "Скрыть готовые").to_string() } else { fill(tr(lang, "Готовые {}"), &[&done]) }, show_done),
             chip("refresh", "↻", false),
         ]}),
     ];
     children.extend(shown.iter().take(MAX_ROWS).map(|r| row(r, pages)));
     if shown.len() > MAX_ROWS {
         children.push(
-            json!({"type": "text", "text": format!("и ещё {}", shown.len() - MAX_ROWS), "size": 10, "color": FAINT}),
+            json!({"type": "text", "text": fill(tr(lang, "и ещё {}"), &[&(shown.len() - MAX_ROWS)]), "size": 10, "color": FAINT}),
         );
     }
     if shown.is_empty() {
         let empty = if rs.is_empty() {
-            "Выделите слой и нажмите SUPER+ALT+N или откройте «Замечание…»"
+            tr(lang, "Выделите слой и нажмите SUPER+ALT+N или откройте «Замечание…»")
         } else {
-            "Все замечания закрыты"
+            tr(lang, "Все замечания закрыты")
         };
         children
             .push(json!({"type": "text", "name": "Empty", "text": empty, "size": 12, "color": FAINT, "width": 408}));
     }
     children.push(
-        json!({"type": "text", "name": "Hint", "text": "SUPER+ALT+A — скопировать для агента · клик по номеру — готово",
+        json!({"type": "text", "name": "Hint", "text": tr(lang, "SUPER+ALT+A — скопировать для агента · клик по номеру — готово"),
                          "size": 10, "color": FAINT, "width": 408}),
     );
     json!({"type": "frame", "name": "Review", "layout": "vertical", "gap": 8, "padding": 14, "radius": 12, "width": 436, "align": "min",
@@ -316,6 +326,15 @@ mod tests {
     fn replies_with_options() {
         assert_eq!(reply_text("Какой размер? · варианты: 1) 16; 2) 18"), "Какой размер? — 16 / 18");
         assert_eq!(reply_text("увеличил до 16"), "увеличил до 16");
+        assert_eq!(reply_text("Which size? · options: 1) 16; 2) 18"), "Which size? — 16 / 18");
+    }
+
+    #[test]
+    fn statuses_in_both_languages() {
+        assert_eq!((status_by_name(Some("Проверь")), status_by_name(Some("Check"))), (Some("review"), Some("review")));
+        assert_eq!(status_by_name(Some("Другое")), None);
+        assert_eq!((name_lang("Готово"), name_lang("Done"), name_lang("x")), (Some(Lang::Ru), Some(Lang::En), None));
+        assert_eq!((status_name("open", Lang::Ru), status_name("open", Lang::En)), ("Открыто", "Open"));
     }
 
     fn r(num: Option<u64>, status: Option<&'static str>) -> Remark {
@@ -355,8 +374,12 @@ mod tests {
             rs.iter().map(|r| (r.note.num, r.status)).collect::<Vec<_>>(),
             vec![(Some(2), Some("open")), (Some(4), Some("done")), (Some(5), Some("open"))]
         );
-        assert_eq!(summary(&rs), "3 замечания · 1 готово");
-        assert_eq!((summary(&rs[..1]), summary(&[])), ("1 замечание".to_string(), "Замечаний нет".to_string()));
+        assert_eq!(summary(&rs, Lang::Ru), "3 замечания · 1 готово");
+        assert_eq!(summary(&rs, Lang::En), "3 remarks · 1 done");
+        assert_eq!(
+            (summary(&rs[..1], Lang::Ru), summary(&[], Lang::Ru), summary(&[], Lang::En)),
+            ("1 замечание".to_string(), "Замечаний нет".to_string(), "No remarks".to_string())
+        );
         assert_eq!(
             ordered(&rs).iter().map(|r| r.note.num).collect::<Vec<_>>(),
             vec![Some(2), Some(5), Some(4)],
@@ -381,9 +404,10 @@ mod tests {
                 .map_or(0, |c| c.iter().filter(|c| c["target"].as_str().is_some_and(|t| t.starts_with("o."))).count())
         };
         let rs = vec![r(Some(1), Some("open")), r(Some(2), Some("done"))];
-        assert_eq!((rows(&view(&rs, false, "design")), rows(&view(&rs, true, "design"))), (1, 2));
+        assert_eq!((rows(&view(&rs, false, "design", Lang::Ru)), rows(&view(&rs, true, "design", Lang::Ru))), (1, 2));
         let many: Vec<Remark> = (1..=40).map(|n| r(Some(n), Some("open"))).collect();
-        assert_eq!(rows(&view(&many, false, "design")), MAX_ROWS);
+        assert_eq!(rows(&view(&many, false, "design", Lang::En)), MAX_ROWS);
+        assert_eq!(view(&rs, false, "design", Lang::En)["children"][0]["children"][1]["children"][0]["text"], "Done 1");
         assert_eq!(row(&rs[1], false)["children"][0]["children"][0]["text"], "✓");
         assert_eq!(row(&rs[0], false)["children"][0]["children"][0]["text"], "1");
         assert_eq!(

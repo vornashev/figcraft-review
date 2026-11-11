@@ -1,0 +1,60 @@
+{
+  "product": {
+    "No": "2",
+    "Product Type": "Micro SaaS",
+    "Keywords": "indie, micro-saas, niche, solo, bootstrap, micro, side-project, solopreneur, small-team, indie-hacker, product-hunt",
+    "Primary Style Recommendation": "Flat Design + Vibrant & Block-based",
+    "Secondary Styles": "Motion-Driven , Micro-interactions",
+    "Landing Page Pattern": "Minimal & Direct + Demo",
+    "Dashboard Style (if applicable)": "Executive Dashboard",
+    "Color Palette Focus": "Vibrant primary + white space",
+    "Key Considerations": "Keep simple, show product quickly. Speed is key."
+  },
+  "palette": {
+    "No": "2",
+    "Product Type": "Micro SaaS",
+    "Primary": "#6366F1",
+    "On Primary": "#000000",
+    "Secondary": "#818CF8",
+    "On Secondary": "#0F172A",
+    "Accent": "#059669",
+    "On Accent": "#000000",
+    "Background": "#F5F3FF",
+    "Foreground": "#1E1B4B",
+    "Card": "#FFFFFF",
+    "Card Foreground": "#1E1B4B",
+    "Muted": "#EBEFF9",
+    "Muted Foreground": "#475569",
+    "Border": "#E0E7FF",
+    "Destructive": "#DC2626",
+    "On Destructive": "#FFFFFF",
+    "Ring": "#6366F1",
+    "Notes": "Indigo primary + emerald CTA [Accent adjusted from #10B981]"
+  },
+  "reasoning": {
+    "No": "2",
+    "UI_Category": "Micro SaaS",
+    "Recommended_Pattern": "Hero-Centric + Trust",
+    "Style_Priority": "Motion-Driven + Vibrant & Block-based",
+    "Color_Mood": "Bold primaries + Accent contrast",
+    "Typography_Mood": "Modern + Energetic typography",
+    "Key_Effects": "Scroll-triggered animations + Parallax",
+    "Decision_Rules": "{\"if_pre_launch\":[\"pattern:Waitlist/Coming Soon\"],\"if_video_ready\":[\"constraint:add-hero-video\"]}",
+    "Anti_Patterns": "Static design + No video + Poor mobile",
+    "Severity": "HIGH",
+    "Reasoning": "",
+    "Confidence": ""
+  },
+  "landing_pattern": {
+    "No": "3",
+    "Pattern Name": "Product Demo + Features",
+    "Keywords": "demo, product-demo, features, showcase, interactive, interactive-product-demo, interactive product demo",
+    "Section Order": "Hero > Product video/mockup (center) > Feature breakdown per section > Comparison (optional) > CTA",
+    "Primary CTA Placement": "Video center + CTA right/bottom",
+    "Color Strategy": "Video surround: Brand color overlay. Features: Icon color #0080FF. Text: Dark #222",
+    "Recommended Effects": "Video play button pulse, feature scroll reveals, demo interaction highlights",
+    "Conversion Optimization": "Use an interactive demo only when it explains value better than static media. Provide captions, transcript, visible play/pause controls, and a non-video fallback; do not autoplay under reduced motion. Pause media when offscreen or hidden and keep the final product state available as static content.",
+    "Pattern ID": "product-demo-features",
+    "Aliases": "Conversion-Optimized + Demo|Feature-Rich Showcase + Demo|Feature-Rich Showcase + Interactive Demo|Interactive Demo + Feature-Rich|Interactive Demo + Minimal|Interactive Product Demo|Interactive Product Demo + Minimal|Interactive Product Demo + Social Proof|Interactive Product Demo + Storytelling|Minimal & Direct + Demo|Social Proof-Focused + Demo"
+  }
+}

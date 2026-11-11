@@ -24,9 +24,11 @@ import zipfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "agent"))
 import desktop  # noqa: E402
+import i18n  # noqa: E402
 import launch  # noqa: E402
 import update  # noqa: E402
 from control import Control  # noqa: E402
+from texts import tr  # noqa: E402
 
 PORT = int(os.environ.get("FIGCRAFT_APP_PORT", "7981"))  # the running app listens here for a second start
 CONTROL = int(os.environ.get("FIGCRAFT_PORT", "7979"))
@@ -59,6 +61,14 @@ def control_up():
         return True
     except OSError:
         return False
+
+
+def stale_plugins(plugins, mine, path):
+    """Ids of plugins imported from this same manifest under another id (the plugin was renamed): left behind,
+    they show a second Review in FigCraft's menu."""
+    same = os.path.realpath(path)
+    return [p["id"] for p in plugins if p.get("id") != mine["id"] and p.get("path")
+            and os.path.realpath(p["path"]) in (same, os.path.dirname(same))]
 
 
 def needs_plugin(plugins, mine):
@@ -101,17 +111,17 @@ class App:
             return True
         app = desktop.figcraft_app()
         if not app:
-            self.say("FigCraft не установлен", "Установите его: " + FIGCRAFT_RELEASES)
+            self.say(tr("FigCraft не установлен"), tr("Установите его: ") + FIGCRAFT_RELEASES)
             return False
         if desktop.process_running("figcraft"):
-            self.say("FigCraft запущен без канала управления", "Закройте FigCraft и нажмите «Запустить FigCraft» в меню FigCraft Review")
+            self.say(tr("FigCraft запущен без канала управления"), tr("Закройте FigCraft и нажмите «Запустить FigCraft» в меню FigCraft Review"))
             return False
         desktop.detach(app[0] + ["--control", str(CONTROL)])
         for _ in range(60):
             if control_up():
                 return True
             time.sleep(0.5)
-        self.say("FigCraft не открыл канал управления", f"Порт {CONTROL} не отвечает")
+        self.say(tr("FigCraft не открыл канал управления"), tr("Порт {port} не отвечает", port=CONTROL))
         return False
 
     def ensure_cli(self):
@@ -127,10 +137,10 @@ class App:
         try:
             sums = dict(reversed(line.split(None, 1)) for line in update._get(base + "SHA256SUMS.txt").decode().splitlines() if line.strip())
             expected = (sums.get(name) or sums.get("*" + name) or "").strip()
-            self.say("Скачиваю figcraft-cli", f"FigCraft {version}, один раз")
+            self.say(tr("Скачиваю figcraft-cli"), tr("FigCraft {version}, один раз", version=version))
             data = update._get(base + name, timeout=900)
             if hashlib.sha256(data).hexdigest() != expected:
-                raise ValueError("контрольная сумма не совпала")
+                raise ValueError(tr("контрольная сумма не совпала"))
             target = cli_path(version)
             os.makedirs(os.path.dirname(target), exist_ok=True)
             with zipfile.ZipFile(io.BytesIO(data)) as z:
@@ -140,10 +150,12 @@ class App:
             os.chmod(target + ".part", 0o755)
             os.replace(target + ".part", target)
         except (OSError, ValueError, StopIteration, zipfile.BadZipFile) as e:
-            self.say("figcraft-cli не скачан", str(e)[:200])
+            self.say(tr("figcraft-cli не скачан"), str(e)[:200])
 
     def ensure_plugin(self):
-        """Import this copy's plugin when FigCraft lacks it or has another version: the same id replaces the old."""
+        """Import this copy's plugin when FigCraft lacks it or has another version: the same id replaces the old,
+        a copy of this manifest under a former id is removed. Plugin commands go through `engine.execute`: the
+        control channel has no methods of their own for them."""
         path = manifest()
         if not path:
             return
@@ -151,11 +163,18 @@ class App:
         try:
             with open(path, encoding="utf-8") as f:
                 mine = json.load(f)
-            plugins = (ctl.call("plugin.list") or {}).get("plugins") or []
+
+            def cmd(command, **params):
+                return ctl.call("engine.execute", command=command, params=params)
+            plugins = (cmd("plugin.list") or {}).get("plugins") or []
+            for old in stale_plugins(plugins, mine, path):
+                cmd("plugin.remove", id=old)
+                launch.log(f"plugin removed: {old}")
             if needs_plugin(plugins, mine):
-                ctl.call("plugin.import", path=path)
+                cmd("plugin.import", path=path)
                 fresh = not any(p.get("id") == mine["id"] for p in plugins)
-                self.say(f"Плагин {'установлен' if fresh else 'обновлён'}: {mine['version']}", "Plugins ▸ Review в FigCraft")
+                self.say(tr("Плагин установлен: {version}" if fresh else "Плагин обновлён: {version}", version=mine["version"]),
+                         tr("Plugins ▸ Review в FigCraft"))
         except (OSError, RuntimeError, ValueError) as e:
             launch.log(f"plugin import: {e}")
         finally:
@@ -171,9 +190,9 @@ class App:
     def check_update(self, force=False):
         found = update.summary(update.check(force))
         if found and found != self.found:
-            self.say(f"Доступна версия {found['version']}", "Обновить — в меню FigCraft Review" if found["auto"] else found["url"])
+            self.say(tr("Доступна версия {version}", version=found["version"]), tr("Обновить — в меню FigCraft Review") if found["auto"] else found["url"])
         elif force and not found:
-            self.say("Обновлений нет", f"Версия {update.current()}")
+            self.say(tr("Обновлений нет"), tr("Версия {version}", version=update.current()))
         self.found = found
         if self.icon:
             self.icon.update_menu()
@@ -182,15 +201,15 @@ class App:
         """Download, check and install the update; the installer starts the app again."""
         found = update.check()
         if not found:
-            return self.say("Обновлений нет", f"Версия {update.current()}")
+            return self.say(tr("Обновлений нет"), tr("Версия {version}", version=update.current()))
         if not update.summary(found)["auto"]:
             return webbrowser.open(found["url"])
         if (launch.server_state() or {}).get("running"):
-            return self.say("Обновление подождёт", "Агент ещё работает: обновите, когда он закончит")
+            return self.say(tr("Обновление подождёт"), tr("Агент ещё работает: обновите, когда он закончит"))
         if not self.busy.acquire(blocking=False):
             return
         try:
-            self.say(f"Скачиваю {found['version']}")
+            self.say(tr("Скачиваю {version}", version=found["version"]))
             installer = update.download(found)
             pids = [os.getpid()]
             server = launch.server_pid()
@@ -199,7 +218,7 @@ class App:
             update.apply(installer, pids)
         except (OSError, ValueError) as e:
             self.busy.release()
-            return self.say("Обновление не установлено", str(e)[:200])
+            return self.say(tr("Обновление не установлено"), str(e)[:200])
         self.quit()
 
     def quit(self):
@@ -230,14 +249,17 @@ class App:
 
     def watch(self):
         """FigCraft coming and going (the plugin is checked each time it comes up) and the daily update check."""
-        last = 0
+        last, lang = 0, i18n.lang()
         while True:
+            if self.icon and i18n.lang() != lang:  # switched in the chat's settings: the menu's texts follow
+                lang = i18n.lang()
+                self.icon.update_menu()
             up = control_up()
             if up and not self.plugin_checked:
                 self.ensure_plugin()
             self.plugin_checked = up
             if self.icon:
-                self.icon.title = NAME if up else f"{NAME} · FigCraft не подключён"
+                self.icon.title = NAME if up else tr("{name} · FigCraft не подключён", name=NAME)
             if time.time() - last > 3600:
                 last = time.time()
                 self.check_update()
@@ -247,16 +269,16 @@ class App:
         item, sep = pystray.MenuItem, pystray.Menu.SEPARATOR
         later = lambda f: lambda: threading.Thread(target=f, daemon=True).start()  # noqa: E731
         return pystray.Menu(
-            item("Открыть чат", later(self.start), default=True),
-            item("Скопировать замечания", later(lambda: self.review("--copy"))),
-            item("Добавить замечание", later(lambda: self.review("annotate"))),
+            item(lambda _: tr("Открыть чат"), later(self.start), default=True),  # texts are read again for the language
+            item(lambda _: tr("Скопировать замечания"), later(lambda: self.review("--copy"))),
+            item(lambda _: tr("Добавить замечание"), later(lambda: self.review("annotate"))),
             sep,
-            item("Запустить FigCraft", later(self.ensure_figcraft), visible=lambda _: not control_up()),
-            item(lambda _: f"Обновить до {self.found['version']}" if self.found else "Проверить обновления",
+            item(lambda _: tr("Запустить FigCraft"), later(self.ensure_figcraft), visible=lambda _: not control_up()),
+            item(lambda _: tr("Обновить до {version}", version=self.found["version"]) if self.found else tr("Проверить обновления"),
                  later(lambda: self.install_update() if self.found else self.check_update(force=True))),
-            item("Папка логов", lambda: desktop.open_path(desktop.state_dir())),
+            item(lambda _: tr("Папка логов"), lambda: desktop.open_path(desktop.state_dir())),
             sep,
-            item("Выход", self.quit))
+            item(lambda _: tr("Выход"), self.quit))
 
     def run(self, server):
         threading.Thread(target=self.listen, args=(server,), daemon=True).start()

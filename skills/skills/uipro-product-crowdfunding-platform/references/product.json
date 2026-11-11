@@ -1,0 +1,60 @@
+{
+  "product": {
+    "No": "173",
+    "Product Type": "Crowdfunding Platform",
+    "Keywords": "crowdfunding, kickstarter, indiegogo, campaign, backer, pledge, funding-goal, stretch-goal, reward-tier, all-or-nothing",
+    "Primary Style Recommendation": "Vibrant & Block-based + Motion-Driven",
+    "Secondary Styles": "Claymorphism , Editorial Grid / Magazine",
+    "Landing Page Pattern": "Storytelling-Driven + Social Proof",
+    "Dashboard Style (if applicable)": "Campaign Analytics Dashboard",
+    "Color Palette Focus": "Brand primary + funding progress green + urgency amber + reward tier colors",
+    "Key Considerations": "Funding progress bar with % goal. Reward tier selector. Backer count. Countdown timer. Updates feed. Creator profile. Risk/disclaimer section."
+  },
+  "palette": {
+    "No": "173",
+    "Product Type": "Crowdfunding Platform",
+    "Primary": "#D97706",
+    "On Primary": "#000000",
+    "Secondary": "#F59E0B",
+    "On Secondary": "#0F172A",
+    "Accent": "#16A34A",
+    "On Accent": "#000000",
+    "Background": "#FFFBEB",
+    "Foreground": "#0F172A",
+    "Card": "#FFFFFF",
+    "Card Foreground": "#0F172A",
+    "Muted": "#FCF6F0",
+    "Muted Foreground": "#475569",
+    "Border": "#FAEEE1",
+    "Destructive": "#DC2626",
+    "On Destructive": "#FFFFFF",
+    "Ring": "#D97706",
+    "Notes": "Funding progress amber + goal green + urgency"
+  },
+  "reasoning": {
+    "No": "173",
+    "UI_Category": "Crowdfunding Platform",
+    "Recommended_Pattern": "Scroll-Triggered Storytelling",
+    "Style_Priority": "Vibrant & Block-based + Motion-Driven",
+    "Color_Mood": "Brand primary + funding progress green + urgency amber + reward tier colors",
+    "Typography_Mood": "Emotional + High-contrast typography",
+    "Key_Effects": "Progress bar + reward-tier animations",
+    "Decision_Rules": "{\"must_have\":[\"constraint:progress-bar\",\"constraint:reward-tier-selector\",\"constraint:backer-count\",\"constraint:countdown-timer\",\"constraint:updates-feed\"],\"if_conversion_focused\":[\"constraint:add-urgency-colors\"],\"if_engagement_metric\":[\"constraint:add-progress-animation\"]}",
+    "Anti_Patterns": "Static design + no progress bar + weak social proof",
+    "Severity": "HIGH",
+    "Reasoning": "crowdfunding conversion rises when progress, scarcity, and creator story stay visible",
+    "Confidence": "0.92"
+  },
+  "landing_pattern": {
+    "No": "2",
+    "Pattern Name": "Hero + Testimonials + CTA",
+    "Keywords": "hero, testimonials, social-proof, social-proof-focused, social proof focused, trust, reviews, cta, carousel accessibility, keyboard accessible carousel, pause auto rotation, reduced motion final state",
+    "Section Order": "Hero > Problem statement > Solution overview > Testimonials carousel > CTA",
+    "Primary CTA Placement": "Hero (sticky) + Post-testimonials",
+    "Color Strategy": "Hero: Brand color. Testimonials: Light bg #F5F5F5. Quotes: Italic, muted color #666. CTA: Vibrant",
+    "Recommended Effects": "Testimonial carousel slide animations, quote marks animations, avatar fade-in",
+    "Conversion Optimization": "Social proof before CTA. Use a concise set of verified testimonials with photo, name, and role. CTA after social proof. Provide previous/next and pause controls; stop rotation on focus, hover, and reduced motion; announce slide position. Previous/next buttons and keyboard controls must expose every slide without dragging.",
+    "Pattern ID": "hero-testimonials-cta",
+    "Aliases": "Conversion-Optimized + Social Proof|Feature-Rich + Social Proof|Feature-Rich Showcase + Social Proof|Hero-Centric + Social Proof|Minimal & Direct + Social Proof|Social Proof + Conversion|Social Proof + Feature-Rich|Social Proof-Focused|Social Proof-Focused + Conversion|Social Proof-Focused + Feature-Rich|Storytelling + Social Proof|Storytelling-Driven + Social Proof"
+  }
+}

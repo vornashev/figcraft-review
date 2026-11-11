@@ -1,0 +1,49 @@
+{
+  "product": {
+    "No": "49",
+    "Product Type": "Logistics/Delivery",
+    "Keywords": "delivery, logistics",
+    "Primary Style Recommendation": "Minimalism & Swiss Style + Flat Design",
+    "Secondary Styles": "Dark Mode (OLED) , Micro-interactions",
+    "Landing Page Pattern": "Feature-Rich Showcase + Conversion",
+    "Dashboard Style (if applicable)": "Real-Time Monitoring + Route Analytics",
+    "Color Palette Focus": "Blue (#2563EB) + Orange (tracking) + Green (delivered)",
+    "Key Considerations": "Real-time tracking. Delivery scheduling. Route optimization. Driver management. Status updates. Map integration."
+  },
+  "palette": {
+    "No": "49",
+    "Product Type": "Logistics/Delivery",
+    "Primary": "#2563EB",
+    "On Primary": "#FFFFFF",
+    "Secondary": "#3B82F6",
+    "On Secondary": "#000000",
+    "Accent": "#EA580C",
+    "On Accent": "#000000",
+    "Background": "#EFF6FF",
+    "Foreground": "#1E40AF",
+    "Card": "#FFFFFF",
+    "Card Foreground": "#1E40AF",
+    "Muted": "#E9EFF8",
+    "Muted Foreground": "#475569",
+    "Border": "#BFDBFE",
+    "Destructive": "#DC2626",
+    "On Destructive": "#FFFFFF",
+    "Ring": "#2563EB",
+    "Notes": "Tracking blue + delivery orange [Accent adjusted from #F97316]"
+  },
+  "reasoning": {
+    "No": "49",
+    "UI_Category": "Logistics/Delivery",
+    "Recommended_Pattern": "Feature-Rich Showcase + Real-Time",
+    "Style_Priority": "Minimalism & Swiss Style + Flat Design",
+    "Color_Mood": "Blue (#2563EB) + Orange (tracking) + Green",
+    "Typography_Mood": "Clear + Functional typography",
+    "Key_Effects": "Real-time tracking animation + Status pulse",
+    "Decision_Rules": "{\"must_have\":[\"constraint:tracking-map\",\"constraint:delivery-updates\"]}",
+    "Anti_Patterns": "Static tracking + No map integration + AI purple/pink gradients",
+    "Severity": "HIGH",
+    "Reasoning": "",
+    "Confidence": ""
+  },
+  "landing_pattern": null
+}

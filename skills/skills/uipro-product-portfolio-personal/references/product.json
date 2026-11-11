@@ -1,0 +1,60 @@
+{
+  "product": {
+    "No": "11",
+    "Product Type": "Portfolio/Personal",
+    "Keywords": "creative, personal, portfolio, projects, showcase, work",
+    "Primary Style Recommendation": "Motion-Driven + Minimalism & Swiss Style",
+    "Secondary Styles": "Brutalism , Aurora UI",
+    "Landing Page Pattern": "Storytelling-Driven",
+    "Dashboard Style (if applicable)": "N/A - Personal branding",
+    "Color Palette Focus": "Brand primary + artistic interpretation",
+    "Key Considerations": "Showcase work. Personality shine through."
+  },
+  "palette": {
+    "No": "11",
+    "Product Type": "Portfolio/Personal",
+    "Primary": "#18181B",
+    "On Primary": "#FFFFFF",
+    "Secondary": "#3F3F46",
+    "On Secondary": "#FFFFFF",
+    "Accent": "#2563EB",
+    "On Accent": "#FFFFFF",
+    "Background": "#FAFAFA",
+    "Foreground": "#09090B",
+    "Card": "#FFFFFF",
+    "Card Foreground": "#09090B",
+    "Muted": "#E8ECF0",
+    "Muted Foreground": "#475569",
+    "Border": "#E4E4E7",
+    "Destructive": "#DC2626",
+    "On Destructive": "#FFFFFF",
+    "Ring": "#18181B",
+    "Notes": "Monochrome + blue accent"
+  },
+  "reasoning": {
+    "No": "11",
+    "UI_Category": "Portfolio/Personal",
+    "Recommended_Pattern": "Storytelling-Driven",
+    "Style_Priority": "Motion-Driven + Minimalism & Swiss Style",
+    "Color_Mood": "Brand primary + Artistic",
+    "Typography_Mood": "Expressive + Variable typography",
+    "Key_Effects": "Parallax (3-5 layers) + Scroll-triggered reveals",
+    "Decision_Rules": "{\"if_creative_field\":[\"style:brutalism\"],\"if_minimal_portfolio\":[\"constraint:reduce-motion\"]}",
+    "Anti_Patterns": "Corporate templates + Generic layouts",
+    "Severity": "MEDIUM",
+    "Reasoning": "",
+    "Confidence": ""
+  },
+  "landing_pattern": {
+    "No": "10",
+    "Pattern Name": "Scroll-Triggered Storytelling",
+    "Keywords": "storytelling, scroll, narrative, story, immersive",
+    "Section Order": "Intro hook > Chapter 1 (problem) > Chapter 2 (journey) > Chapter 3 (solution) > Climax CTA",
+    "Primary CTA Placement": "End of each chapter (mini) + Final climax CTA",
+    "Color Strategy": "Progressive reveal. Each chapter has distinct color. Building intensity.",
+    "Recommended Effects": "ScrollTrigger animations, parallax layers, progressive disclosure, chapter transitions",
+    "Conversion Optimization": "Keep the narrative understandable without scroll-driven effects. Use progress indicator. Mobile: simplify animations. Keep DOM reading order complete; disable parallax and scroll-scrub under reduced motion. Pause scroll animation when offscreen or hidden and render each chapter in its final readable state under reduced motion.",
+    "Pattern ID": "scroll-triggered-storytelling",
+    "Aliases": "Storytelling + Data|Storytelling + Feature-Rich|Storytelling + Hero-Centric|Storytelling-Driven|Storytelling-Driven + Feature-Rich|Storytelling-Driven + Hero|Storytelling-Driven + Hero-Centric"
+  }
+}

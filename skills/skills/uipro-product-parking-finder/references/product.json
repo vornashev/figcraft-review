@@ -1,0 +1,60 @@
+{
+  "product": {
+    "No": "154",
+    "Product Type": "Parking Finder",
+    "Keywords": "parking, spot, finder, map, pay, meter, garage, location, car, reserve, spothero",
+    "Primary Style Recommendation": "Minimalism & Swiss Style + Glassmorphism",
+    "Secondary Styles": "Flat Design , Micro-interactions",
+    "Landing Page Pattern": "Conversion-Optimized + Feature-Rich",
+    "Dashboard Style (if applicable)": "Real-Time Monitoring + Map",
+    "Color Palette Focus": "Trust blue + available green + occupied red + map neutral",
+    "Key Considerations": "Real-time availability. In-app navigation. Payment integration. Parking timer alert. Favorite spots. Street vs garage."
+  },
+  "palette": {
+    "No": "154",
+    "Product Type": "Parking Finder",
+    "Primary": "#2563EB",
+    "On Primary": "#FFFFFF",
+    "Secondary": "#059669",
+    "On Secondary": "#000000",
+    "Accent": "#DC2626",
+    "On Accent": "#FFFFFF",
+    "Background": "#F0F9FF",
+    "Foreground": "#0F172A",
+    "Card": "#FFFFFF",
+    "Card Foreground": "#0F172A",
+    "Muted": "#F1F5FD",
+    "Muted Foreground": "#475569",
+    "Border": "#E4ECFC",
+    "Destructive": "#DC2626",
+    "On Destructive": "#FFFFFF",
+    "Ring": "#2563EB",
+    "Notes": "Available blue/green + occupied red"
+  },
+  "reasoning": {
+    "No": "154",
+    "UI_Category": "Parking Finder",
+    "Recommended_Pattern": "Conversion-Optimized + Feature-Rich",
+    "Style_Priority": "Minimalism & Swiss Style + Glassmorphism",
+    "Color_Mood": "Trust blue + available green + occupied red + map neutral",
+    "Typography_Mood": "Professional + Clean hierarchy",
+    "Key_Effects": "Backdrop blur (10-20px) + Translucent overlays",
+    "Decision_Rules": "{\"if_low_performance\":[\"style:flat-design\"],\"if_conversion_focused\":[\"constraint:add-urgency-colors\"]}",
+    "Anti_Patterns": "Excessive decoration",
+    "Severity": "HIGH",
+    "Reasoning": "",
+    "Confidence": ""
+  },
+  "landing_pattern": {
+    "No": "5",
+    "Pattern Name": "Funnel (3-Step Conversion)",
+    "Keywords": "funnel, conversion, conversion-optimized, conversion optimized, steps, wizard, onboarding",
+    "Section Order": "Hero > Step 1 (problem) > Step 2 (solution) > Step 3 (action) > CTA progression",
+    "Primary CTA Placement": "Each step: mini-CTA. Final: main CTA",
+    "Color Strategy": "Step colors: 1 (Red/Problem), 2 (Orange/Process), 3 (Green/Solution). CTA: Brand color",
+    "Recommended Effects": "Step number animations, progress bar fill, step transitions smooth scroll",
+    "Conversion Optimization": "Progressive disclosure. Show only essential info per step. Use progress indicators. Multiple CTAs.",
+    "Pattern ID": "funnel-3-step-conversion",
+    "Aliases": "Conversion + Feature-Rich|Conversion-Optimized|Conversion-Optimized + Feature-Rich|Feature-Rich + Conversion|Hero-Centric + Conversion|Minimal & Direct + Conversion|Minimal + Conversion"
+  }
+}

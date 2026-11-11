@@ -1,0 +1,60 @@
+{
+  "product": {
+    "No": "52",
+    "Product Type": "Automotive/Car Dealership",
+    "Keywords": "automotive, car, dealership",
+    "Primary Style Recommendation": "Motion-Driven + 3D & Hyperrealism",
+    "Secondary Styles": "Dark Mode (OLED) , Glassmorphism",
+    "Landing Page Pattern": "Hero-Centric Design + Feature-Rich",
+    "Dashboard Style (if applicable)": "Sales Intelligence Dashboard",
+    "Color Palette Focus": "Brand colors + Metallic accents + Dark/Light",
+    "Key Considerations": "Vehicle showcase. 360° views. Comparison tools. Financing calculator. Test drive booking. High-quality imagery."
+  },
+  "palette": {
+    "No": "52",
+    "Product Type": "Automotive/Car Dealership",
+    "Primary": "#1E293B",
+    "On Primary": "#FFFFFF",
+    "Secondary": "#334155",
+    "On Secondary": "#FFFFFF",
+    "Accent": "#DC2626",
+    "On Accent": "#FFFFFF",
+    "Background": "#F8FAFC",
+    "Foreground": "#0F172A",
+    "Card": "#FFFFFF",
+    "Card Foreground": "#0F172A",
+    "Muted": "#E9EDF1",
+    "Muted Foreground": "#475569",
+    "Border": "#E2E8F0",
+    "Destructive": "#DC2626",
+    "On Destructive": "#FFFFFF",
+    "Ring": "#1E293B",
+    "Notes": "Premium dark + action red"
+  },
+  "reasoning": {
+    "No": "52",
+    "UI_Category": "Automotive/Car Dealership",
+    "Recommended_Pattern": "Hero-Centric + Feature-Rich",
+    "Style_Priority": "Motion-Driven + 3D & Hyperrealism",
+    "Color_Mood": "Brand colors + Metallic + Dark/Light",
+    "Typography_Mood": "Bold + Confident typography",
+    "Key_Effects": "360 product view + Configurator animations",
+    "Decision_Rules": "{\"must_have\":[\"constraint:vehicle-comparison\",\"constraint:financing-calculator\"]}",
+    "Anti_Patterns": "Static product pages + Poor UX",
+    "Severity": "HIGH",
+    "Reasoning": "",
+    "Confidence": ""
+  },
+  "landing_pattern": {
+    "No": "32",
+    "Pattern Name": "Hero-Centric Design",
+    "Keywords": "hero-centric, hero-centric design, hero-first, hero above fold",
+    "Section Order": "Full-bleed Hero (headline + visual) > Single value prop strip > Key benefit or proof > Primary CTA",
+    "Primary CTA Placement": "Hero dominant (center/bottom) + Sticky nav CTA",
+    "Color Strategy": "Hero: High-impact visual. Minimal text. Verify CTA label text against the button fill at 4.5:1 minimum; use 7:1 only for an explicit AAA normal-text target.",
+    "Recommended Effects": "Hero parallax or video, CTA pulse on scroll, minimal chrome",
+    "Conversion Optimization": "One primary CTA. Let the hero dominate the initial viewport without hiding the next content cue. Use a static hero and non-pulsing CTA when reduced motion is requested; provide video controls. Pause hero media offscreen/hidden and keep the final hero message and CTA static under reduced motion.",
+    "Pattern ID": "hero-centric-design",
+    "Aliases": "Feature-Rich Showcase + Hero-Centric|Hero-Centric + Feature-Rich|Hero-Centric Design + Feature-Rich"
+  }
+}

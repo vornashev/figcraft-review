@@ -1,0 +1,60 @@
+{
+  "product": {
+    "No": "111",
+    "Product Type": "Password Manager",
+    "Keywords": "password, security, vault, credentials, login, secure, encrypt, keychain, 2fa, biometric",
+    "Primary Style Recommendation": "Minimalism & Swiss Style + Accessible & Ethical",
+    "Secondary Styles": "Dark Mode (OLED) , Swiss Modernism 2.0",
+    "Landing Page Pattern": "Trust & Authority + Feature-Rich",
+    "Dashboard Style (if applicable)": "N/A - Vault focused",
+    "Color Palette Focus": "Trust blue + security green + dark neutral",
+    "Key Considerations": "Security-first. Zero-knowledge architecture. Biometric unlock. Breach alert dashboard. Password generator."
+  },
+  "palette": {
+    "No": "111",
+    "Product Type": "Password Manager",
+    "Primary": "#1E3A5F",
+    "On Primary": "#FFFFFF",
+    "Secondary": "#334155",
+    "On Secondary": "#FFFFFF",
+    "Accent": "#059669",
+    "On Accent": "#000000",
+    "Background": "#0F172A",
+    "Foreground": "#FFFFFF",
+    "Card": "#192134",
+    "Card Foreground": "#FFFFFF",
+    "Muted": "#10192E",
+    "Muted Foreground": "#94A3B8",
+    "Border": "rgba(255,255,255,0.08)",
+    "Destructive": "#DC2626",
+    "On Destructive": "#FFFFFF",
+    "Ring": "#FFFFFF",
+    "Notes": "Vault dark blue + secure green"
+  },
+  "reasoning": {
+    "No": "111",
+    "UI_Category": "Password Manager",
+    "Recommended_Pattern": "Trust & Authority + Feature-Rich",
+    "Style_Priority": "Minimalism & Swiss Style + Accessible & Ethical",
+    "Color_Mood": "Trust blue + security green + dark neutral",
+    "Typography_Mood": "Professional + Clean hierarchy",
+    "Key_Effects": "Subtle hover 200ms + Smooth transitions + Clean",
+    "Decision_Rules": "{\"if_ux_focused\":[\"constraint:prioritize-clarity\"],\"if_mobile\":[\"constraint:optimize-touch-targets\"]}",
+    "Anti_Patterns": "Excessive decoration + Color-only indicators",
+    "Severity": "HIGH",
+    "Reasoning": "",
+    "Confidence": ""
+  },
+  "landing_pattern": {
+    "No": "33",
+    "Pattern Name": "Trust & Authority + Conversion",
+    "Keywords": "trust & authority, trust, authority, conversion, credibility, enterprise, carousel accessibility, keyboard accessible carousel, pause auto rotation, reduced motion final state",
+    "Section Order": "Hero (mission/credibility) > Proof (logos, certs, stats) > Solution overview > Clear CTA path",
+    "Primary CTA Placement": "Contact Sales / Get Quote (primary) + Nav",
+    "Color Strategy": "Navy/Grey corporate. Trust blue. Accent for CTA only.",
+    "Recommended Effects": "Logo carousel, stat counters, testimonial strip",
+    "Conversion Optimization": "Security badges. Case studies. Transparent pricing. Low-friction form. Provide pause/stop and stop the logo carousel on focus, hover, and reduced motion. Previous/next controls provide the keyboard equivalent; pause offscreen/hidden and render a static logo set under reduced motion.",
+    "Pattern ID": "trust-authority-conversion",
+    "Aliases": "Conversion + Trust|Conversion-Optimized + Trust|Data + Trust|Feature-Rich Showcase + Trust|Hero-Centric + Trust|Social Proof-Focused + Trust|Storytelling + Trust|Trust & Authority|Trust & Authority + Accessible|Trust & Authority + Conversion-Optimized|Trust & Authority + Feature|Trust & Authority + Feature-Rich|Trust & Authority + Minimal|Trust & Authority + Social Proof"
+  }
+}

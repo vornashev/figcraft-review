@@ -1,0 +1,60 @@
+{
+  "product": {
+    "No": "4",
+    "Product Type": "E-commerce Luxury",
+    "Keywords": "buy, commerce, e, ecommerce, elegant, exclusive, high-end, luxury, premium, products, retail, sell, shop, store",
+    "Primary Style Recommendation": "Liquid Glass + Glassmorphism",
+    "Secondary Styles": "3D & Hyperrealism , Aurora UI",
+    "Landing Page Pattern": "Feature-Rich Showcase",
+    "Dashboard Style (if applicable)": "Sales Intelligence Dashboard",
+    "Color Palette Focus": "Premium colors + minimal accent",
+    "Key Considerations": "Elegance & sophistication. Premium materials."
+  },
+  "palette": {
+    "No": "4",
+    "Product Type": "E-commerce Luxury",
+    "Primary": "#1C1917",
+    "On Primary": "#FFFFFF",
+    "Secondary": "#44403C",
+    "On Secondary": "#FFFFFF",
+    "Accent": "#A16207",
+    "On Accent": "#FFFFFF",
+    "Background": "#FAFAF9",
+    "Foreground": "#0C0A09",
+    "Card": "#FFFFFF",
+    "Card Foreground": "#0C0A09",
+    "Muted": "#E8ECF0",
+    "Muted Foreground": "#475569",
+    "Border": "#D6D3D1",
+    "Destructive": "#DC2626",
+    "On Destructive": "#FFFFFF",
+    "Ring": "#1C1917",
+    "Notes": "Premium dark + gold accent [Accent adjusted from #CA8A04]"
+  },
+  "reasoning": {
+    "No": "4",
+    "UI_Category": "E-commerce Luxury",
+    "Recommended_Pattern": "Feature-Rich Showcase",
+    "Style_Priority": "Liquid Glass + Glassmorphism",
+    "Color_Mood": "Premium colors + Minimal accent",
+    "Typography_Mood": "Elegant + Refined typography",
+    "Key_Effects": "Chromatic aberration + Fluid animations (400-600ms)",
+    "Decision_Rules": "{\"if_checkout\":[\"constraint:emphasize-trust\"],\"if_hero_needed\":[\"style:3d-and-hyperrealism\"]}",
+    "Anti_Patterns": "Vibrant & Block-based + Playful colors",
+    "Severity": "HIGH",
+    "Reasoning": "",
+    "Confidence": ""
+  },
+  "landing_pattern": {
+    "No": "31",
+    "Pattern Name": "Feature-Rich Showcase",
+    "Keywords": "feature-rich, feature-rich showcase, features, showcase, product showcase",
+    "Section Order": "Hero (value prop) > Feature grid/cards (4-6) > Use cases or benefits > Social proof or logos > CTA",
+    "Primary CTA Placement": "Hero (sticky) + After features + Bottom",
+    "Color Strategy": "Brand primary + card bg #FAFAFA. Feature icons accent. CTA contrasting.",
+    "Recommended Effects": "Feature card hover lift, scroll reveal, icon micro-interactions",
+    "Conversion Optimization": "Clear feature hierarchy. One key message per card. Strong CTA repetition.",
+    "Pattern ID": "feature-rich-showcase",
+    "Aliases": "Feature-Rich + Data|Showcase + Feature-Rich"
+  }
+}

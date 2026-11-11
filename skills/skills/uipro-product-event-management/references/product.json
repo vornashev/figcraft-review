@@ -1,0 +1,60 @@
+{
+  "product": {
+    "No": "70",
+    "Product Type": "Event Management",
+    "Keywords": "conference, event, management, meetup, registration, ticket",
+    "Primary Style Recommendation": "Vibrant & Block-based + Motion-Driven",
+    "Secondary Styles": "Glassmorphism , Aurora UI",
+    "Landing Page Pattern": "Hero-Centric Design + Feature-Rich",
+    "Dashboard Style (if applicable)": "Event Analytics",
+    "Color Palette Focus": "Event theme colors + Excitement accents",
+    "Key Considerations": "Event showcase. Registration. Agenda. Speakers. Sponsors. Ticket sales. Countdown timer."
+  },
+  "palette": {
+    "No": "70",
+    "Product Type": "Event Management",
+    "Primary": "#7C3AED",
+    "On Primary": "#FFFFFF",
+    "Secondary": "#A78BFA",
+    "On Secondary": "#0F172A",
+    "Accent": "#EA580C",
+    "On Accent": "#000000",
+    "Background": "#FAF5FF",
+    "Foreground": "#4C1D95",
+    "Card": "#FFFFFF",
+    "Card Foreground": "#4C1D95",
+    "Muted": "#ECEEF9",
+    "Muted Foreground": "#475569",
+    "Border": "#DDD6FE",
+    "Destructive": "#DC2626",
+    "On Destructive": "#FFFFFF",
+    "Ring": "#7C3AED",
+    "Notes": "Excitement purple + action orange [Accent adjusted from #F97316]"
+  },
+  "reasoning": {
+    "No": "70",
+    "UI_Category": "Event Management",
+    "Recommended_Pattern": "Hero-Centric + Feature-Rich",
+    "Style_Priority": "Vibrant & Block-based + Motion-Driven",
+    "Color_Mood": "Event theme colors + Excitement accents",
+    "Typography_Mood": "Bold + Engaging typography",
+    "Key_Effects": "Countdown timer + Registration flow",
+    "Decision_Rules": "{\"must_have\":[\"constraint:registration\",\"constraint:agenda-display\"]}",
+    "Anti_Patterns": "Confusing registration + No countdown",
+    "Severity": "HIGH",
+    "Reasoning": "",
+    "Confidence": ""
+  },
+  "landing_pattern": {
+    "No": "32",
+    "Pattern Name": "Hero-Centric Design",
+    "Keywords": "hero-centric, hero-centric design, hero-first, hero above fold",
+    "Section Order": "Full-bleed Hero (headline + visual) > Single value prop strip > Key benefit or proof > Primary CTA",
+    "Primary CTA Placement": "Hero dominant (center/bottom) + Sticky nav CTA",
+    "Color Strategy": "Hero: High-impact visual. Minimal text. Verify CTA label text against the button fill at 4.5:1 minimum; use 7:1 only for an explicit AAA normal-text target.",
+    "Recommended Effects": "Hero parallax or video, CTA pulse on scroll, minimal chrome",
+    "Conversion Optimization": "One primary CTA. Let the hero dominate the initial viewport without hiding the next content cue. Use a static hero and non-pulsing CTA when reduced motion is requested; provide video controls. Pause hero media offscreen/hidden and keep the final hero message and CTA static under reduced motion.",
+    "Pattern ID": "hero-centric-design",
+    "Aliases": "Feature-Rich Showcase + Hero-Centric|Hero-Centric + Feature-Rich|Hero-Centric Design + Feature-Rich"
+  }
+}

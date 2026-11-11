@@ -1,0 +1,49 @@
+{
+  "product": {
+    "No": "167",
+    "Product Type": "Wiki / Encyclopedia",
+    "Keywords": "wiki, encyclopedia, knowledge, article, reference, wikipedia, documentation, collaborative, edit, version, citation",
+    "Primary Style Recommendation": "Minimalism & Swiss Style + Flat Design",
+    "Secondary Styles": "Swiss Modernism 2.0 , Accessible & Ethical",
+    "Landing Page Pattern": "Search-First + Hierarchical Navigation",
+    "Dashboard Style (if applicable)": "N/A - Reference focused",
+    "Color Palette Focus": "Clean white + link blue + heading hierarchy + citation grey",
+    "Key Considerations": "Full-text search bar. Table of contents sidebar. Edit history. Inter-page linking. Mobile responsive. Print-friendly."
+  },
+  "palette": {
+    "No": "167",
+    "Product Type": "Wiki / Encyclopedia",
+    "Primary": "#1E3A8A",
+    "On Primary": "#FFFFFF",
+    "Secondary": "#3B82F6",
+    "On Secondary": "#000000",
+    "Accent": "#7C3AED",
+    "On Accent": "#FFFFFF",
+    "Background": "#F8FAFC",
+    "Foreground": "#1E40AF",
+    "Card": "#FFFFFF",
+    "Card Foreground": "#1E40AF",
+    "Muted": "#E9EEF5",
+    "Muted Foreground": "#475569",
+    "Border": "#BFDBFE",
+    "Destructive": "#DC2626",
+    "On Destructive": "#FFFFFF",
+    "Ring": "#1E3A8A",
+    "Notes": "Knowledge blue + link purple + clean white"
+  },
+  "reasoning": {
+    "No": "167",
+    "UI_Category": "Wiki / Encyclopedia",
+    "Recommended_Pattern": "FAQ/Documentation Landing",
+    "Style_Priority": "Swiss Modernism 2.0 + Accessible & Ethical",
+    "Color_Mood": "Clean white + link blue + heading hierarchy + citation grey",
+    "Typography_Mood": "Clear + Hierarchical typography",
+    "Key_Effects": "Table of contents sticky nav + search highlight",
+    "Decision_Rules": "{\"must_have\":[\"constraint:full-text-search\",\"constraint:toc-sidebar\",\"constraint:edit-history\",\"constraint:interpage-linking\",\"constraint:print-friendly\"],\"if_content_focused\":[\"constraint:prioritize-clarity\"],\"if_ux_focused\":[\"constraint:virtualize-lists\"]}",
+    "Anti_Patterns": "No search + flat hierarchy + noisy page chrome",
+    "Severity": "MEDIUM",
+    "Reasoning": "reference content needs search, hierarchy, and low-friction cross-linking",
+    "Confidence": "0.91"
+  },
+  "landing_pattern": null
+}

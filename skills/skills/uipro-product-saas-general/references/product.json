@@ -1,0 +1,60 @@
+{
+  "product": {
+    "No": "1",
+    "Product Type": "SaaS (General)",
+    "Keywords": "app, b2b, cloud, general, saas, software, subscription",
+    "Primary Style Recommendation": "Glassmorphism + Flat Design",
+    "Secondary Styles": "Soft UI Evolution , Minimalism & Swiss Style",
+    "Landing Page Pattern": "Hero + Features + CTA",
+    "Dashboard Style (if applicable)": "Data-Dense + Real-Time Monitoring",
+    "Color Palette Focus": "Trust blue + accent contrast",
+    "Key Considerations": "Balance modern feel with clarity. Focus on CTAs."
+  },
+  "palette": {
+    "No": "1",
+    "Product Type": "SaaS (General)",
+    "Primary": "#2563EB",
+    "On Primary": "#FFFFFF",
+    "Secondary": "#3B82F6",
+    "On Secondary": "#000000",
+    "Accent": "#EA580C",
+    "On Accent": "#000000",
+    "Background": "#F8FAFC",
+    "Foreground": "#1E293B",
+    "Card": "#FFFFFF",
+    "Card Foreground": "#1E293B",
+    "Muted": "#E9EFF8",
+    "Muted Foreground": "#475569",
+    "Border": "#E2E8F0",
+    "Destructive": "#DC2626",
+    "On Destructive": "#FFFFFF",
+    "Ring": "#2563EB",
+    "Notes": "Trust blue + orange CTA contrast [Accent adjusted from #F97316]"
+  },
+  "reasoning": {
+    "No": "1",
+    "UI_Category": "SaaS (General)",
+    "Recommended_Pattern": "Hero + Features + CTA",
+    "Style_Priority": "Glassmorphism + Flat Design",
+    "Color_Mood": "Trust blue + Accent contrast",
+    "Typography_Mood": "Professional + Hierarchy",
+    "Key_Effects": "Subtle hover (200-250ms) + Smooth transitions",
+    "Decision_Rules": "{\"if_ux_focused\":[\"style:minimalism-and-swiss-style\"],\"if_data_heavy\":[\"style:glassmorphism\"]}",
+    "Anti_Patterns": "Excessive animation + Dark mode by default",
+    "Severity": "HIGH",
+    "Reasoning": "",
+    "Confidence": ""
+  },
+  "landing_pattern": {
+    "No": "1",
+    "Pattern Name": "Hero + Features + CTA",
+    "Keywords": "hero, hero-centric, hero-centric design, features, feature-rich, feature-rich showcase, cta, call-to-action",
+    "Section Order": "Hero with headline/image > Value prop > Key features (3-5) > CTA section > Footer",
+    "Primary CTA Placement": "Hero (sticky) + Bottom",
+    "Color Strategy": "Hero: Brand primary or vibrant. Features: Card bg #FAFAFA. CTA: Contrasting accent color",
+    "Recommended Effects": "Hero parallax, feature card hover lift, CTA glow on hover",
+    "Conversion Optimization": "Deep CTA placement. For CTA label text, verify at least 4.5:1 against the button fill; use 7:1 only when the product explicitly targets AAA normal-text contrast. Keep focus and component boundaries independently visible. Disable hero parallax under reduced motion and render its static final state.",
+    "Pattern ID": "hero-features-cta",
+    "Aliases": ""
+  }
+}

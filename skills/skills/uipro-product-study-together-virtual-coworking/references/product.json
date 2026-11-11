@@ -1,0 +1,60 @@
+{
+  "product": {
+    "No": "150",
+    "Product Type": "Study Together / Virtual Coworking",
+    "Keywords": "study, focus, cowork, pomodoro, virtual, together, session, accountability, live, stream, room",
+    "Primary Style Recommendation": "Minimalism & Swiss Style + Soft UI Evolution",
+    "Secondary Styles": "Flat Design , Dark Mode (OLED)",
+    "Landing Page Pattern": "Social Proof-Focused + Feature-Rich",
+    "Dashboard Style (if applicable)": "User Behavior Analytics",
+    "Color Palette Focus": "Calm focus blue + session progress indicator + ambient warm neutrals",
+    "Key Considerations": "Live study rooms with video/avatar presence. Shared focus timer. Ambient music. Goals sharing. Streak accountability."
+  },
+  "palette": {
+    "No": "150",
+    "Product Type": "Study Together / Virtual Coworking",
+    "Primary": "#2563EB",
+    "On Primary": "#FFFFFF",
+    "Secondary": "#3B82F6",
+    "On Secondary": "#000000",
+    "Accent": "#059669",
+    "On Accent": "#000000",
+    "Background": "#F8FAFC",
+    "Foreground": "#0F172A",
+    "Card": "#FFFFFF",
+    "Card Foreground": "#0F172A",
+    "Muted": "#F1F5FD",
+    "Muted Foreground": "#475569",
+    "Border": "#E4ECFC",
+    "Destructive": "#DC2626",
+    "On Destructive": "#FFFFFF",
+    "Ring": "#2563EB",
+    "Notes": "Focus blue + session green"
+  },
+  "reasoning": {
+    "No": "150",
+    "UI_Category": "Study Together / Virtual Coworking",
+    "Recommended_Pattern": "Social Proof-Focused + Feature-Rich",
+    "Style_Priority": "Minimalism & Swiss Style + Soft UI Evolution",
+    "Color_Mood": "Calm focus blue + session progress indicator + ambient warm neutrals",
+    "Typography_Mood": "Professional + Clean hierarchy",
+    "Key_Effects": "Subtle hover 200ms + Smooth transitions + Clean",
+    "Decision_Rules": "{\"if_trust_needed\":[\"constraint:add-testimonials\"]}",
+    "Anti_Patterns": "Excessive decoration",
+    "Severity": "HIGH",
+    "Reasoning": "",
+    "Confidence": ""
+  },
+  "landing_pattern": {
+    "No": "2",
+    "Pattern Name": "Hero + Testimonials + CTA",
+    "Keywords": "hero, testimonials, social-proof, social-proof-focused, social proof focused, trust, reviews, cta, carousel accessibility, keyboard accessible carousel, pause auto rotation, reduced motion final state",
+    "Section Order": "Hero > Problem statement > Solution overview > Testimonials carousel > CTA",
+    "Primary CTA Placement": "Hero (sticky) + Post-testimonials",
+    "Color Strategy": "Hero: Brand color. Testimonials: Light bg #F5F5F5. Quotes: Italic, muted color #666. CTA: Vibrant",
+    "Recommended Effects": "Testimonial carousel slide animations, quote marks animations, avatar fade-in",
+    "Conversion Optimization": "Social proof before CTA. Use a concise set of verified testimonials with photo, name, and role. CTA after social proof. Provide previous/next and pause controls; stop rotation on focus, hover, and reduced motion; announce slide position. Previous/next buttons and keyboard controls must expose every slide without dragging.",
+    "Pattern ID": "hero-testimonials-cta",
+    "Aliases": "Conversion-Optimized + Social Proof|Feature-Rich + Social Proof|Feature-Rich Showcase + Social Proof|Hero-Centric + Social Proof|Minimal & Direct + Social Proof|Social Proof + Conversion|Social Proof + Feature-Rich|Social Proof-Focused|Social Proof-Focused + Conversion|Social Proof-Focused + Feature-Rich|Storytelling + Social Proof|Storytelling-Driven + Social Proof"
+  }
+}

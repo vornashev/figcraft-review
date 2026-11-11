@@ -4,6 +4,26 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Added
+
+- English. Everything follows the system's interface language (Russian when it comes first, English otherwise): the chat, the tray, the plugin's panel and widget, the CLI's notifications and the Windows installer. **Settings ▸ Language** in the chat pins one, and the plugin gets a **Language…** command the chat and the CLI set for it.
+- Brand looks from [UX-UI Agent Skills](https://github.com/plugin87/ux-ui-agent-skills): `skills/designmd.py` imports about 1,500 measured brand specs (DESIGN.md) as styles in a new **Бренды** category; the **Источники** popup downloads them like OpenDesign. The Thai brands come with `--all`.
+- UI UX Pro Max product types: 192 `uipro-product-*` styles (SaaS, Fintech, Healthcare, Pet Services…), each with the catalog's palette of 16 tokens, its primary and secondary styles linked to the `uipro-*` skills, the landing pattern, decision rules and anti-patterns. The category (as on uupm.cc, plus Productivity, Lifestyle, Social & Community, Media & Publishing, Public & Non-profit) shows beside the title and is searchable. Previously only the 79 styles were imported.
+- The `taste` quality skill: decide the brief before drawing, vary the layout, keep new blocks coherent, screen economy and a pre-flight check (adapted from UX-UI Agent Skills).
+
+### Changed
+
+- The skill catalog re-reads only the skills whose files changed, so large collections don't load the chat server every few seconds.
+- The agents' prompts and the Markdown export are in the interface language, so the agents answer in it.
+- Status categories are created in the interface language (Open, Question, Check, Done, Rejected in English). A file keeps the names it has, and every part reads both languages; so do the ask options (` · options: ` beside ` · варианты: `).
+
+### Fixed
+
+- The app updates the plugin in FigCraft again: it asked for `plugin.list` and `plugin.import` as control methods, which FigCraft doesn't have, so a new version was never imported. They now go through `engine.execute`, and a copy of the plugin left under its former id (`tema.figcraft-review`) is removed.
+- pi: weaker models (minimax-m3.1-flash) called FigCraft's tools through the `mcp__figcraft` proxy with `args` as a string and were refused again and again. pi now gets each FigCraft tool as a tool of its own with its schema (`directTools`), and the proxy is off.
+- pi: a turn the model's provider failed ended without a word in the chat; its error is now shown. So is a turn an agent ends cleanly with neither text nor a tool call.
+- Restored previews of the agent's screenshots below tool calls in the React chat, with a gallery for the answer. Screenshots are also kept when a tool result arrives without a start event.
+
 ## [0.5.0] - 2026-10-31
 
 First public release.

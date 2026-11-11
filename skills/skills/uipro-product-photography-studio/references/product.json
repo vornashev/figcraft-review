@@ -1,0 +1,60 @@
+{
+  "product": {
+    "No": "53",
+    "Product Type": "Photography Studio",
+    "Keywords": "photography, studio",
+    "Primary Style Recommendation": "Motion-Driven + Minimalism & Swiss Style",
+    "Secondary Styles": "Aurora UI , Glassmorphism",
+    "Landing Page Pattern": "Storytelling-Driven + Hero-Centric",
+    "Dashboard Style (if applicable)": "N/A - Portfolio focused",
+    "Color Palette Focus": "Black + White + Minimal accent",
+    "Key Considerations": "Portfolio gallery. Before/after. Service packages. Booking system. Client galleries. Full-bleed imagery."
+  },
+  "palette": {
+    "No": "53",
+    "Product Type": "Photography Studio",
+    "Primary": "#18181B",
+    "On Primary": "#FFFFFF",
+    "Secondary": "#27272A",
+    "On Secondary": "#FFFFFF",
+    "Accent": "#F8FAFC",
+    "On Accent": "#0F172A",
+    "Background": "#000000",
+    "Foreground": "#FAFAFA",
+    "Card": "#0C0C0C",
+    "Card Foreground": "#FAFAFA",
+    "Muted": "#181818",
+    "Muted Foreground": "#94A3B8",
+    "Border": "#3F3F46",
+    "Destructive": "#EF4444",
+    "On Destructive": "#000000",
+    "Ring": "#FFFFFF",
+    "Notes": "Pure black + white contrast"
+  },
+  "reasoning": {
+    "No": "53",
+    "UI_Category": "Photography Studio",
+    "Recommended_Pattern": "Storytelling-Driven + Hero-Centric",
+    "Style_Priority": "Motion-Driven + Minimalism & Swiss Style",
+    "Color_Mood": "Black + White + Minimal accent",
+    "Typography_Mood": "Elegant + Minimal typography",
+    "Key_Effects": "Full-bleed gallery + Before/after reveal",
+    "Decision_Rules": "{\"must_have\":[\"constraint:portfolio-showcase\"],\"if_booking\":[\"constraint:add-calendar-system\"]}",
+    "Anti_Patterns": "Heavy text + Poor image showcase",
+    "Severity": "HIGH",
+    "Reasoning": "",
+    "Confidence": ""
+  },
+  "landing_pattern": {
+    "No": "10",
+    "Pattern Name": "Scroll-Triggered Storytelling",
+    "Keywords": "storytelling, scroll, narrative, story, immersive",
+    "Section Order": "Intro hook > Chapter 1 (problem) > Chapter 2 (journey) > Chapter 3 (solution) > Climax CTA",
+    "Primary CTA Placement": "End of each chapter (mini) + Final climax CTA",
+    "Color Strategy": "Progressive reveal. Each chapter has distinct color. Building intensity.",
+    "Recommended Effects": "ScrollTrigger animations, parallax layers, progressive disclosure, chapter transitions",
+    "Conversion Optimization": "Keep the narrative understandable without scroll-driven effects. Use progress indicator. Mobile: simplify animations. Keep DOM reading order complete; disable parallax and scroll-scrub under reduced motion. Pause scroll animation when offscreen or hidden and render each chapter in its final readable state under reduced motion.",
+    "Pattern ID": "scroll-triggered-storytelling",
+    "Aliases": "Storytelling + Data|Storytelling + Feature-Rich|Storytelling + Hero-Centric|Storytelling-Driven|Storytelling-Driven + Feature-Rich|Storytelling-Driven + Hero|Storytelling-Driven + Hero-Centric"
+  }
+}

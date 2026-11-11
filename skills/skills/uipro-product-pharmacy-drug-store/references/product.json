@@ -1,0 +1,60 @@
+{
+  "product": {
+    "No": "59",
+    "Product Type": "Pharmacy/Drug Store",
+    "Keywords": "drug, pharmacy, store",
+    "Primary Style Recommendation": "Flat Design + Accessible & Ethical",
+    "Secondary Styles": "Minimalism & Swiss Style , Soft UI Evolution",
+    "Landing Page Pattern": "Conversion-Optimized + Trust",
+    "Dashboard Style (if applicable)": "Inventory Dashboard",
+    "Color Palette Focus": "Pharmacy Green + Trust Blue + Clean White",
+    "Key Considerations": "Product catalog. Prescription upload. Refill reminders. Health info. Store locator. Safety certifications."
+  },
+  "palette": {
+    "No": "59",
+    "Product Type": "Pharmacy/Drug Store",
+    "Primary": "#15803D",
+    "On Primary": "#FFFFFF",
+    "Secondary": "#22C55E",
+    "On Secondary": "#0F172A",
+    "Accent": "#0369A1",
+    "On Accent": "#FFFFFF",
+    "Background": "#F0FDF4",
+    "Foreground": "#14532D",
+    "Card": "#FFFFFF",
+    "Card Foreground": "#14532D",
+    "Muted": "#E8F0F1",
+    "Muted Foreground": "#475569",
+    "Border": "#BBF7D0",
+    "Destructive": "#DC2626",
+    "On Destructive": "#FFFFFF",
+    "Ring": "#15803D",
+    "Notes": "Pharmacy green + trust blue"
+  },
+  "reasoning": {
+    "No": "59",
+    "UI_Category": "Pharmacy/Drug Store",
+    "Recommended_Pattern": "Conversion-Optimized + Trust",
+    "Style_Priority": "Flat Design + Accessible & Ethical",
+    "Color_Mood": "Pharmacy Green + Trust Blue + Clean White",
+    "Typography_Mood": "Clear + Functional typography",
+    "Key_Effects": "Prescription upload flow + Refill reminders",
+    "Decision_Rules": "{\"must_have\":[\"constraint:prescription-management\",\"constraint:drug-interaction-warnings\"]}",
+    "Anti_Patterns": "Confusing layout + Privacy concerns + AI purple/pink gradients",
+    "Severity": "HIGH",
+    "Reasoning": "",
+    "Confidence": ""
+  },
+  "landing_pattern": {
+    "No": "33",
+    "Pattern Name": "Trust & Authority + Conversion",
+    "Keywords": "trust & authority, trust, authority, conversion, credibility, enterprise, carousel accessibility, keyboard accessible carousel, pause auto rotation, reduced motion final state",
+    "Section Order": "Hero (mission/credibility) > Proof (logos, certs, stats) > Solution overview > Clear CTA path",
+    "Primary CTA Placement": "Contact Sales / Get Quote (primary) + Nav",
+    "Color Strategy": "Navy/Grey corporate. Trust blue. Accent for CTA only.",
+    "Recommended Effects": "Logo carousel, stat counters, testimonial strip",
+    "Conversion Optimization": "Security badges. Case studies. Transparent pricing. Low-friction form. Provide pause/stop and stop the logo carousel on focus, hover, and reduced motion. Previous/next controls provide the keyboard equivalent; pause offscreen/hidden and render a static logo set under reduced motion.",
+    "Pattern ID": "trust-authority-conversion",
+    "Aliases": "Conversion + Trust|Conversion-Optimized + Trust|Data + Trust|Feature-Rich Showcase + Trust|Hero-Centric + Trust|Social Proof-Focused + Trust|Storytelling + Trust|Trust & Authority|Trust & Authority + Accessible|Trust & Authority + Conversion-Optimized|Trust & Authority + Feature|Trust & Authority + Feature-Rich|Trust & Authority + Minimal|Trust & Authority + Social Proof"
+  }
+}

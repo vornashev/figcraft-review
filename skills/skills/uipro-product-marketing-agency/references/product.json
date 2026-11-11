@@ -1,0 +1,60 @@
+{
+  "product": {
+    "No": "69",
+    "Product Type": "Marketing Agency",
+    "Keywords": "campaign, ads, growth, roi, seo, sem, ppc, social-media, conversion-funnel, ab-test, attribution, performance-marketing",
+    "Primary Style Recommendation": "Brutalism + Motion-Driven",
+    "Secondary Styles": "Vibrant & Block-based , Aurora UI",
+    "Landing Page Pattern": "Storytelling-Driven + Feature-Rich",
+    "Dashboard Style (if applicable)": "Campaign Analytics",
+    "Color Palette Focus": "Bold brand colors + Creative freedom",
+    "Key Considerations": "Portfolio. Case studies. Services. Team. Creative showcase. Results-focused. Bold aesthetic."
+  },
+  "palette": {
+    "No": "69",
+    "Product Type": "Marketing Agency",
+    "Primary": "#EC4899",
+    "On Primary": "#000000",
+    "Secondary": "#F472B6",
+    "On Secondary": "#0F172A",
+    "Accent": "#0891B2",
+    "On Accent": "#000000",
+    "Background": "#FDF2F8",
+    "Foreground": "#831843",
+    "Card": "#FFFFFF",
+    "Card Foreground": "#831843",
+    "Muted": "#F1EEF5",
+    "Muted Foreground": "#475569",
+    "Border": "#FBCFE8",
+    "Destructive": "#DC2626",
+    "On Destructive": "#FFFFFF",
+    "Ring": "#EC4899",
+    "Notes": "Bold pink + creative cyan [Accent adjusted from #06B6D4]"
+  },
+  "reasoning": {
+    "No": "69",
+    "UI_Category": "Marketing Agency",
+    "Recommended_Pattern": "Storytelling + Feature-Rich",
+    "Style_Priority": "Brutalism + Motion-Driven",
+    "Color_Mood": "Bold brand colors + Creative freedom",
+    "Typography_Mood": "Bold + Expressive typography",
+    "Key_Effects": "Portfolio reveals + Results animations",
+    "Decision_Rules": "{\"must_have\":[\"constraint:portfolio\",\"constraint:results-metrics\"]}",
+    "Anti_Patterns": "Boring design + Hidden work",
+    "Severity": "HIGH",
+    "Reasoning": "",
+    "Confidence": ""
+  },
+  "landing_pattern": {
+    "No": "10",
+    "Pattern Name": "Scroll-Triggered Storytelling",
+    "Keywords": "storytelling, scroll, narrative, story, immersive",
+    "Section Order": "Intro hook > Chapter 1 (problem) > Chapter 2 (journey) > Chapter 3 (solution) > Climax CTA",
+    "Primary CTA Placement": "End of each chapter (mini) + Final climax CTA",
+    "Color Strategy": "Progressive reveal. Each chapter has distinct color. Building intensity.",
+    "Recommended Effects": "ScrollTrigger animations, parallax layers, progressive disclosure, chapter transitions",
+    "Conversion Optimization": "Keep the narrative understandable without scroll-driven effects. Use progress indicator. Mobile: simplify animations. Keep DOM reading order complete; disable parallax and scroll-scrub under reduced motion. Pause scroll animation when offscreen or hidden and render each chapter in its final readable state under reduced motion.",
+    "Pattern ID": "scroll-triggered-storytelling",
+    "Aliases": "Storytelling + Data|Storytelling + Feature-Rich|Storytelling + Hero-Centric|Storytelling-Driven|Storytelling-Driven + Feature-Rich|Storytelling-Driven + Hero|Storytelling-Driven + Hero-Centric"
+  }
+}

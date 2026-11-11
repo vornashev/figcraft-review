@@ -1,0 +1,60 @@
+{
+  "product": {
+    "No": "3",
+    "Product Type": "E-commerce",
+    "Keywords": "buy, commerce, e, ecommerce, products, retail, sell, shop, store",
+    "Primary Style Recommendation": "Vibrant & Block-based",
+    "Secondary Styles": "Aurora UI , Motion-Driven",
+    "Landing Page Pattern": "Feature-Rich Showcase",
+    "Dashboard Style (if applicable)": "Sales Intelligence Dashboard",
+    "Color Palette Focus": "Brand primary + success green",
+    "Key Considerations": "Engagement & conversions. High visual hierarchy."
+  },
+  "palette": {
+    "No": "3",
+    "Product Type": "E-commerce",
+    "Primary": "#059669",
+    "On Primary": "#000000",
+    "Secondary": "#10B981",
+    "On Secondary": "#0F172A",
+    "Accent": "#EA580C",
+    "On Accent": "#000000",
+    "Background": "#ECFDF5",
+    "Foreground": "#064E3B",
+    "Card": "#FFFFFF",
+    "Card Foreground": "#064E3B",
+    "Muted": "#E8F1F3",
+    "Muted Foreground": "#475569",
+    "Border": "#A7F3D0",
+    "Destructive": "#DC2626",
+    "On Destructive": "#FFFFFF",
+    "Ring": "#059669",
+    "Notes": "Success green + urgency orange [Accent adjusted from #F97316]"
+  },
+  "reasoning": {
+    "No": "3",
+    "UI_Category": "E-commerce",
+    "Recommended_Pattern": "Feature-Rich Showcase",
+    "Style_Priority": "Vibrant & Block-based",
+    "Color_Mood": "Brand primary + Success green",
+    "Typography_Mood": "Engaging + Clear hierarchy",
+    "Key_Effects": "Card hover lift (200ms) + Scale effect",
+    "Decision_Rules": "{\"if_luxury\":[\"style:liquid-glass\"],\"if_conversion_focused\":[\"constraint:add-urgency-colors\"]}",
+    "Anti_Patterns": "Flat design without depth + Text-heavy pages",
+    "Severity": "HIGH",
+    "Reasoning": "",
+    "Confidence": ""
+  },
+  "landing_pattern": {
+    "No": "31",
+    "Pattern Name": "Feature-Rich Showcase",
+    "Keywords": "feature-rich, feature-rich showcase, features, showcase, product showcase",
+    "Section Order": "Hero (value prop) > Feature grid/cards (4-6) > Use cases or benefits > Social proof or logos > CTA",
+    "Primary CTA Placement": "Hero (sticky) + After features + Bottom",
+    "Color Strategy": "Brand primary + card bg #FAFAFA. Feature icons accent. CTA contrasting.",
+    "Recommended Effects": "Feature card hover lift, scroll reveal, icon micro-interactions",
+    "Conversion Optimization": "Clear feature hierarchy. One key message per card. Strong CTA repetition.",
+    "Pattern ID": "feature-rich-showcase",
+    "Aliases": "Feature-Rich + Data|Showcase + Feature-Rich"
+  }
+}

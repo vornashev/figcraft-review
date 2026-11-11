@@ -10,6 +10,7 @@ import tempfile
 import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+os.environ["FIGCRAFT_REVIEW_LANG"] = "ru"  # the texts below are the Russian ones
 import review  # noqa: E402
 from fc import FC  # noqa: E402
 
@@ -25,6 +26,7 @@ class Plugin(unittest.TestCase):
         shutil.copy(os.environ["FIGCRAFT_TEST_FILE"], path)
         self.fc = FC(file=path)
         self.fc.cmd("plugin.import", path=ROOT)
+        self.language("ru")  # the plugin's setting outlives a run: start from Russian, the texts below
 
     def tearDown(self):
         self.fc.p.kill()
@@ -52,6 +54,24 @@ class Plugin(unittest.TestCase):
 
     def labels(self, ui):
         return [c["label"] for k, c in ui.items() if k.startswith("note")]
+
+    def language(self, lang):
+        return self.run_command("plugin.run", id=review.PLUGIN, command="language", params={"lang": lang})["output"]
+
+    def test_language(self):
+        self.assertFalse(self.language("ru")["changed"])
+        self.assertEqual(self.language("en"), {"lang": "en", "changed": True})
+        a = self.fc.tops()[0]["id"]
+        self.fc.cmd("select.set", ids=[a])
+        r = self.run_command("plugin.run", id=review.PLUGIN, command="panel")
+        self.assertEqual(r["panel"]["title"], "Remark")
+        self.assertEqual(next(c for c in r["panel"]["controls"] if c.get("name") == "add")["label"], "Add #1")
+        self.event("text", "Bigger")
+        self.event("add")
+        self.assertEqual(self.notes()[1], ("Bigger", "Открыто", []), "the file keeps its Russian categories")
+        w = self.run_command("widget.insert", plugin=review.PLUGIN, x=0, y=-3000)
+        self.assertEqual(w["output"]["summary"], "1 remark")
+        self.language("ru")  # the setting may be the installed plugin's: leave it as the other tests expect
 
     def test_panel(self):
         tops = self.fc.tops()

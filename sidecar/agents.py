@@ -22,6 +22,7 @@ import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "agent"))
 import skills  # noqa: E402
 from desktop import NO_WINDOW  # noqa: E402
+from texts import tr  # noqa: E402
 
 MODES = ("figcraft", "terminal")  # only FigCraft (+ reading files) | the agent's own settings, as in a terminal
 
@@ -253,7 +254,7 @@ class Claude(Agent):
         if t == "result":
             done = {"kind": "done", "cost": e.get("total_cost_usd")}
             if e.get("is_error"):
-                done["error"] = short(e.get("result") or e.get("subtype") or "ошибка", 300)
+                done["error"] = short(e.get("result") or e.get("subtype") or tr("ошибка"), 300)
             denied = [{"tool": d.get("tool_name"), "label": tool_label(d.get("tool_name"), d.get("tool_input"))}
                       for d in e.get("permission_denials") or [] if isinstance(d, dict) and d.get("tool_name")]
             if denied:
@@ -315,9 +316,9 @@ class Codex(Agent):
             elif kind == "command_execution":
                 raw, args = "shell", {"command": it.get("command")}
             elif kind == "file_change":
-                raw, args = "файлы", {"description": ", ".join(os.path.basename(c.get("path", "")) for c in it.get("changes") or [])}
+                raw, args = tr("файлы"), {"description": ", ".join(os.path.basename(c.get("path", "")) for c in it.get("changes") or [])}
             elif kind == "web_search":
-                raw, args = "поиск", {"query": it.get("query")}
+                raw, args = tr("поиск"), {"query": it.get("query")}
             else:
                 raw, args = kind, {}
             step = step_start(it.get("id"), raw, args)
@@ -337,7 +338,7 @@ class Codex(Agent):
             return [{"kind": "usage", "input": u.get("input_tokens", 0) - cached, "output": u.get("output_tokens", 0),
                      "cacheRead": cached, "cacheWrite": u.get("cache_write_input_tokens", 0)}, {"kind": "done"}]
         if t in ("turn.failed", "error"):
-            err = e.get("error") or e.get("message") or "ошибка"
+            err = e.get("error") or e.get("message") or tr("ошибка")
             return [{"kind": "done", "error": short(err.get("message") if isinstance(err, dict) else err, 300)}]
         return []
 
@@ -357,9 +358,17 @@ class Pi(Agent):
         return False
 
     def command(self, model, session, mcp_file, system, mode, allow=(), images=()):
-        cmd = [self.path(), "-p", "--mode", "json", "--model", model, "--mcp-config", mcp_file, "--append-system-prompt", system]
+        # FigCraft's tools as pi tools of their own (figcraft_<tool>, each with its schema): through the `mcp__figcraft`
+        # proxy ({tool, args}) weaker models send `args` as a string and the call is refused
+        with open(mcp_file, encoding="utf-8") as f:
+            conf = json.load(f)
+        conf["mcpServers"]["figcraft"]["directTools"] = True
+        with open(mcp_file, "w", encoding="utf-8") as f:
+            json.dump(conf, f)
+        cmd = [self.path(), "-p", "--mode", "json", "--model", model, "--mcp-config", mcp_file, "--append-system-prompt", system,
+               "--exclude-tools", "mcp__figcraft"]
         if mode == "figcraft":
-            cmd += ["--tools", "read,grep,find,ls,mcp,mcp__figcraft"]  # pi reaches MCP servers through «mcp»
+            cmd += ["--tools", "read,grep,find,ls,mcp,figcraft_*"]
         if session:
             cmd += ["--session", session]
         return cmd
@@ -372,11 +381,14 @@ class Pi(Agent):
             a = e.get("assistantMessageEvent") or {}
             return [{"kind": "delta", "text": a["delta"]}] if a.get("type") == "text_delta" and a.get("delta") else []
         if t == "message_end" and (e.get("message") or {}).get("role") == "assistant":
-            u = e["message"].get("usage") or {}
+            m = e["message"]
+            u = m.get("usage") or {}
             got = {k: u.get(k, 0) for k in ("input", "output", "cacheRead", "cacheWrite")}
-            return [{"kind": "text", "text": c["text"]} for c in e["message"].get("content") or []
+            # the provider failed the turn (stopReason "error"): pi ends it with a plain agent_end, so say why here
+            failed = [{"kind": "done", "error": short(m.get("errorMessage") or tr("ошибка"), 300)}] if m.get("stopReason") == "error" else []
+            return [{"kind": "text", "text": c["text"]} for c in m.get("content") or []
                     if isinstance(c, dict) and c.get("type") == "text" and c.get("text", "").strip()] + (
-                [{"kind": "usage", **got, "turns": 1, "context": got["input"] + got["cacheRead"] + got["cacheWrite"]}] if u else [])
+                [{"kind": "usage", **got, "turns": 1, "context": got["input"] + got["cacheRead"] + got["cacheWrite"]}] if u else []) + failed
         if t == "tool_execution_start":
             return [step_start(e.get("toolCallId"), e.get("toolName"), e.get("args"))]
         if t == "tool_execution_end":

@@ -1,0 +1,49 @@
+{
+  "product": {
+    "No": "168",
+    "Product Type": "Auction Platform",
+    "Keywords": "auction, bid, hammer, lot, live-auction, bidding-war, estate-sale, proxibid, gavel, lot-number, reserve-price",
+    "Primary Style Recommendation": "Dark Mode (OLED) + Motion-Driven",
+    "Secondary Styles": "Vibrant & Block-based , Real-Time Monitoring",
+    "Landing Page Pattern": "Live Auction Feed + Countdown",
+    "Dashboard Style (if applicable)": "N/A - Auction focused",
+    "Color Palette Focus": "Dark bg + bid green + outbid red + countdown amber",
+    "Key Considerations": "Real-time bid updates. Countdown timer urgency. Auto-bid ceiling. Outbid notifications. Bid history. Reserve price indicator."
+  },
+  "palette": {
+    "No": "168",
+    "Product Type": "Auction Platform",
+    "Primary": "#0F172A",
+    "On Primary": "#FFFFFF",
+    "Secondary": "#1E293B",
+    "On Secondary": "#FFFFFF",
+    "Accent": "#16A34A",
+    "On Accent": "#0F172A",
+    "Background": "#020617",
+    "Foreground": "#F8FAFC",
+    "Card": "#0E1223",
+    "Card Foreground": "#F8FAFC",
+    "Muted": "#1A1E2F",
+    "Muted Foreground": "#94A3B8",
+    "Border": "#334155",
+    "Destructive": "#DC2626",
+    "On Destructive": "#FFFFFF",
+    "Ring": "#FFFFFF",
+    "Notes": "Dark luxury + bid green + outbid red + urgency"
+  },
+  "reasoning": {
+    "No": "168",
+    "UI_Category": "Auction Platform",
+    "Recommended_Pattern": "Real-Time / Operations Landing",
+    "Style_Priority": "Dark Mode (OLED) + Motion-Driven",
+    "Color_Mood": "Dark bg + bid green + outbid red + countdown amber",
+    "Typography_Mood": "Bold + Urgent typography",
+    "Key_Effects": "Countdown timer + live bid updates",
+    "Decision_Rules": "{\"must_have\":[\"constraint:live-bid-updates\",\"constraint:countdown-timer\",\"constraint:auto-bid-ceiling\",\"constraint:outbid-notifications\",\"constraint:bid-history\"],\"if_conversion_focused\":[\"constraint:add-urgency-colors\"],\"if_mobile\":[\"constraint:optimize-touch-targets\"]}",
+    "Anti_Patterns": "Static design + No bid state + poor mobile",
+    "Severity": "HIGH",
+    "Reasoning": "auction flows need urgency, status clarity, and instant feedback on bid changes",
+    "Confidence": "0.93"
+  },
+  "landing_pattern": null
+}

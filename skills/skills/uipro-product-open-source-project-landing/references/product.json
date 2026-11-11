@@ -1,0 +1,49 @@
+{
+  "product": {
+    "No": "181",
+    "Product Type": "Open Source Project Landing",
+    "Keywords": "open-source, github-project, oss, contributor, star, fork, pull-request, maintainer, sponsoring, readme, repository",
+    "Primary Style Recommendation": "Dark Mode (OLED) + Minimalism & Swiss Style",
+    "Secondary Styles": "Accessible & Ethical , Flat Design",
+    "Landing Page Pattern": "Hero + Install + Contribute",
+    "Dashboard Style (if applicable)": "Contributor Analytics Dashboard",
+    "Color Palette Focus": "Dark bg + language color bar + star gold + fork silver + sponsor purple",
+    "Key Considerations": "Star/fork count badges. Install command (copy-paste). Language breakdown bar. Top contributors grid. Sponsor CTA. Documentation link. Issue/pr status."
+  },
+  "palette": {
+    "No": "181",
+    "Product Type": "Open Source Project Landing",
+    "Primary": "#0F172A",
+    "On Primary": "#FFFFFF",
+    "Secondary": "#1E293B",
+    "On Secondary": "#FFFFFF",
+    "Accent": "#A16207",
+    "On Accent": "#FFFFFF",
+    "Background": "#020617",
+    "Foreground": "#F8FAFC",
+    "Card": "#0E1223",
+    "Card Foreground": "#F8FAFC",
+    "Muted": "#1A1E2F",
+    "Muted Foreground": "#94A3B8",
+    "Border": "#334155",
+    "Destructive": "#DC2626",
+    "On Destructive": "#FFFFFF",
+    "Ring": "#FFFFFF",
+    "Notes": "Dark code + star gold + fork silver + sponsor purple"
+  },
+  "reasoning": {
+    "No": "181",
+    "UI_Category": "Open Source Project Landing",
+    "Recommended_Pattern": "Hero + Features + CTA",
+    "Style_Priority": "Flat Design + Minimalism & Swiss Style",
+    "Color_Mood": "Dark bg + language color bar + star gold + fork silver + sponsor purple",
+    "Typography_Mood": "Technical + Clear typography",
+    "Key_Effects": "Install-command copy + contributor stats",
+    "Decision_Rules": "{\"must_have\":[\"constraint:install-command\",\"constraint:contributor-stats\",\"constraint:language-bar\",\"constraint:issue-pr-status\",\"constraint:sponsor-cta\"],\"if_trust_needed\":[\"constraint:prioritize-clarity\"],\"if_content_focused\":[\"style:flat-design\"]}",
+    "Anti_Patterns": "No install command + weak contributor proof + marketing fluff",
+    "Severity": "MEDIUM",
+    "Reasoning": "open-source landings succeed when setup, social proof, and maintenance status are immediate",
+    "Confidence": "0.90"
+  },
+  "landing_pattern": null
+}

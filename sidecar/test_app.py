@@ -8,6 +8,7 @@ from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import app  # noqa: E402
+os.environ.setdefault("FIGCRAFT_REVIEW_LANG", "ru")  # the texts below are the Russian ones
 
 
 class Plugin(unittest.TestCase):
@@ -17,24 +18,36 @@ class Plugin(unittest.TestCase):
         self.assertTrue(app.needs_plugin([{"id": mine["id"], "version": "0.9.0"}], mine))
         self.assertFalse(app.needs_plugin([{"id": "other", "version": "0.1"}, {"id": mine["id"], "version": "1.0.0"}], mine))
 
+    def test_a_copy_of_this_manifest_under_a_former_id_is_stale(self):
+        mine, path = {"id": "vornashev.figcraft-review"}, os.path.abspath("figcraft-plugin.json")
+        plugins = [{"id": "tema.figcraft-review", "path": path}, {"id": "tema.other", "path": "/elsewhere/figcraft-plugin.json"},
+                   {"id": mine["id"], "path": path}, {"id": "tema.folder", "path": os.path.dirname(path)}, {"id": "no.path"}]
+        self.assertEqual(app.stale_plugins(plugins, mine, path), ["tema.figcraft-review", "tema.folder"])
+
     def test_the_bundled_manifest_is_imported_into_figcraft(self):
         calls = []
+        path = app.manifest()
 
         class Control:
             def __init__(self, *a, **kw):
                 pass
 
             def call(self, method, **params):
-                calls.append((method, params))
-                return {"plugins": [{"id": "vornashev.figcraft-review", "version": "0.0.1"}]} if method == "plugin.list" else {}
+                if method != "engine.execute":  # FigCraft knows plugin.* only as commands
+                    raise RuntimeError(f"unknown method `{method}`")
+                calls.append((params["command"], params["params"]))
+                if params["command"] == "plugin.list":
+                    return {"plugins": [{"id": "vornashev.figcraft-review", "version": "0.0.1", "path": path},
+                                        {"id": "tema.figcraft-review", "version": "0.4.1", "path": path}]}
+                return {}
 
             def close(self):
                 pass
         a = app.App()
-        with mock.patch.object(app, "Control", Control), mock.patch.object(a, "say") as say:
+        with mock.patch.object(app, "Control", Control), mock.patch.object(a, "say") as say, mock.patch.object(app.launch, "log"):
             a.ensure_plugin()
-        self.assertEqual([m for m, _ in calls], ["plugin.list", "plugin.import"])
-        self.assertEqual(calls[1][1]["path"], app.manifest())
+        self.assertEqual(calls, [("plugin.list", {}), ("plugin.remove", {"id": "tema.figcraft-review"}),
+                                 ("plugin.import", {"path": path})])
         self.assertIn("обновлён", say.call_args[0][0])
 
 
@@ -66,7 +79,6 @@ class Start(unittest.TestCase):
                 self.assertFalse(a.ensure_figcraft())
             self.assertIn("без канала управления", say.call_args[0][0])
             detach.assert_not_called()
-
 
 if __name__ == "__main__":
     unittest.main()

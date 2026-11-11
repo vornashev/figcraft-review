@@ -1,4 +1,5 @@
 // Small pieces several screens share.
+import {t} from "../i18n";
 import type {Seg, Skill} from "../api";
 import {familyOf, fileMeta, imageUrl, markGlyph} from "../lib/format";
 import {ICONS, isIcon, type IconName} from "../lib/icons";
@@ -26,7 +27,7 @@ export const Chip = ({c}: {c: Seg}) => (
 export const FileTile = ({s}: {s: Seg}) => <span className="filetile" title={s.path}><b>{s.label}</b><small>{fileMeta(s)}</small></span>;
 
 export const Picture = ({s, i, onOpen}: {s: Seg; i: number; onOpen: () => void}) => (
-  <button className="picture" data-picture="" data-index={i} aria-label={`Открыть ${s.label || `картинку ${i + 1}`}`} onClick={onOpen}>
+  <button className="picture" data-picture="" data-index={i} aria-label={t("Открыть {0}", {0: s.label || t("картинку {0}", {0: i + 1})})} onClick={onOpen}>
     <img src={imageUrl(s.path!)} alt={s.title || s.label} />
     <span className="pic-number">{s.label?.match(/\d+$/)?.[0] || i + 1}</span>
   </button>

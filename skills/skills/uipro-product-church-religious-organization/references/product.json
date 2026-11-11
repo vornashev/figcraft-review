@@ -1,0 +1,49 @@
+{
+  "product": {
+    "No": "74",
+    "Product Type": "Church/Religious Organization",
+    "Keywords": "church, organization, religious",
+    "Primary Style Recommendation": "Accessible & Ethical + Soft UI Evolution",
+    "Secondary Styles": "Minimalism & Swiss Style , Inclusive Design",
+    "Landing Page Pattern": "Hero-Centric Design + Social Proof",
+    "Dashboard Style (if applicable)": "N/A - Community focused",
+    "Color Palette Focus": "Warm Gold + Deep Purple/Blue + White",
+    "Key Considerations": "Service times. Events. Sermons. Community. Giving. Location. Welcoming imagery."
+  },
+  "palette": {
+    "No": "74",
+    "Product Type": "Church/Religious Organization",
+    "Primary": "#7C3AED",
+    "On Primary": "#FFFFFF",
+    "Secondary": "#A78BFA",
+    "On Secondary": "#0F172A",
+    "Accent": "#A16207",
+    "On Accent": "#FFFFFF",
+    "Background": "#FAF5FF",
+    "Foreground": "#4C1D95",
+    "Card": "#FFFFFF",
+    "Card Foreground": "#4C1D95",
+    "Muted": "#ECEEF9",
+    "Muted Foreground": "#475569",
+    "Border": "#DDD6FE",
+    "Destructive": "#DC2626",
+    "On Destructive": "#FFFFFF",
+    "Ring": "#7C3AED",
+    "Notes": "Spiritual purple + warm gold [Accent adjusted from #CA8A04]"
+  },
+  "reasoning": {
+    "No": "74",
+    "UI_Category": "Church/Religious Organization",
+    "Recommended_Pattern": "Hero-Centric + Social Proof",
+    "Style_Priority": "Accessible & Ethical + Soft UI Evolution",
+    "Color_Mood": "Warm Gold + Deep Purple/Blue + White",
+    "Typography_Mood": "Welcoming + Clear typography",
+    "Key_Effects": "Service time highlights + Event calendar",
+    "Decision_Rules": "{\"must_have\":[\"constraint:service-times\",\"constraint:community-events\"]}",
+    "Anti_Patterns": "Outdated design + Hidden info",
+    "Severity": "MEDIUM",
+    "Reasoning": "",
+    "Confidence": ""
+  },
+  "landing_pattern": null
+}

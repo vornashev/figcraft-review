@@ -1,0 +1,60 @@
+{
+  "product": {
+    "No": "110",
+    "Product Type": "Calendar & Scheduling App",
+    "Keywords": "calendar, scheduling, planner, agenda, events, reminder, appointment, organize, date, sync",
+    "Primary Style Recommendation": "Flat Design + Micro-interactions",
+    "Secondary Styles": "Minimalism & Swiss Style , Soft UI Evolution",
+    "Landing Page Pattern": "Feature-Rich Showcase + Demo",
+    "Dashboard Style (if applicable)": "N/A - Calendar focused",
+    "Color Palette Focus": "Clean blue + event category accent colors + success green",
+    "Key Considerations": "Event color coding. Week/month/day views. Recurring events. Conflict detection. Multi-calendar sync."
+  },
+  "palette": {
+    "No": "110",
+    "Product Type": "Calendar & Scheduling App",
+    "Primary": "#2563EB",
+    "On Primary": "#FFFFFF",
+    "Secondary": "#3B82F6",
+    "On Secondary": "#000000",
+    "Accent": "#059669",
+    "On Accent": "#000000",
+    "Background": "#F8FAFC",
+    "Foreground": "#0F172A",
+    "Card": "#FFFFFF",
+    "Card Foreground": "#0F172A",
+    "Muted": "#F1F5FD",
+    "Muted Foreground": "#475569",
+    "Border": "#E4ECFC",
+    "Destructive": "#DC2626",
+    "On Destructive": "#FFFFFF",
+    "Ring": "#2563EB",
+    "Notes": "Calendar blue + event green"
+  },
+  "reasoning": {
+    "No": "110",
+    "UI_Category": "Calendar & Scheduling App",
+    "Recommended_Pattern": "Feature-Rich Showcase + Demo",
+    "Style_Priority": "Flat Design + Micro-interactions",
+    "Color_Mood": "Clean blue + event category accent colors + success green",
+    "Typography_Mood": "Bold + Clean + Sans-serif",
+    "Key_Effects": "Color shift hover + Fast 150ms transitions + No shadows",
+    "Decision_Rules": "{\"if_ux_focused\":[\"constraint:prioritize-clarity\"],\"if_mobile\":[\"constraint:optimize-touch-targets\"]}",
+    "Anti_Patterns": "Complex shadows + 3D effects",
+    "Severity": "HIGH",
+    "Reasoning": "",
+    "Confidence": ""
+  },
+  "landing_pattern": {
+    "No": "3",
+    "Pattern Name": "Product Demo + Features",
+    "Keywords": "demo, product-demo, features, showcase, interactive, interactive-product-demo, interactive product demo",
+    "Section Order": "Hero > Product video/mockup (center) > Feature breakdown per section > Comparison (optional) > CTA",
+    "Primary CTA Placement": "Video center + CTA right/bottom",
+    "Color Strategy": "Video surround: Brand color overlay. Features: Icon color #0080FF. Text: Dark #222",
+    "Recommended Effects": "Video play button pulse, feature scroll reveals, demo interaction highlights",
+    "Conversion Optimization": "Use an interactive demo only when it explains value better than static media. Provide captions, transcript, visible play/pause controls, and a non-video fallback; do not autoplay under reduced motion. Pause media when offscreen or hidden and keep the final product state available as static content.",
+    "Pattern ID": "product-demo-features",
+    "Aliases": "Conversion-Optimized + Demo|Feature-Rich Showcase + Demo|Feature-Rich Showcase + Interactive Demo|Interactive Demo + Feature-Rich|Interactive Demo + Minimal|Interactive Product Demo|Interactive Product Demo + Minimal|Interactive Product Demo + Social Proof|Interactive Product Demo + Storytelling|Minimal & Direct + Demo|Social Proof-Focused + Demo"
+  }
+}

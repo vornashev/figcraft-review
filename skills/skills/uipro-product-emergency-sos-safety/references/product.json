@@ -1,0 +1,60 @@
+{
+  "product": {
+    "No": "158",
+    "Product Type": "Emergency SOS & Safety",
+    "Keywords": "emergency, sos, safety, alert, location, help, danger, crisis, first-aid, guard, bsafe",
+    "Primary Style Recommendation": "Accessible & Ethical + Flat Design",
+    "Secondary Styles": "Dark Mode (OLED) , Minimalism & Swiss Style",
+    "Landing Page Pattern": "Trust & Authority + Social Proof",
+    "Dashboard Style (if applicable)": "N/A - Safety focused",
+    "Color Palette Focus": "Alert red + safety blue + location green + high contrast critical",
+    "Key Considerations": "One-tap SOS. Emergency contacts auto-notify. Live location sharing. Fake call feature. Safe walk mode. Local emergency numbers."
+  },
+  "palette": {
+    "No": "158",
+    "Product Type": "Emergency SOS & Safety",
+    "Primary": "#DC2626",
+    "On Primary": "#FFFFFF",
+    "Secondary": "#EF4444",
+    "On Secondary": "#000000",
+    "Accent": "#2563EB",
+    "On Accent": "#FFFFFF",
+    "Background": "#FFF1F2",
+    "Foreground": "#0F172A",
+    "Card": "#FFFFFF",
+    "Card Foreground": "#0F172A",
+    "Muted": "#FCF1F1",
+    "Muted Foreground": "#475569",
+    "Border": "#FAE4E4",
+    "Destructive": "#DC2626",
+    "On Destructive": "#FFFFFF",
+    "Ring": "#DC2626",
+    "Notes": "Alert red + safety blue"
+  },
+  "reasoning": {
+    "No": "158",
+    "UI_Category": "Emergency SOS & Safety",
+    "Recommended_Pattern": "Trust & Authority + Social Proof",
+    "Style_Priority": "Accessible & Ethical + Flat Design",
+    "Color_Mood": "Alert red + safety blue + location green + high contrast critical",
+    "Typography_Mood": "Bold + Clean + Sans-serif",
+    "Key_Effects": "Color shift hover + Fast 150ms transitions + No shadows",
+    "Decision_Rules": "{\"if_trust_needed\":[\"constraint:add-testimonials\"]}",
+    "Anti_Patterns": "Complex shadows + 3D effects + Color-only indicators",
+    "Severity": "HIGH",
+    "Reasoning": "",
+    "Confidence": ""
+  },
+  "landing_pattern": {
+    "No": "33",
+    "Pattern Name": "Trust & Authority + Conversion",
+    "Keywords": "trust & authority, trust, authority, conversion, credibility, enterprise, carousel accessibility, keyboard accessible carousel, pause auto rotation, reduced motion final state",
+    "Section Order": "Hero (mission/credibility) > Proof (logos, certs, stats) > Solution overview > Clear CTA path",
+    "Primary CTA Placement": "Contact Sales / Get Quote (primary) + Nav",
+    "Color Strategy": "Navy/Grey corporate. Trust blue. Accent for CTA only.",
+    "Recommended Effects": "Logo carousel, stat counters, testimonial strip",
+    "Conversion Optimization": "Security badges. Case studies. Transparent pricing. Low-friction form. Provide pause/stop and stop the logo carousel on focus, hover, and reduced motion. Previous/next controls provide the keyboard equivalent; pause offscreen/hidden and render a static logo set under reduced motion.",
+    "Pattern ID": "trust-authority-conversion",
+    "Aliases": "Conversion + Trust|Conversion-Optimized + Trust|Data + Trust|Feature-Rich Showcase + Trust|Hero-Centric + Trust|Social Proof-Focused + Trust|Storytelling + Trust|Trust & Authority|Trust & Authority + Accessible|Trust & Authority + Conversion-Optimized|Trust & Authority + Feature|Trust & Authority + Feature-Rich|Trust & Authority + Minimal|Trust & Authority + Social Proof"
+  }
+}

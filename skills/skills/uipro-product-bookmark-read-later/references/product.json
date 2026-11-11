@@ -1,0 +1,60 @@
+{
+  "product": {
+    "No": "114",
+    "Product Type": "Bookmark & Read-Later",
+    "Keywords": "bookmark, read-later, save, article, pocket, link, reading, archive, collection, raindrop",
+    "Primary Style Recommendation": "Minimalism & Swiss Style + Flat Design",
+    "Secondary Styles": "Editorial Grid / Magazine , Swiss Modernism 2.0",
+    "Landing Page Pattern": "Minimal & Direct + Demo",
+    "Dashboard Style (if applicable)": "N/A - List focused",
+    "Color Palette Focus": "Paper warm white + ink neutral + minimal accent + tag colors",
+    "Key Considerations": "Fast save via share sheet. Article distraction-free view. Tags and collections. Offline sync. Reading progress."
+  },
+  "palette": {
+    "No": "114",
+    "Product Type": "Bookmark & Read-Later",
+    "Primary": "#D97706",
+    "On Primary": "#000000",
+    "Secondary": "#F59E0B",
+    "On Secondary": "#0F172A",
+    "Accent": "#2563EB",
+    "On Accent": "#FFFFFF",
+    "Background": "#FFFBEB",
+    "Foreground": "#0F172A",
+    "Card": "#FFFFFF",
+    "Card Foreground": "#0F172A",
+    "Muted": "#FCF6F0",
+    "Muted Foreground": "#475569",
+    "Border": "#FAEEE1",
+    "Destructive": "#DC2626",
+    "On Destructive": "#FFFFFF",
+    "Ring": "#D97706",
+    "Notes": "Warm amber + link blue"
+  },
+  "reasoning": {
+    "No": "114",
+    "UI_Category": "Bookmark & Read-Later",
+    "Recommended_Pattern": "Minimal & Direct + Demo",
+    "Style_Priority": "Minimalism & Swiss Style + Flat Design",
+    "Color_Mood": "Paper warm white + ink neutral + minimal accent + tag colors",
+    "Typography_Mood": "Professional + Clean hierarchy",
+    "Key_Effects": "Color shift hover + Fast 150ms transitions + No shadows",
+    "Decision_Rules": "{\"if_ux_focused\":[\"constraint:prioritize-clarity\"],\"if_mobile\":[\"constraint:optimize-touch-targets\"]}",
+    "Anti_Patterns": "Excessive decoration + Complex shadows + 3D effects",
+    "Severity": "HIGH",
+    "Reasoning": "",
+    "Confidence": ""
+  },
+  "landing_pattern": {
+    "No": "3",
+    "Pattern Name": "Product Demo + Features",
+    "Keywords": "demo, product-demo, features, showcase, interactive, interactive-product-demo, interactive product demo",
+    "Section Order": "Hero > Product video/mockup (center) > Feature breakdown per section > Comparison (optional) > CTA",
+    "Primary CTA Placement": "Video center + CTA right/bottom",
+    "Color Strategy": "Video surround: Brand color overlay. Features: Icon color #0080FF. Text: Dark #222",
+    "Recommended Effects": "Video play button pulse, feature scroll reveals, demo interaction highlights",
+    "Conversion Optimization": "Use an interactive demo only when it explains value better than static media. Provide captions, transcript, visible play/pause controls, and a non-video fallback; do not autoplay under reduced motion. Pause media when offscreen or hidden and keep the final product state available as static content.",
+    "Pattern ID": "product-demo-features",
+    "Aliases": "Conversion-Optimized + Demo|Feature-Rich Showcase + Demo|Feature-Rich Showcase + Interactive Demo|Interactive Demo + Feature-Rich|Interactive Demo + Minimal|Interactive Product Demo|Interactive Product Demo + Minimal|Interactive Product Demo + Social Proof|Interactive Product Demo + Storytelling|Minimal & Direct + Demo|Social Proof-Focused + Demo"
+  }
+}

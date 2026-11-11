@@ -1,0 +1,60 @@
+{
+  "product": {
+    "No": "36",
+    "Product Type": "Real Estate/Property",
+    "Keywords": "buy, estate, housing, property, real, real-estate, rent",
+    "Primary Style Recommendation": "Glassmorphism + Minimalism & Swiss Style",
+    "Secondary Styles": "Motion-Driven , 3D & Hyperrealism",
+    "Landing Page Pattern": "Hero-Centric Design + Feature-Rich",
+    "Dashboard Style (if applicable)": "Sales Intelligence Dashboard",
+    "Color Palette Focus": "Trust Blue (#0077B6) + Gold accents + White",
+    "Key Considerations": "Property listings. Virtual tours. Map integration. Agent profiles. Mortgage calculator. High-quality imagery."
+  },
+  "palette": {
+    "No": "36",
+    "Product Type": "Real Estate/Property",
+    "Primary": "#0F766E",
+    "On Primary": "#FFFFFF",
+    "Secondary": "#14B8A6",
+    "On Secondary": "#0F172A",
+    "Accent": "#0369A1",
+    "On Accent": "#FFFFFF",
+    "Background": "#F0FDFA",
+    "Foreground": "#134E4A",
+    "Card": "#FFFFFF",
+    "Card Foreground": "#134E4A",
+    "Muted": "#E8F0F3",
+    "Muted Foreground": "#475569",
+    "Border": "#99F6E4",
+    "Destructive": "#DC2626",
+    "On Destructive": "#FFFFFF",
+    "Ring": "#0F766E",
+    "Notes": "Trust teal + professional blue"
+  },
+  "reasoning": {
+    "No": "36",
+    "UI_Category": "Real Estate/Property",
+    "Recommended_Pattern": "Hero-Centric + Feature-Rich",
+    "Style_Priority": "Glassmorphism + Minimalism & Swiss Style",
+    "Color_Mood": "Trust Blue + Gold + White",
+    "Typography_Mood": "Professional + Confident",
+    "Key_Effects": "3D property tour zoom + Map hover",
+    "Decision_Rules": "{\"if_luxury\":[\"constraint:add-3d-models\"],\"must_have\":[\"constraint:map-integration\"]}",
+    "Anti_Patterns": "Poor photos + No virtual tours",
+    "Severity": "HIGH",
+    "Reasoning": "",
+    "Confidence": ""
+  },
+  "landing_pattern": {
+    "No": "32",
+    "Pattern Name": "Hero-Centric Design",
+    "Keywords": "hero-centric, hero-centric design, hero-first, hero above fold",
+    "Section Order": "Full-bleed Hero (headline + visual) > Single value prop strip > Key benefit or proof > Primary CTA",
+    "Primary CTA Placement": "Hero dominant (center/bottom) + Sticky nav CTA",
+    "Color Strategy": "Hero: High-impact visual. Minimal text. Verify CTA label text against the button fill at 4.5:1 minimum; use 7:1 only for an explicit AAA normal-text target.",
+    "Recommended Effects": "Hero parallax or video, CTA pulse on scroll, minimal chrome",
+    "Conversion Optimization": "One primary CTA. Let the hero dominate the initial viewport without hiding the next content cue. Use a static hero and non-pulsing CTA when reduced motion is requested; provide video controls. Pause hero media offscreen/hidden and keep the final hero message and CTA static under reduced motion.",
+    "Pattern ID": "hero-centric-design",
+    "Aliases": "Feature-Rich Showcase + Hero-Centric|Hero-Centric + Feature-Rich|Hero-Centric Design + Feature-Rich"
+  }
+}

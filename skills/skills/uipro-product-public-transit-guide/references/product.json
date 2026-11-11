@@ -1,0 +1,60 @@
+{
+  "product": {
+    "No": "155",
+    "Product Type": "Public Transit Guide",
+    "Keywords": "transit, bus, metro, subway, train, route, schedule, map, city, commute, trip, citymapper",
+    "Primary Style Recommendation": "Flat Design + Accessible & Ethical",
+    "Secondary Styles": "Minimalism & Swiss Style , Motion-Driven",
+    "Landing Page Pattern": "Feature-Rich Showcase + Interactive Demo",
+    "Dashboard Style (if applicable)": "Real-Time Monitoring + Map",
+    "Color Palette Focus": "Transit brand line colors + real-time indicator green/red + map neutral",
+    "Key Considerations": "Real-time arrivals. Offline maps. Disruption alerts. Multi-modal routing. Fare calculation. Accessibility features."
+  },
+  "palette": {
+    "No": "155",
+    "Product Type": "Public Transit Guide",
+    "Primary": "#2563EB",
+    "On Primary": "#FFFFFF",
+    "Secondary": "#0891B2",
+    "On Secondary": "#000000",
+    "Accent": "#EA580C",
+    "On Accent": "#000000",
+    "Background": "#F8FAFC",
+    "Foreground": "#0F172A",
+    "Card": "#FFFFFF",
+    "Card Foreground": "#0F172A",
+    "Muted": "#F1F5FD",
+    "Muted Foreground": "#475569",
+    "Border": "#E4ECFC",
+    "Destructive": "#DC2626",
+    "On Destructive": "#FFFFFF",
+    "Ring": "#2563EB",
+    "Notes": "Transit blue + line colors"
+  },
+  "reasoning": {
+    "No": "155",
+    "UI_Category": "Public Transit Guide",
+    "Recommended_Pattern": "Feature-Rich Showcase + Interactive Demo",
+    "Style_Priority": "Flat Design + Accessible & Ethical",
+    "Color_Mood": "Transit brand line colors + real-time indicator green/red + map neutral",
+    "Typography_Mood": "Bold + Clean + Sans-serif",
+    "Key_Effects": "Color shift hover + Fast 150ms transitions + No shadows",
+    "Decision_Rules": "{\"if_ux_focused\":[\"constraint:prioritize-clarity\"],\"if_mobile\":[\"constraint:optimize-touch-targets\"]}",
+    "Anti_Patterns": "Complex shadows + 3D effects + Color-only indicators",
+    "Severity": "HIGH",
+    "Reasoning": "",
+    "Confidence": ""
+  },
+  "landing_pattern": {
+    "No": "3",
+    "Pattern Name": "Product Demo + Features",
+    "Keywords": "demo, product-demo, features, showcase, interactive, interactive-product-demo, interactive product demo",
+    "Section Order": "Hero > Product video/mockup (center) > Feature breakdown per section > Comparison (optional) > CTA",
+    "Primary CTA Placement": "Video center + CTA right/bottom",
+    "Color Strategy": "Video surround: Brand color overlay. Features: Icon color #0080FF. Text: Dark #222",
+    "Recommended Effects": "Video play button pulse, feature scroll reveals, demo interaction highlights",
+    "Conversion Optimization": "Use an interactive demo only when it explains value better than static media. Provide captions, transcript, visible play/pause controls, and a non-video fallback; do not autoplay under reduced motion. Pause media when offscreen or hidden and keep the final product state available as static content.",
+    "Pattern ID": "product-demo-features",
+    "Aliases": "Conversion-Optimized + Demo|Feature-Rich Showcase + Demo|Feature-Rich Showcase + Interactive Demo|Interactive Demo + Feature-Rich|Interactive Demo + Minimal|Interactive Product Demo|Interactive Product Demo + Minimal|Interactive Product Demo + Social Proof|Interactive Product Demo + Storytelling|Minimal & Direct + Demo|Social Proof-Focused + Demo"
+  }
+}

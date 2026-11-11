@@ -1,0 +1,60 @@
+{
+  "product": {
+    "No": "106",
+    "Product Type": "Grocery & Shopping List",
+    "Keywords": "grocery, shopping, list, supermarket, checklist, pantry, meal-plan, buy",
+    "Primary Style Recommendation": "Flat Design + Vibrant & Block-based",
+    "Secondary Styles": "Claymorphism , Micro-interactions",
+    "Landing Page Pattern": "Minimal & Direct + Demo",
+    "Dashboard Style (if applicable)": "N/A - List focused",
+    "Color Palette Focus": "Fresh green + food-category colors + checkmark accent",
+    "Key Considerations": "Category-grouped list. Tap-to-check interaction (with strikethrough). Quantity stepper. Share list with family. Store aisle sorting. Barcode scan to add. Frequently bought suggestions."
+  },
+  "palette": {
+    "No": "106",
+    "Product Type": "Grocery & Shopping List",
+    "Primary": "#059669",
+    "On Primary": "#000000",
+    "Secondary": "#10B981",
+    "On Secondary": "#000000",
+    "Accent": "#D97706",
+    "On Accent": "#000000",
+    "Background": "#ECFDF5",
+    "Foreground": "#0F172A",
+    "Card": "#FFFFFF",
+    "Card Foreground": "#0F172A",
+    "Muted": "#F0F8F6",
+    "Muted Foreground": "#475569",
+    "Border": "#E1F2ED",
+    "Destructive": "#DC2626",
+    "On Destructive": "#FFFFFF",
+    "Ring": "#059669",
+    "Notes": "Fresh green + food amber"
+  },
+  "reasoning": {
+    "No": "106",
+    "UI_Category": "Grocery & Shopping List",
+    "Recommended_Pattern": "Minimal & Direct + Demo",
+    "Style_Priority": "Flat Design + Vibrant & Block-based",
+    "Color_Mood": "Fresh green + food-category colors + checkmark accent",
+    "Typography_Mood": "Bold + Clean + Sans-serif",
+    "Key_Effects": "Color shift hover + Fast 150ms transitions + No shadows",
+    "Decision_Rules": "{\"if_ux_focused\":[\"constraint:prioritize-clarity\"],\"if_mobile\":[\"constraint:optimize-touch-targets\"]}",
+    "Anti_Patterns": "Complex shadows + 3D effects + Muted colors + Low energy",
+    "Severity": "HIGH",
+    "Reasoning": "",
+    "Confidence": ""
+  },
+  "landing_pattern": {
+    "No": "3",
+    "Pattern Name": "Product Demo + Features",
+    "Keywords": "demo, product-demo, features, showcase, interactive, interactive-product-demo, interactive product demo",
+    "Section Order": "Hero > Product video/mockup (center) > Feature breakdown per section > Comparison (optional) > CTA",
+    "Primary CTA Placement": "Video center + CTA right/bottom",
+    "Color Strategy": "Video surround: Brand color overlay. Features: Icon color #0080FF. Text: Dark #222",
+    "Recommended Effects": "Video play button pulse, feature scroll reveals, demo interaction highlights",
+    "Conversion Optimization": "Use an interactive demo only when it explains value better than static media. Provide captions, transcript, visible play/pause controls, and a non-video fallback; do not autoplay under reduced motion. Pause media when offscreen or hidden and keep the final product state available as static content.",
+    "Pattern ID": "product-demo-features",
+    "Aliases": "Conversion-Optimized + Demo|Feature-Rich Showcase + Demo|Feature-Rich Showcase + Interactive Demo|Interactive Demo + Feature-Rich|Interactive Demo + Minimal|Interactive Product Demo|Interactive Product Demo + Minimal|Interactive Product Demo + Social Proof|Interactive Product Demo + Storytelling|Minimal & Direct + Demo|Social Proof-Focused + Demo"
+  }
+}

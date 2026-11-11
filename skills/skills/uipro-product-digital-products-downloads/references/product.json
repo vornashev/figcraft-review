@@ -1,0 +1,49 @@
+{
+  "product": {
+    "No": "73",
+    "Product Type": "Digital Products/Downloads",
+    "Keywords": "digital, downloads, products",
+    "Primary Style Recommendation": "Vibrant & Block-based + Motion-Driven",
+    "Secondary Styles": "Glassmorphism , Bento Box Grid",
+    "Landing Page Pattern": "Feature-Rich Showcase + Conversion",
+    "Dashboard Style (if applicable)": "E-commerce Analytics",
+    "Color Palette Focus": "Product category colors + Brand + Success green",
+    "Key Considerations": "Product showcase. Preview. Pricing. Instant delivery. License management. Customer reviews."
+  },
+  "palette": {
+    "No": "73",
+    "Product Type": "Digital Products/Downloads",
+    "Primary": "#6366F1",
+    "On Primary": "#000000",
+    "Secondary": "#818CF8",
+    "On Secondary": "#0F172A",
+    "Accent": "#16A34A",
+    "On Accent": "#000000",
+    "Background": "#EEF2FF",
+    "Foreground": "#312E81",
+    "Card": "#FFFFFF",
+    "Card Foreground": "#312E81",
+    "Muted": "#EBEFF9",
+    "Muted Foreground": "#475569",
+    "Border": "#C7D2FE",
+    "Destructive": "#DC2626",
+    "On Destructive": "#FFFFFF",
+    "Ring": "#6366F1",
+    "Notes": "Digital indigo + buy green [Accent adjusted from #22C55E]"
+  },
+  "reasoning": {
+    "No": "73",
+    "UI_Category": "Digital Products/Downloads",
+    "Recommended_Pattern": "Feature-Rich + Conversion",
+    "Style_Priority": "Vibrant & Block-based + Motion-Driven",
+    "Color_Mood": "Product colors + Brand + Success green",
+    "Typography_Mood": "Modern + Clear typography",
+    "Key_Effects": "Product preview + Instant delivery animations",
+    "Decision_Rules": "{\"must_have\":[\"constraint:product-preview\",\"constraint:instant-delivery\"]}",
+    "Anti_Patterns": "No preview + Slow delivery",
+    "Severity": "HIGH",
+    "Reasoning": "",
+    "Confidence": ""
+  },
+  "landing_pattern": null
+}

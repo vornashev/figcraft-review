@@ -1,0 +1,60 @@
+{
+  "product": {
+    "No": "31",
+    "Product Type": "Hyperlocal Services",
+    "Keywords": "hyperlocal, local, neighborhood, nearby, community, nearby, zip, map, local-business, geo-target, city",
+    "Primary Style Recommendation": "Minimalism & Swiss Style + Vibrant & Block-based",
+    "Secondary Styles": "Micro-interactions , Flat Design",
+    "Landing Page Pattern": "Conversion-Optimized",
+    "Dashboard Style (if applicable)": "Drill-Down Analytics + Map",
+    "Color Palette Focus": "Location markers + Trust colors",
+    "Key Considerations": "Map integration. Service categories. Provider profiles. Booking system. Reviews."
+  },
+  "palette": {
+    "No": "31",
+    "Product Type": "Hyperlocal Services",
+    "Primary": "#059669",
+    "On Primary": "#000000",
+    "Secondary": "#10B981",
+    "On Secondary": "#0F172A",
+    "Accent": "#EA580C",
+    "On Accent": "#000000",
+    "Background": "#ECFDF5",
+    "Foreground": "#064E3B",
+    "Card": "#FFFFFF",
+    "Card Foreground": "#064E3B",
+    "Muted": "#E8F1F3",
+    "Muted Foreground": "#475569",
+    "Border": "#A7F3D0",
+    "Destructive": "#DC2626",
+    "On Destructive": "#FFFFFF",
+    "Ring": "#059669",
+    "Notes": "Location green + action orange [Accent adjusted from #F97316]"
+  },
+  "reasoning": {
+    "No": "31",
+    "UI_Category": "Hyperlocal Services",
+    "Recommended_Pattern": "Conversion + Feature-Rich",
+    "Style_Priority": "Minimalism & Swiss Style + Vibrant & Block-based",
+    "Color_Mood": "Location markers + Trust colors",
+    "Typography_Mood": "Clear + Functional typography",
+    "Key_Effects": "Map hover + Provider card reveals",
+    "Decision_Rules": "{\"must_have\":[\"constraint:map-integration\",\"constraint:booking-system\"]}",
+    "Anti_Patterns": "No map + Hidden reviews",
+    "Severity": "HIGH",
+    "Reasoning": "",
+    "Confidence": ""
+  },
+  "landing_pattern": {
+    "No": "5",
+    "Pattern Name": "Funnel (3-Step Conversion)",
+    "Keywords": "funnel, conversion, conversion-optimized, conversion optimized, steps, wizard, onboarding",
+    "Section Order": "Hero > Step 1 (problem) > Step 2 (solution) > Step 3 (action) > CTA progression",
+    "Primary CTA Placement": "Each step: mini-CTA. Final: main CTA",
+    "Color Strategy": "Step colors: 1 (Red/Problem), 2 (Orange/Process), 3 (Green/Solution). CTA: Brand color",
+    "Recommended Effects": "Step number animations, progress bar fill, step transitions smooth scroll",
+    "Conversion Optimization": "Progressive disclosure. Show only essential info per step. Use progress indicators. Multiple CTAs.",
+    "Pattern ID": "funnel-3-step-conversion",
+    "Aliases": "Conversion + Feature-Rich|Conversion-Optimized|Conversion-Optimized + Feature-Rich|Feature-Rich + Conversion|Hero-Centric + Conversion|Minimal & Direct + Conversion|Minimal + Conversion"
+  }
+}

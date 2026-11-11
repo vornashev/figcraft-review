@@ -1,0 +1,60 @@
+{
+  "product": {
+    "No": "89",
+    "Product Type": "Spatial Computing OS / App",
+    "Keywords": "spatial, vr, ar, vision, os, immersive, mixed-reality",
+    "Primary Style Recommendation": "Spatial UI (VisionOS)",
+    "Secondary Styles": "Glassmorphism , 3D & Hyperrealism",
+    "Landing Page Pattern": "Immersive/Interactive Experience",
+    "Dashboard Style (if applicable)": "Spatial Dashboard",
+    "Color Palette Focus": "Frosted Glass + System Colors + Depth",
+    "Key Considerations": "Gaze/Pinch interaction. Depth hierarchy. Environment awareness."
+  },
+  "palette": {
+    "No": "89",
+    "Product Type": "Spatial Computing OS / App",
+    "Primary": "#FFFFFF",
+    "On Primary": "#0F172A",
+    "Secondary": "#E5E5E5",
+    "On Secondary": "#0F172A",
+    "Accent": "#FFFFFF",
+    "On Accent": "#0F172A",
+    "Background": "#888888",
+    "Foreground": "#000000",
+    "Card": "#999999",
+    "Card Foreground": "#000000",
+    "Muted": "#E5E7EB",
+    "Muted Foreground": "#5F6673",
+    "Border": "#CCCCCC",
+    "Destructive": "#FF3B30",
+    "On Destructive": "#000000",
+    "Ring": "#000000",
+    "Notes": "Glass white + system blue [Accent adjusted from #007AFF]"
+  },
+  "reasoning": {
+    "No": "89",
+    "UI_Category": "Spatial Computing OS / App",
+    "Recommended_Pattern": "Immersive + Interactive",
+    "Style_Priority": "Spatial UI (VisionOS) + Glassmorphism",
+    "Color_Mood": "Frosted Glass + System Colors + Depth",
+    "Typography_Mood": "Spatial + Readable typography",
+    "Key_Effects": "Depth hierarchy + Gaze interactions",
+    "Decision_Rules": "{\"must_have\":[\"constraint:depth-hierarchy\",\"constraint:environment-awareness\"]}",
+    "Anti_Patterns": "2D design + No spatial depth",
+    "Severity": "HIGH",
+    "Reasoning": "",
+    "Confidence": ""
+  },
+  "landing_pattern": {
+    "No": "17",
+    "Pattern Name": "Immersive/Interactive Experience",
+    "Keywords": "immersive, interactive, experience, 3d, animation, immersive/interactive experience",
+    "Section Order": "Full-screen interactive element > Guided product tour > Key benefits revealed > CTA after completion",
+    "Primary CTA Placement": "After interaction complete + Skip option for impatient users",
+    "Color Strategy": "Immersive experience colors. Dark background for focus. Highlight interactive elements.",
+    "Recommended Effects": "WebGL, 3D interactions, gamification elements, progress indicators, reward animations",
+    "Conversion Optimization": "Measure engagement for the specific audience and device mix. Performance trade-off. Provide skip option. Mobile fallback essential. Provide skip, keyboard, reduced-motion, and non-3D fallback paths. Pause animation when offscreen/hidden and preserve the completed final state when reduced motion is enabled.",
+    "Pattern ID": "immersive-interactive-experience",
+    "Aliases": "Immersive + Feature-Rich|Immersive + Interactive"
+  }
+}

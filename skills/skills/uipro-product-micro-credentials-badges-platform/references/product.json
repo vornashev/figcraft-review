@@ -1,0 +1,60 @@
+{
+  "product": {
+    "No": "29",
+    "Product Type": "Micro-Credentials/Badges Platform",
+    "Keywords": "badges, credentials, micro, platform",
+    "Primary Style Recommendation": "Minimalism & Swiss Style + Flat Design",
+    "Secondary Styles": "Accessible & Ethical , Swiss Modernism 2.0",
+    "Landing Page Pattern": "Trust & Authority",
+    "Dashboard Style (if applicable)": "Education Dashboard",
+    "Color Palette Focus": "Trust Blue + Gold (#FFD700)",
+    "Key Considerations": "Credential verification. Badge display. Progress tracking. Issuer trust. LinkedIn integration."
+  },
+  "palette": {
+    "No": "29",
+    "Product Type": "Micro-Credentials/Badges Platform",
+    "Primary": "#0369A1",
+    "On Primary": "#FFFFFF",
+    "Secondary": "#0EA5E9",
+    "On Secondary": "#0F172A",
+    "Accent": "#A16207",
+    "On Accent": "#FFFFFF",
+    "Background": "#F0F9FF",
+    "Foreground": "#0C4A6E",
+    "Card": "#FFFFFF",
+    "Card Foreground": "#0C4A6E",
+    "Muted": "#E7EFF5",
+    "Muted Foreground": "#475569",
+    "Border": "#BAE6FD",
+    "Destructive": "#DC2626",
+    "On Destructive": "#FFFFFF",
+    "Ring": "#0369A1",
+    "Notes": "Trust blue + achievement gold [Accent adjusted from #CA8A04]"
+  },
+  "reasoning": {
+    "No": "29",
+    "UI_Category": "Micro-Credentials/Badges Platform",
+    "Recommended_Pattern": "Trust & Authority + Feature",
+    "Style_Priority": "Minimalism & Swiss Style + Flat Design",
+    "Color_Mood": "Trust Blue + Gold (#FFD700)",
+    "Typography_Mood": "Professional + Clear typography",
+    "Key_Effects": "Badge reveal animations + Progress tracking",
+    "Decision_Rules": "{\"must_have\":[\"constraint:credential-verification\",\"constraint:progress-display\"]}",
+    "Anti_Patterns": "No verification + Hidden progress",
+    "Severity": "MEDIUM",
+    "Reasoning": "",
+    "Confidence": ""
+  },
+  "landing_pattern": {
+    "No": "33",
+    "Pattern Name": "Trust & Authority + Conversion",
+    "Keywords": "trust & authority, trust, authority, conversion, credibility, enterprise, carousel accessibility, keyboard accessible carousel, pause auto rotation, reduced motion final state",
+    "Section Order": "Hero (mission/credibility) > Proof (logos, certs, stats) > Solution overview > Clear CTA path",
+    "Primary CTA Placement": "Contact Sales / Get Quote (primary) + Nav",
+    "Color Strategy": "Navy/Grey corporate. Trust blue. Accent for CTA only.",
+    "Recommended Effects": "Logo carousel, stat counters, testimonial strip",
+    "Conversion Optimization": "Security badges. Case studies. Transparent pricing. Low-friction form. Provide pause/stop and stop the logo carousel on focus, hover, and reduced motion. Previous/next controls provide the keyboard equivalent; pause offscreen/hidden and render a static logo set under reduced motion.",
+    "Pattern ID": "trust-authority-conversion",
+    "Aliases": "Conversion + Trust|Conversion-Optimized + Trust|Data + Trust|Feature-Rich Showcase + Trust|Hero-Centric + Trust|Social Proof-Focused + Trust|Storytelling + Trust|Trust & Authority|Trust & Authority + Accessible|Trust & Authority + Conversion-Optimized|Trust & Authority + Feature|Trust & Authority + Feature-Rich|Trust & Authority + Minimal|Trust & Authority + Social Proof"
+  }
+}

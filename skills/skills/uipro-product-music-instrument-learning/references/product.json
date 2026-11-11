@@ -1,0 +1,60 @@
+{
+  "product": {
+    "No": "153",
+    "Product Type": "Music Instrument Learning",
+    "Keywords": "music, instrument, piano, guitar, learn, lesson, tutorial, notes, play, chord, practice, simply",
+    "Primary Style Recommendation": "Vibrant & Block-based + Motion-Driven",
+    "Secondary Styles": "Dark Mode (OLED) , Soft UI Evolution",
+    "Landing Page Pattern": "Interactive Product Demo + Social Proof",
+    "Dashboard Style (if applicable)": "Learning Analytics",
+    "Color Palette Focus": "Musical warm deep red/brown + note color system + skill progress bar",
+    "Key Considerations": "Interactive instrument on-screen. Sheet music display. Song library. Slow-tempo practice. Recording and playback. Teacher mode."
+  },
+  "palette": {
+    "No": "153",
+    "Product Type": "Music Instrument Learning",
+    "Primary": "#DC2626",
+    "On Primary": "#FFFFFF",
+    "Secondary": "#9A3412",
+    "On Secondary": "#FFFFFF",
+    "Accent": "#D97706",
+    "On Accent": "#000000",
+    "Background": "#FFFBEB",
+    "Foreground": "#0F172A",
+    "Card": "#FFFFFF",
+    "Card Foreground": "#0F172A",
+    "Muted": "#FCF1F1",
+    "Muted Foreground": "#475569",
+    "Border": "#FAE4E4",
+    "Destructive": "#DC2626",
+    "On Destructive": "#FFFFFF",
+    "Ring": "#DC2626",
+    "Notes": "Musical red + warm amber"
+  },
+  "reasoning": {
+    "No": "153",
+    "UI_Category": "Music Instrument Learning",
+    "Recommended_Pattern": "Interactive Product Demo + Social Proof",
+    "Style_Priority": "Vibrant & Block-based + Motion-Driven",
+    "Color_Mood": "Musical warm deep red/brown + note color system + skill progress bar",
+    "Typography_Mood": "Energetic + Bold + Large",
+    "Key_Effects": "Scroll animations + Parallax + Page transitions",
+    "Decision_Rules": "{\"if_trust_needed\":[\"constraint:add-testimonials\"]}",
+    "Anti_Patterns": "Muted colors + Low energy",
+    "Severity": "HIGH",
+    "Reasoning": "",
+    "Confidence": ""
+  },
+  "landing_pattern": {
+    "No": "3",
+    "Pattern Name": "Product Demo + Features",
+    "Keywords": "demo, product-demo, features, showcase, interactive, interactive-product-demo, interactive product demo",
+    "Section Order": "Hero > Product video/mockup (center) > Feature breakdown per section > Comparison (optional) > CTA",
+    "Primary CTA Placement": "Video center + CTA right/bottom",
+    "Color Strategy": "Video surround: Brand color overlay. Features: Icon color #0080FF. Text: Dark #222",
+    "Recommended Effects": "Video play button pulse, feature scroll reveals, demo interaction highlights",
+    "Conversion Optimization": "Use an interactive demo only when it explains value better than static media. Provide captions, transcript, visible play/pause controls, and a non-video fallback; do not autoplay under reduced motion. Pause media when offscreen or hidden and keep the final product state available as static content.",
+    "Pattern ID": "product-demo-features",
+    "Aliases": "Conversion-Optimized + Demo|Feature-Rich Showcase + Demo|Feature-Rich Showcase + Interactive Demo|Interactive Demo + Feature-Rich|Interactive Demo + Minimal|Interactive Product Demo|Interactive Product Demo + Minimal|Interactive Product Demo + Social Proof|Interactive Product Demo + Storytelling|Minimal & Direct + Demo|Social Proof-Focused + Demo"
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "product": {
+    "No": "108",
+    "Product Type": "Parenting & Baby Tracker",
+    "Keywords": "baby, parenting, child, feeding, sleep, diaper, milestone, family, newborn",
+    "Primary Style Recommendation": "Claymorphism + Soft UI Evolution",
+    "Secondary Styles": "Vibrant & Block-based , Accessible & Ethical",
+    "Landing Page Pattern": "Social Proof-Focused + Trust",
+    "Dashboard Style (if applicable)": "User Behavior Analytics",
+    "Color Palette Focus": "Soft pastels (baby pink/sky blue/mint/peach) + warm accents",
+    "Key Considerations": "Feed/sleep/diaper quick-log buttons. Growth percentile chart. Milestone timeline with photos. Multiple child profiles. Partner invite + shared access. Pediatric reference. One-handed operation."
+  },
+  "palette": {
+    "No": "108",
+    "Product Type": "Parenting & Baby Tracker",
+    "Primary": "#EC4899",
+    "On Primary": "#000000",
+    "Secondary": "#F472B6",
+    "On Secondary": "#000000",
+    "Accent": "#0284C7",
+    "On Accent": "#000000",
+    "Background": "#FDF2F8",
+    "Foreground": "#0F172A",
+    "Card": "#FFFFFF",
+    "Card Foreground": "#0F172A",
+    "Muted": "#FDF4F8",
+    "Muted Foreground": "#475569",
+    "Border": "#FCE9F2",
+    "Destructive": "#DC2626",
+    "On Destructive": "#FFFFFF",
+    "Ring": "#EC4899",
+    "Notes": "Soft pink + trust blue"
+  },
+  "reasoning": {
+    "No": "108",
+    "UI_Category": "Parenting & Baby Tracker",
+    "Recommended_Pattern": "Social Proof-Focused + Trust",
+    "Style_Priority": "Claymorphism + Soft UI Evolution",
+    "Color_Mood": "Soft pastels (baby pink/sky blue/mint/peach) + warm accents",
+    "Typography_Mood": "Playful + Rounded + Friendly",
+    "Key_Effects": "Multi-layer shadows + Spring bounce + Soft press 200ms",
+    "Decision_Rules": "{\"if_trust_needed\":[\"constraint:add-testimonials\"]}",
+    "Anti_Patterns": "Inconsistent styling + Poor contrast ratios",
+    "Severity": "HIGH",
+    "Reasoning": "",
+    "Confidence": ""
+  },
+  "landing_pattern": {
+    "No": "33",
+    "Pattern Name": "Trust & Authority + Conversion",
+    "Keywords": "trust & authority, trust, authority, conversion, credibility, enterprise, carousel accessibility, keyboard accessible carousel, pause auto rotation, reduced motion final state",
+    "Section Order": "Hero (mission/credibility) > Proof (logos, certs, stats) > Solution overview > Clear CTA path",
+    "Primary CTA Placement": "Contact Sales / Get Quote (primary) + Nav",
+    "Color Strategy": "Navy/Grey corporate. Trust blue. Accent for CTA only.",
+    "Recommended Effects": "Logo carousel, stat counters, testimonial strip",
+    "Conversion Optimization": "Security badges. Case studies. Transparent pricing. Low-friction form. Provide pause/stop and stop the logo carousel on focus, hover, and reduced motion. Previous/next controls provide the keyboard equivalent; pause offscreen/hidden and render a static logo set under reduced motion.",
+    "Pattern ID": "trust-authority-conversion",
+    "Aliases": "Conversion + Trust|Conversion-Optimized + Trust|Data + Trust|Feature-Rich Showcase + Trust|Hero-Centric + Trust|Social Proof-Focused + Trust|Storytelling + Trust|Trust & Authority|Trust & Authority + Accessible|Trust & Authority + Conversion-Optimized|Trust & Authority + Feature|Trust & Authority + Feature-Rich|Trust & Authority + Minimal|Trust & Authority + Social Proof"
+  }
+}

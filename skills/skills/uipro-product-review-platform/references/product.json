@@ -1,0 +1,49 @@
+{
+  "product": {
+    "No": "187",
+    "Product Type": "Review Platform",
+    "Keywords": "review, rating, yelp, trustpilot, testimonial, customer-review, star-rating, verified-purchase, pros-cons",
+    "Primary Style Recommendation": "Flat Design + Vibrant & Block-based",
+    "Secondary Styles": "Accessible & Ethical , Minimalism & Swiss Style",
+    "Landing Page Pattern": "Hero + Rating Summary + Review Feed",
+    "Dashboard Style (if applicable)": "Review Analytics Dashboard",
+    "Color Palette Focus": "Brand primary + star gold + positive green + negative red + verified blue",
+    "Key Considerations": "Star rating summary with distribution. Verified purchase badge. Photo/video reviews. Helpful/upvote. Filter by rating. Response from business. Sort by recency."
+  },
+  "palette": {
+    "No": "187",
+    "Product Type": "Review Platform",
+    "Primary": "#F59E0B",
+    "On Primary": "#0F172A",
+    "Secondary": "#FBBF24",
+    "On Secondary": "#0F172A",
+    "Accent": "#16A34A",
+    "On Accent": "#000000",
+    "Background": "#FFFBEB",
+    "Foreground": "#0F172A",
+    "Card": "#FFFFFF",
+    "Card Foreground": "#0F172A",
+    "Muted": "#FCF6F0",
+    "Muted Foreground": "#475569",
+    "Border": "#FAEEE1",
+    "Destructive": "#DC2626",
+    "On Destructive": "#FFFFFF",
+    "Ring": "#000000",
+    "Notes": "Star gold + positive green + negative red"
+  },
+  "reasoning": {
+    "No": "187",
+    "UI_Category": "Review Platform",
+    "Recommended_Pattern": "Product Review/Ratings Focused",
+    "Style_Priority": "Bento Box Grid + Vibrant & Block-based",
+    "Color_Mood": "Brand primary + star gold + positive green + negative red + verified blue",
+    "Typography_Mood": "Readable + Review-first typography",
+    "Key_Effects": "Rating distribution + verified badge emphasis",
+    "Decision_Rules": "{\"must_have\":[\"constraint:rating-summary\",\"constraint:verified-badge\",\"constraint:photo-video-reviews\",\"constraint:helpful-votes\",\"constraint:sort-by-recency\"],\"if_trust_needed\":[\"constraint:add-testimonials\"],\"if_conversion_focused\":[\"constraint:add-urgency-colors\"]}",
+    "Anti_Patterns": "No verified badges + text-heavy pages + hidden filter controls",
+    "Severity": "HIGH",
+    "Reasoning": "review UX depends on trust signals, filtering, and fast scan of the rating spread",
+    "Confidence": "0.94"
+  },
+  "landing_pattern": null
+}

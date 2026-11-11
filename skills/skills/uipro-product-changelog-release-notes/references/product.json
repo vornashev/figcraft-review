@@ -1,0 +1,49 @@
+{
+  "product": {
+    "No": "169",
+    "Product Type": "Changelog / Release Notes",
+    "Keywords": "changelog, release-notes, version-history, whats-new, product-updates, semver, patch-notes, release-tracker",
+    "Primary Style Recommendation": "Minimalism & Swiss Style + Flat Design",
+    "Secondary Styles": "Swiss Modernism 2.0 , Editorial Grid / Magazine",
+    "Landing Page Pattern": "Timeline + Version List",
+    "Dashboard Style (if applicable)": "N/A - Documentation focused",
+    "Color Palette Focus": "Neutral bg + version badge colors (feat=green, fix=blue, breaking=red) + date grey",
+    "Key Considerations": "Chronological release feed. Semver badges. Breaking change warnings. Copy-paste install commands. Subscribe to feed. Search by version."
+  },
+  "palette": {
+    "No": "169",
+    "Product Type": "Changelog / Release Notes",
+    "Primary": "#475569",
+    "On Primary": "#FFFFFF",
+    "Secondary": "#64748B",
+    "On Secondary": "#FFFFFF",
+    "Accent": "#059669",
+    "On Accent": "#000000",
+    "Background": "#F8FAFC",
+    "Foreground": "#1E293B",
+    "Card": "#FFFFFF",
+    "Card Foreground": "#1E293B",
+    "Muted": "#EAEFF3",
+    "Muted Foreground": "#475569",
+    "Border": "#E2E8F0",
+    "Destructive": "#DC2626",
+    "On Destructive": "#FFFFFF",
+    "Ring": "#475569",
+    "Notes": "Feature green + fix blue + breaking red badges"
+  },
+  "reasoning": {
+    "No": "169",
+    "UI_Category": "Changelog / Release Notes",
+    "Recommended_Pattern": "Newsletter / Content First",
+    "Style_Priority": "Minimalism & Swiss Style + Flat Design",
+    "Color_Mood": "Neutral bg + version badge colors + date grey",
+    "Typography_Mood": "Neutral + Versioned hierarchy",
+    "Key_Effects": "Timeline transitions + version badges",
+    "Decision_Rules": "{\"must_have\":[\"constraint:chronological-feed\",\"constraint:semver-badges\",\"constraint:breaking-change-warnings\",\"constraint:copy-paste-install\",\"constraint:version-search\"],\"if_content_focused\":[\"constraint:prioritize-clarity\"],\"if_low_performance\":[\"constraint:reduce-motion\"]}",
+    "Anti_Patterns": "No chronological order + no version tags + noisy marketing copy",
+    "Severity": "MEDIUM",
+    "Reasoning": "release notes should be skimmable, versioned, and safe to scan for breaking changes",
+    "Confidence": "0.90"
+  },
+  "landing_pattern": null
+}

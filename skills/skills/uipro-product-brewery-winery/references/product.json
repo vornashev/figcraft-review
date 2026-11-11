@@ -1,0 +1,60 @@
+{
+  "product": {
+    "No": "64",
+    "Product Type": "Brewery/Winery",
+    "Keywords": "brewery, winery",
+    "Primary Style Recommendation": "Motion-Driven + Vintage Analog / Retro Film",
+    "Secondary Styles": "Dark Mode (OLED) , Organic Biophilic",
+    "Landing Page Pattern": "Storytelling-Driven + Hero-Centric",
+    "Dashboard Style (if applicable)": "N/A - E-commerce focused",
+    "Color Palette Focus": "Deep amber/burgundy + Gold + Craft aesthetic",
+    "Key Considerations": "Product showcase. Story/heritage. Tasting notes. Events. Club membership. Artisanal imagery."
+  },
+  "palette": {
+    "No": "64",
+    "Product Type": "Brewery/Winery",
+    "Primary": "#7C2D12",
+    "On Primary": "#FFFFFF",
+    "Secondary": "#B91C1C",
+    "On Secondary": "#FFFFFF",
+    "Accent": "#A16207",
+    "On Accent": "#FFFFFF",
+    "Background": "#FEF2F2",
+    "Foreground": "#450A0A",
+    "Card": "#FFFFFF",
+    "Card Foreground": "#450A0A",
+    "Muted": "#ECEDF0",
+    "Muted Foreground": "#475569",
+    "Border": "#FECACA",
+    "Destructive": "#DC2626",
+    "On Destructive": "#FFFFFF",
+    "Ring": "#7C2D12",
+    "Notes": "Deep burgundy + craft gold [Accent adjusted from #CA8A04]"
+  },
+  "reasoning": {
+    "No": "64",
+    "UI_Category": "Brewery/Winery",
+    "Recommended_Pattern": "Storytelling + Hero-Centric",
+    "Style_Priority": "Motion-Driven + Vintage Analog / Retro Film",
+    "Color_Mood": "Deep amber/burgundy + Gold + Craft",
+    "Typography_Mood": "Artisanal + Heritage typography",
+    "Key_Effects": "Tasting note reveals + Heritage timeline",
+    "Decision_Rules": "{\"must_have\":[\"constraint:product-showcase\",\"constraint:story-heritage\"]}",
+    "Anti_Patterns": "Generic product pages + No story",
+    "Severity": "HIGH",
+    "Reasoning": "",
+    "Confidence": ""
+  },
+  "landing_pattern": {
+    "No": "10",
+    "Pattern Name": "Scroll-Triggered Storytelling",
+    "Keywords": "storytelling, scroll, narrative, story, immersive",
+    "Section Order": "Intro hook > Chapter 1 (problem) > Chapter 2 (journey) > Chapter 3 (solution) > Climax CTA",
+    "Primary CTA Placement": "End of each chapter (mini) + Final climax CTA",
+    "Color Strategy": "Progressive reveal. Each chapter has distinct color. Building intensity.",
+    "Recommended Effects": "ScrollTrigger animations, parallax layers, progressive disclosure, chapter transitions",
+    "Conversion Optimization": "Keep the narrative understandable without scroll-driven effects. Use progress indicator. Mobile: simplify animations. Keep DOM reading order complete; disable parallax and scroll-scrub under reduced motion. Pause scroll animation when offscreen or hidden and render each chapter in its final readable state under reduced motion.",
+    "Pattern ID": "scroll-triggered-storytelling",
+    "Aliases": "Storytelling + Data|Storytelling + Feature-Rich|Storytelling + Hero-Centric|Storytelling-Driven|Storytelling-Driven + Feature-Rich|Storytelling-Driven + Hero|Storytelling-Driven + Hero-Centric"
+  }
+}

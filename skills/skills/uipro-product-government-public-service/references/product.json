@@ -1,0 +1,60 @@
+{
+  "product": {
+    "No": "13",
+    "Product Type": "Government/Public Service",
+    "Keywords": "government, civic, municipal, federal, citizen, public, administration, permit, tax, voter, transparency, regulation",
+    "Primary Style Recommendation": "Accessible & Ethical + Minimalism & Swiss Style",
+    "Secondary Styles": "Flat Design , Inclusive Design",
+    "Landing Page Pattern": "Minimal & Direct",
+    "Dashboard Style (if applicable)": "Executive Dashboard",
+    "Color Palette Focus": "Professional blue + high contrast",
+    "Key Considerations": "WCAG AAA mandatory. Trust paramount."
+  },
+  "palette": {
+    "No": "13",
+    "Product Type": "Government/Public Service",
+    "Primary": "#0F172A",
+    "On Primary": "#FFFFFF",
+    "Secondary": "#334155",
+    "On Secondary": "#FFFFFF",
+    "Accent": "#0369A1",
+    "On Accent": "#FFFFFF",
+    "Background": "#F8FAFC",
+    "Foreground": "#020617",
+    "Card": "#FFFFFF",
+    "Card Foreground": "#020617",
+    "Muted": "#E8ECF1",
+    "Muted Foreground": "#475569",
+    "Border": "#E2E8F0",
+    "Destructive": "#DC2626",
+    "On Destructive": "#FFFFFF",
+    "Ring": "#0F172A",
+    "Notes": "High contrast navy + blue"
+  },
+  "reasoning": {
+    "No": "13",
+    "UI_Category": "Government/Public Service",
+    "Recommended_Pattern": "Minimal & Direct",
+    "Style_Priority": "Accessible & Ethical + Minimalism & Swiss Style",
+    "Color_Mood": "Professional blue + High contrast",
+    "Typography_Mood": "Clear + Large typography",
+    "Key_Effects": "Clear focus rings (3-4px) + Skip links",
+    "Decision_Rules": "{\"must_have\":[\"constraint:wcag-aaa\",\"constraint:keyboard-navigation\"]}",
+    "Anti_Patterns": "Ornate design + Low contrast + Motion effects + AI purple/pink gradients",
+    "Severity": "HIGH",
+    "Reasoning": "",
+    "Confidence": ""
+  },
+  "landing_pattern": {
+    "No": "4",
+    "Pattern Name": "Minimal Single Column",
+    "Keywords": "minimal, simple, direct, minimal & direct, minimal-direct, single-column, clean",
+    "Section Order": "Hero headline > Short description > Benefit bullets (3 max) > CTA > Footer",
+    "Primary CTA Placement": "Center, large CTA button",
+    "Color Strategy": "Minimalist: Brand + white #FFFFFF + accent. Verify CTA label text against its button fill at 4.5:1 minimum; use 7:1 only for an explicit AAA normal-text target.",
+    "Recommended Effects": "Minimal hover effects. Smooth scroll. CTA scale on hover (subtle)",
+    "Conversion Optimization": "Single CTA focus. Large typography. Lots of whitespace. No nav clutter. Mobile-first.",
+    "Pattern ID": "minimal-single-column",
+    "Aliases": "Minimal & Direct"
+  }
+}

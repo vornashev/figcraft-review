@@ -1,0 +1,60 @@
+{
+  "product": {
+    "No": "156",
+    "Product Type": "Road Trip Planner",
+    "Keywords": "road, trip, drive, route, planner, travel, stop, map, adventure, scenic, car, wanderlog",
+    "Primary Style Recommendation": "Aurora UI + Organic Biophilic",
+    "Secondary Styles": "Motion-Driven , Vibrant & Block-based",
+    "Landing Page Pattern": "Storytelling-Driven + Hero-Centric",
+    "Dashboard Style (if applicable)": "N/A - Trip focused",
+    "Color Palette Focus": "Adventure warm sunset orange + map teal + stop markers + road neutral",
+    "Key Considerations": "Route planning with stops. Point-of-interest discovery. Gas/food/hotel along route. Offline maps. Trip sharing."
+  },
+  "palette": {
+    "No": "156",
+    "Product Type": "Road Trip Planner",
+    "Primary": "#EA580C",
+    "On Primary": "#000000",
+    "Secondary": "#0891B2",
+    "On Secondary": "#000000",
+    "Accent": "#D97706",
+    "On Accent": "#000000",
+    "Background": "#FFF7ED",
+    "Foreground": "#0F172A",
+    "Card": "#FFFFFF",
+    "Card Foreground": "#0F172A",
+    "Muted": "#FDF4F0",
+    "Muted Foreground": "#475569",
+    "Border": "#FCEAE1",
+    "Destructive": "#DC2626",
+    "On Destructive": "#FFFFFF",
+    "Ring": "#EA580C",
+    "Notes": "Adventure orange + map teal"
+  },
+  "reasoning": {
+    "No": "156",
+    "UI_Category": "Road Trip Planner",
+    "Recommended_Pattern": "Storytelling-Driven + Hero-Centric",
+    "Style_Priority": "Aurora UI + Organic Biophilic",
+    "Color_Mood": "Adventure warm sunset orange + map teal + stop markers + road neutral",
+    "Typography_Mood": "Elegant + Gradient-friendly",
+    "Key_Effects": "Flowing gradients 8-12s + Color morphing",
+    "Decision_Rules": "{\"if_ux_focused\":[\"constraint:prioritize-clarity\"],\"if_mobile\":[\"constraint:optimize-touch-targets\"]}",
+    "Anti_Patterns": "Inconsistent styling + Poor contrast ratios",
+    "Severity": "HIGH",
+    "Reasoning": "",
+    "Confidence": ""
+  },
+  "landing_pattern": {
+    "No": "10",
+    "Pattern Name": "Scroll-Triggered Storytelling",
+    "Keywords": "storytelling, scroll, narrative, story, immersive",
+    "Section Order": "Intro hook > Chapter 1 (problem) > Chapter 2 (journey) > Chapter 3 (solution) > Climax CTA",
+    "Primary CTA Placement": "End of each chapter (mini) + Final climax CTA",
+    "Color Strategy": "Progressive reveal. Each chapter has distinct color. Building intensity.",
+    "Recommended Effects": "ScrollTrigger animations, parallax layers, progressive disclosure, chapter transitions",
+    "Conversion Optimization": "Keep the narrative understandable without scroll-driven effects. Use progress indicator. Mobile: simplify animations. Keep DOM reading order complete; disable parallax and scroll-scrub under reduced motion. Pause scroll animation when offscreen or hidden and render each chapter in its final readable state under reduced motion.",
+    "Pattern ID": "scroll-triggered-storytelling",
+    "Aliases": "Storytelling + Data|Storytelling + Feature-Rich|Storytelling + Hero-Centric|Storytelling-Driven|Storytelling-Driven + Feature-Rich|Storytelling-Driven + Hero|Storytelling-Driven + Hero-Centric"
+  }
+}

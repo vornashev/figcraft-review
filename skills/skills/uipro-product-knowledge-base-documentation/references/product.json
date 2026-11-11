@@ -1,0 +1,49 @@
+{
+  "product": {
+    "No": "30",
+    "Product Type": "Knowledge Base/Documentation",
+    "Keywords": "base, documentation, knowledge",
+    "Primary Style Recommendation": "Minimalism & Swiss Style + Accessible & Ethical",
+    "Secondary Styles": "Swiss Modernism 2.0 , Flat Design",
+    "Landing Page Pattern": "FAQ/Documentation",
+    "Dashboard Style (if applicable)": "N/A - Documentation focused",
+    "Color Palette Focus": "Clean hierarchy + minimal color",
+    "Key Considerations": "Search-first. Clear navigation. Code highlighting. Version switching. Feedback system."
+  },
+  "palette": {
+    "No": "30",
+    "Product Type": "Knowledge Base/Documentation",
+    "Primary": "#475569",
+    "On Primary": "#FFFFFF",
+    "Secondary": "#64748B",
+    "On Secondary": "#FFFFFF",
+    "Accent": "#2563EB",
+    "On Accent": "#FFFFFF",
+    "Background": "#F8FAFC",
+    "Foreground": "#1E293B",
+    "Card": "#FFFFFF",
+    "Card Foreground": "#1E293B",
+    "Muted": "#EAEFF3",
+    "Muted Foreground": "#475569",
+    "Border": "#E2E8F0",
+    "Destructive": "#DC2626",
+    "On Destructive": "#FFFFFF",
+    "Ring": "#475569",
+    "Notes": "Neutral grey + link blue"
+  },
+  "reasoning": {
+    "No": "30",
+    "UI_Category": "Knowledge Base/Documentation",
+    "Recommended_Pattern": "FAQ + Minimal",
+    "Style_Priority": "Minimalism & Swiss Style + Accessible & Ethical",
+    "Color_Mood": "Clean hierarchy + Minimal color",
+    "Typography_Mood": "Clear + Readable typography",
+    "Key_Effects": "Search highlight + Smooth scrolling",
+    "Decision_Rules": "{\"must_have\":[\"constraint:search-first\",\"constraint:version-switching\"]}",
+    "Anti_Patterns": "Poor navigation + No search",
+    "Severity": "HIGH",
+    "Reasoning": "",
+    "Confidence": ""
+  },
+  "landing_pattern": null
+}

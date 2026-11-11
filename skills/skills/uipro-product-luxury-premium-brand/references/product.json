@@ -1,0 +1,60 @@
+{
+  "product": {
+    "No": "33",
+    "Product Type": "Luxury/Premium Brand",
+    "Keywords": "brand, elegant, exclusive, high-end, luxury, premium",
+    "Primary Style Recommendation": "Liquid Glass + Glassmorphism",
+    "Secondary Styles": "Minimalism & Swiss Style , 3D & Hyperrealism",
+    "Landing Page Pattern": "Storytelling-Driven + Feature-Rich",
+    "Dashboard Style (if applicable)": "Sales Intelligence Dashboard",
+    "Color Palette Focus": "Black + Gold (#FFD700) + White + Minimal accent",
+    "Key Considerations": "Elegance paramount. Premium imagery. Storytelling. High-quality visuals. Exclusive feel."
+  },
+  "palette": {
+    "No": "33",
+    "Product Type": "Luxury/Premium Brand",
+    "Primary": "#1C1917",
+    "On Primary": "#FFFFFF",
+    "Secondary": "#44403C",
+    "On Secondary": "#FFFFFF",
+    "Accent": "#A16207",
+    "On Accent": "#FFFFFF",
+    "Background": "#FAFAF9",
+    "Foreground": "#0C0A09",
+    "Card": "#FFFFFF",
+    "Card Foreground": "#0C0A09",
+    "Muted": "#E8ECF0",
+    "Muted Foreground": "#475569",
+    "Border": "#D6D3D1",
+    "Destructive": "#DC2626",
+    "On Destructive": "#FFFFFF",
+    "Ring": "#1C1917",
+    "Notes": "Premium black + gold accent [Accent adjusted from #CA8A04]"
+  },
+  "reasoning": {
+    "No": "33",
+    "UI_Category": "Luxury/Premium Brand",
+    "Recommended_Pattern": "Storytelling + Feature-Rich",
+    "Style_Priority": "Liquid Glass + Glassmorphism",
+    "Color_Mood": "Black + Gold (#FFD700) + White",
+    "Typography_Mood": "Elegant + Refined typography",
+    "Key_Effects": "Slow parallax + Premium reveals (400-600ms)",
+    "Decision_Rules": "{\"must_have\":[\"constraint:high-quality-imagery\",\"constraint:storytelling\"]}",
+    "Anti_Patterns": "Cheap visuals + Fast animations",
+    "Severity": "HIGH",
+    "Reasoning": "",
+    "Confidence": ""
+  },
+  "landing_pattern": {
+    "No": "10",
+    "Pattern Name": "Scroll-Triggered Storytelling",
+    "Keywords": "storytelling, scroll, narrative, story, immersive",
+    "Section Order": "Intro hook > Chapter 1 (problem) > Chapter 2 (journey) > Chapter 3 (solution) > Climax CTA",
+    "Primary CTA Placement": "End of each chapter (mini) + Final climax CTA",
+    "Color Strategy": "Progressive reveal. Each chapter has distinct color. Building intensity.",
+    "Recommended Effects": "ScrollTrigger animations, parallax layers, progressive disclosure, chapter transitions",
+    "Conversion Optimization": "Keep the narrative understandable without scroll-driven effects. Use progress indicator. Mobile: simplify animations. Keep DOM reading order complete; disable parallax and scroll-scrub under reduced motion. Pause scroll animation when offscreen or hidden and render each chapter in its final readable state under reduced motion.",
+    "Pattern ID": "scroll-triggered-storytelling",
+    "Aliases": "Storytelling + Data|Storytelling + Feature-Rich|Storytelling + Hero-Centric|Storytelling-Driven|Storytelling-Driven + Feature-Rich|Storytelling-Driven + Hero|Storytelling-Driven + Hero-Centric"
+  }
+}

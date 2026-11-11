@@ -8,13 +8,15 @@ FigCraft Review's own code is MIT (see [LICENSE](LICENSE)). The design skills un
 | `better-*` (7) | [jakubkrehel/skills](https://github.com/jakubkrehel/skills) @ `d01493b` | MIT |
 | `tweakcn-*` (42) | [jnsahaj/tweakcn](https://github.com/jnsahaj/tweakcn) @ `a3b47b3`, theme presets | Apache-2.0 |
 | `typeui-*` (67) | [bergside/awesome-design-skills](https://github.com/bergside/awesome-design-skills) @ `f631a09` | MIT |
-| `uipro-*` (79) | [nextlevelbuilder/ui-ux-pro-max-skill](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) @ `28b3b8d` | MIT |
+| `uipro-*` (79 styles), `uipro-product-*` (192 product types) | [nextlevelbuilder/ui-ux-pro-max-skill](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) @ `28b3b8d`, `styles.csv`; `products.csv`, `colors.csv`, `ui-reasoning.csv`, `landing.csv` | MIT |
+| `taste` | [plugin87/ux-ui-agent-skills](https://github.com/plugin87/ux-ui-agent-skills) @ `def84a7`, `taste/design-taste.md` rewritten for FigCraft | MIT |
 | `design-*` (7) | Own instructions; theme values from the design systems' npm packages (`@carbon/themes`, `@fluentui/tokens`, `@gravity-ui/uikit`, `@material/web`, `@mui/material`), named with versions in each `ATTRIBUTION.md` | upstream license in `references/upstream/LICENSE` |
 | fonts in `design-*/assets/fonts` | Inter, IBM Plex Sans, Roboto, Geist via [Fontsource](https://fontsource.org) | OFL-1.1 (`assets/fonts/LICENSE`) |
 
 Not in this repository:
 
 - **OpenDesign** prompts and reference images are not licensed for redistribution. `python3 skills/opendesign.py` imports them into your own skills (`~/.config/figcraft-agent/skills`).
+- **UX-UI Agent Skills** brand specs ([plugin87/ux-ui-agent-skills](https://github.com/plugin87/ux-ui-agent-skills), MIT; brand names, logos and typefaces belong to their owners) are about 27 MB. `python3 skills/designmd.py` imports them, pinned and checked against the upstream sha256, into your own skills as `uxui-*`.
 
 The Windows and macOS installers carry a Python runtime from [python-build-standalone](https://github.com/astral-sh/python-build-standalone) (CPython: PSF-2.0, with the licences of its bundled libraries in `python/`), and the tray app's packages: [pystray](https://github.com/moses-palmer/pystray) (LGPL-3.0, unmodified; its source is on PyPI), [Pillow](https://github.com/python-pillow/Pillow) (MIT-CMU), six (MIT) and, on macOS, [PyObjC](https://github.com/ronaldoussoren/pyobjc) (MIT). On macOS the app downloads `figcraft-cli` from [storytold/figcraft](https://github.com/storytold/figcraft) (Apache-2.0) when it first runs.
 

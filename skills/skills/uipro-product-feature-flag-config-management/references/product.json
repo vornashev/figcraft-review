@@ -1,0 +1,49 @@
+{
+  "product": {
+    "No": "176",
+    "Product Type": "Feature Flag / Config Management",
+    "Keywords": "feature-flag, config, launchdarkly, feature-toggle, experiment, rollout, kill-switch, a-b-test-config, percentage-rollout",
+    "Primary Style Recommendation": "Dark Mode (OLED) + Data-Dense Dashboard",
+    "Secondary Styles": "Minimalism & Swiss Style , Accessible & Ethical",
+    "Landing Page Pattern": "Feature List + Toggle Panel",
+    "Dashboard Style (if applicable)": "N/A - Config focused",
+    "Color Palette Focus": "Dark bg + enabled green + disabled grey + experimental amber + kill-switch red",
+    "Key Considerations": "Feature list with on/off toggles. Percentage rollout slider. Environment selector (prod/staging). User targeting rules. Kill switch. Audit log."
+  },
+  "palette": {
+    "No": "176",
+    "Product Type": "Feature Flag / Config Management",
+    "Primary": "#0F172A",
+    "On Primary": "#FFFFFF",
+    "Secondary": "#1E293B",
+    "On Secondary": "#FFFFFF",
+    "Accent": "#16A34A",
+    "On Accent": "#0F172A",
+    "Background": "#020617",
+    "Foreground": "#F8FAFC",
+    "Card": "#0E1223",
+    "Card Foreground": "#F8FAFC",
+    "Muted": "#1A1E2F",
+    "Muted Foreground": "#94A3B8",
+    "Border": "#334155",
+    "Destructive": "#DC2626",
+    "On Destructive": "#FFFFFF",
+    "Ring": "#FFFFFF",
+    "Notes": "Enabled green + disabled grey + experimental amber"
+  },
+  "reasoning": {
+    "No": "176",
+    "UI_Category": "Feature Flag / Config Management",
+    "Recommended_Pattern": "Product Demo + Features",
+    "Style_Priority": "Dark Mode (OLED) + Data-Dense Dashboard",
+    "Color_Mood": "Dark bg + enabled green + disabled grey + experimental amber + kill-switch red",
+    "Typography_Mood": "Functional + Technical typography",
+    "Key_Effects": "Toggle state transitions + rollout sliders",
+    "Decision_Rules": "{\"must_have\":[\"constraint:feature-toggle-list\",\"constraint:rollout-slider\",\"constraint:environment-switcher\",\"constraint:targeting-rules\",\"constraint:kill-switch\"],\"if_dashboard\":[\"constraint:virtualize-lists\"],\"if_trust_needed\":[\"constraint:prioritize-clarity\"]}",
+    "Anti_Patterns": "Decorative visuals + ambiguous toggle states + slow performance",
+    "Severity": "HIGH",
+    "Reasoning": "config tools need dense state visibility and unambiguous rollout control",
+    "Confidence": "0.91"
+  },
+  "landing_pattern": null
+}

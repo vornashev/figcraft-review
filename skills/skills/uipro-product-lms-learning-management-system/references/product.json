@@ -1,0 +1,49 @@
+{
+  "product": {
+    "No": "179",
+    "Product Type": "LMS (Learning Management System)",
+    "Keywords": "lms, course-management, learning-management, canvas, moodle, blackboard, enrollment, gradebook, syllabus, assignment-submit",
+    "Primary Style Recommendation": "Flat Design + Accessible & Ethical",
+    "Secondary Styles": "Minimalism & Swiss Style , Vibrant & Block-based",
+    "Landing Page Pattern": "Dashboard + Course Grid",
+    "Dashboard Style (if applicable)": "Education Analytics Dashboard",
+    "Color Palette Focus": "Calm blue + course category colors + grade green + alert red",
+    "Key Considerations": "Dashboard with enrolled courses. Assignment deadlines. Gradebook view. Discussion forums. File upload. Calendar integration. Mobile offline sync."
+  },
+  "palette": {
+    "No": "179",
+    "Product Type": "LMS (Learning Management System)",
+    "Primary": "#0D9488",
+    "On Primary": "#000000",
+    "Secondary": "#2DD4BF",
+    "On Secondary": "#0F172A",
+    "Accent": "#D97706",
+    "On Accent": "#000000",
+    "Background": "#F0FDFA",
+    "Foreground": "#134E4A",
+    "Card": "#FFFFFF",
+    "Card Foreground": "#134E4A",
+    "Muted": "#E8F1F4",
+    "Muted Foreground": "#475569",
+    "Border": "#5EEAD4",
+    "Destructive": "#DC2626",
+    "On Destructive": "#FFFFFF",
+    "Ring": "#0D9488",
+    "Notes": "Education teal + course amber + grade green"
+  },
+  "reasoning": {
+    "No": "179",
+    "UI_Category": "LMS (Learning Management System)",
+    "Recommended_Pattern": "Feature-Rich Showcase",
+    "Style_Priority": "Flat Design + Accessible & Ethical",
+    "Color_Mood": "Calm blue + course category colors + grade green + alert red",
+    "Typography_Mood": "Readable + Instructional typography",
+    "Key_Effects": "Course progress + calendar reminders",
+    "Decision_Rules": "{\"must_have\":[\"constraint:course-grid\",\"constraint:assignment-deadlines\",\"constraint:gradebook\",\"constraint:discussion-forums\",\"constraint:calendar-integration\"],\"if_content_focused\":[\"constraint:prioritize-clarity\"],\"if_mobile\":[\"constraint:optimize-touch-targets\"]}",
+    "Anti_Patterns": "Hidden assignments + poor mobile + cluttered navigation",
+    "Severity": "HIGH",
+    "Reasoning": "learning systems must stay structured, legible, and reminder-driven across devices",
+    "Confidence": "0.93"
+  },
+  "landing_pattern": null
+}

@@ -1,0 +1,60 @@
+{
+  "product": {
+    "No": "56",
+    "Product Type": "Childcare/Daycare",
+    "Keywords": "childcare, daycare",
+    "Primary Style Recommendation": "Claymorphism + Vibrant & Block-based",
+    "Secondary Styles": "Soft UI Evolution , Accessible & Ethical",
+    "Landing Page Pattern": "Social Proof-Focused + Trust",
+    "Dashboard Style (if applicable)": "Parent Dashboard",
+    "Color Palette Focus": "Playful pastels + Safe colors + Warm accents",
+    "Key Considerations": "Programs. Staff profiles. Safety certifications. Parent portal. Activity updates. Cheerful imagery."
+  },
+  "palette": {
+    "No": "56",
+    "Product Type": "Childcare/Daycare",
+    "Primary": "#F472B6",
+    "On Primary": "#0F172A",
+    "Secondary": "#FBCFE8",
+    "On Secondary": "#0F172A",
+    "Accent": "#16A34A",
+    "On Accent": "#000000",
+    "Background": "#FDF2F8",
+    "Foreground": "#9D174D",
+    "Card": "#FFFFFF",
+    "Card Foreground": "#9D174D",
+    "Muted": "#F1F0F6",
+    "Muted Foreground": "#475569",
+    "Border": "#FCE7F3",
+    "Destructive": "#DC2626",
+    "On Destructive": "#FFFFFF",
+    "Ring": "#000000",
+    "Notes": "Soft pink + safe green [Accent adjusted from #22C55E]"
+  },
+  "reasoning": {
+    "No": "56",
+    "UI_Category": "Childcare/Daycare",
+    "Recommended_Pattern": "Social Proof-Focused + Trust",
+    "Style_Priority": "Claymorphism + Vibrant & Block-based",
+    "Color_Mood": "Playful pastels + Safe colors + Warm",
+    "Typography_Mood": "Friendly + Playful typography",
+    "Key_Effects": "Parent portal animations + Activity gallery reveal",
+    "Decision_Rules": "{\"must_have\":[\"constraint:parent-communication\",\"constraint:safety-certifications\"]}",
+    "Anti_Patterns": "Generic design + Hidden safety info",
+    "Severity": "HIGH",
+    "Reasoning": "",
+    "Confidence": ""
+  },
+  "landing_pattern": {
+    "No": "33",
+    "Pattern Name": "Trust & Authority + Conversion",
+    "Keywords": "trust & authority, trust, authority, conversion, credibility, enterprise, carousel accessibility, keyboard accessible carousel, pause auto rotation, reduced motion final state",
+    "Section Order": "Hero (mission/credibility) > Proof (logos, certs, stats) > Solution overview > Clear CTA path",
+    "Primary CTA Placement": "Contact Sales / Get Quote (primary) + Nav",
+    "Color Strategy": "Navy/Grey corporate. Trust blue. Accent for CTA only.",
+    "Recommended Effects": "Logo carousel, stat counters, testimonial strip",
+    "Conversion Optimization": "Security badges. Case studies. Transparent pricing. Low-friction form. Provide pause/stop and stop the logo carousel on focus, hover, and reduced motion. Previous/next controls provide the keyboard equivalent; pause offscreen/hidden and render a static logo set under reduced motion.",
+    "Pattern ID": "trust-authority-conversion",
+    "Aliases": "Conversion + Trust|Conversion-Optimized + Trust|Data + Trust|Feature-Rich Showcase + Trust|Hero-Centric + Trust|Social Proof-Focused + Trust|Storytelling + Trust|Trust & Authority|Trust & Authority + Accessible|Trust & Authority + Conversion-Optimized|Trust & Authority + Feature|Trust & Authority + Feature-Rich|Trust & Authority + Minimal|Trust & Authority + Social Proof"
+  }
+}

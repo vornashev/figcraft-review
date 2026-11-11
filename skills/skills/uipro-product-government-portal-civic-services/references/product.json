@@ -1,0 +1,49 @@
+{
+  "product": {
+    "No": "177",
+    "Product Type": "Government Portal / Civic Services",
+    "Keywords": "government-portal, civic-services, city-hall, permit-application, tax-payment, voter-registration, public-records, municipal-online",
+    "Primary Style Recommendation": "Accessible & Ethical + Inclusive Design",
+    "Secondary Styles": "Flat Design , Inclusive Design",
+    "Landing Page Pattern": "Service Directory + Search",
+    "Dashboard Style (if applicable)": "N/A - Service focused",
+    "Color Palette Focus": "Professional blue + accessibility high contrast + service category colors",
+    "Key Considerations": "Multilingual toggle. Service A-Z index. Form wizard with save-progress. Document upload. Appointment booking. Status tracker. WCAG AAA. Plain language."
+  },
+  "palette": {
+    "No": "177",
+    "Product Type": "Government Portal / Civic Services",
+    "Primary": "#1E40AF",
+    "On Primary": "#FFFFFF",
+    "Secondary": "#3B82F6",
+    "On Secondary": "#000000",
+    "Accent": "#16A34A",
+    "On Accent": "#000000",
+    "Background": "#EFF6FF",
+    "Foreground": "#1E3A8A",
+    "Card": "#FFFFFF",
+    "Card Foreground": "#1E3A8A",
+    "Muted": "#E9EFF5",
+    "Muted Foreground": "#475569",
+    "Border": "#BFDBFE",
+    "Destructive": "#DC2626",
+    "On Destructive": "#FFFFFF",
+    "Ring": "#1E40AF",
+    "Notes": "Professional blue + service green + accessibility"
+  },
+  "reasoning": {
+    "No": "177",
+    "UI_Category": "Government Portal / Civic Services",
+    "Recommended_Pattern": "Enterprise Gateway",
+    "Style_Priority": "Accessible & Ethical + Inclusive Design",
+    "Color_Mood": "Professional blue + accessibility high contrast + service category colors",
+    "Typography_Mood": "Clear + Large typography",
+    "Key_Effects": "Skip-link focus states + save-progress forms",
+    "Decision_Rules": "{\"must_have\":[\"constraint:plain-language-copy\",\"constraint:service-a-z\",\"constraint:save-progress\",\"constraint:document-upload\",\"constraint:appointment-booking\"],\"if_trust_needed\":[\"constraint:prioritize-clarity\"],\"if_mobile\":[\"constraint:optimize-touch-targets\"]}",
+    "Anti_Patterns": "Ornate design + low contrast + motion effects + AI purple/pink gradients",
+    "Severity": "HIGH",
+    "Reasoning": "civic flows must stay plain, accessible, and resilient for interrupted form completion",
+    "Confidence": "0.95"
+  },
+  "landing_pattern": null
+}

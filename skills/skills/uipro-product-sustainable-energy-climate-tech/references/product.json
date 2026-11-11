@@ -1,0 +1,49 @@
+{
+  "product": {
+    "No": "90",
+    "Product Type": "Sustainable Energy / Climate Tech",
+    "Keywords": "climate, energy, sustainable, green, tech, carbon",
+    "Primary Style Recommendation": "Organic Biophilic + E-Ink / Paper",
+    "Secondary Styles": "Data-Dense Dashboard , Swiss Modernism 2.0",
+    "Landing Page Pattern": "Interactive Demo + Data",
+    "Dashboard Style (if applicable)": "Energy/Utilities Dashboard",
+    "Color Palette Focus": "Earth Green + Sky Blue + Solar Yellow",
+    "Key Considerations": "Data transparency. Impact visualization. Low-carbon web design."
+  },
+  "palette": {
+    "No": "90",
+    "Product Type": "Sustainable Energy / Climate Tech",
+    "Primary": "#059669",
+    "On Primary": "#000000",
+    "Secondary": "#10B981",
+    "On Secondary": "#0F172A",
+    "Accent": "#059669",
+    "On Accent": "#000000",
+    "Background": "#ECFDF5",
+    "Foreground": "#064E3B",
+    "Card": "#FFFFFF",
+    "Card Foreground": "#064E3B",
+    "Muted": "#E8F1F3",
+    "Muted Foreground": "#475569",
+    "Border": "#A7F3D0",
+    "Destructive": "#DC2626",
+    "On Destructive": "#FFFFFF",
+    "Ring": "#059669",
+    "Notes": "Nature green + solar gold [Accent adjusted from #FBBF24]"
+  },
+  "reasoning": {
+    "No": "90",
+    "UI_Category": "Sustainable Energy / Climate Tech",
+    "Recommended_Pattern": "Data + Trust",
+    "Style_Priority": "Organic Biophilic + E-Ink / Paper",
+    "Color_Mood": "Earth Green + Sky Blue + Solar Yellow",
+    "Typography_Mood": "Clear + Informative typography",
+    "Key_Effects": "Impact viz + Progress animations",
+    "Decision_Rules": "{\"must_have\":[\"constraint:data-transparency\",\"constraint:impact-visualization\"]}",
+    "Anti_Patterns": "Greenwashing + No real data",
+    "Severity": "HIGH",
+    "Reasoning": "",
+    "Confidence": ""
+  },
+  "landing_pattern": null
+}

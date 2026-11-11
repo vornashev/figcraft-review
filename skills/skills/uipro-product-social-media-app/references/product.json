@@ -1,0 +1,60 @@
+{
+  "product": {
+    "No": "15",
+    "Product Type": "Social Media App",
+    "Keywords": "app, community, content, entertainment, media, network, sharing, social, streaming, users, video",
+    "Primary Style Recommendation": "Vibrant & Block-based + Motion-Driven",
+    "Secondary Styles": "Aurora UI , Micro-interactions",
+    "Landing Page Pattern": "Feature-Rich Showcase",
+    "Dashboard Style (if applicable)": "User Behavior Analytics",
+    "Color Palette Focus": "Vibrant + engagement colors",
+    "Key Considerations": "Engagement & retention. Addictive design ethics."
+  },
+  "palette": {
+    "No": "15",
+    "Product Type": "Social Media App",
+    "Primary": "#E11D48",
+    "On Primary": "#FFFFFF",
+    "Secondary": "#FB7185",
+    "On Secondary": "#0F172A",
+    "Accent": "#2563EB",
+    "On Accent": "#FFFFFF",
+    "Background": "#FFF1F2",
+    "Foreground": "#881337",
+    "Card": "#FFFFFF",
+    "Card Foreground": "#881337",
+    "Muted": "#F0ECF2",
+    "Muted Foreground": "#475569",
+    "Border": "#FECDD3",
+    "Destructive": "#DC2626",
+    "On Destructive": "#FFFFFF",
+    "Ring": "#E11D48",
+    "Notes": "Vibrant rose + engagement blue"
+  },
+  "reasoning": {
+    "No": "15",
+    "UI_Category": "Social Media App",
+    "Recommended_Pattern": "Feature-Rich Showcase",
+    "Style_Priority": "Vibrant & Block-based + Motion-Driven",
+    "Color_Mood": "Vibrant + Engagement colors",
+    "Typography_Mood": "Modern + Bold typography",
+    "Key_Effects": "Large scroll animations + Icon animations",
+    "Decision_Rules": "{\"if_engagement_metric\":[\"constraint:add-motion\"],\"if_content_focused\":[\"constraint:minimize-chrome\"]}",
+    "Anti_Patterns": "Heavy skeuomorphism + Accessibility ignored",
+    "Severity": "MEDIUM",
+    "Reasoning": "",
+    "Confidence": ""
+  },
+  "landing_pattern": {
+    "No": "31",
+    "Pattern Name": "Feature-Rich Showcase",
+    "Keywords": "feature-rich, feature-rich showcase, features, showcase, product showcase",
+    "Section Order": "Hero (value prop) > Feature grid/cards (4-6) > Use cases or benefits > Social proof or logos > CTA",
+    "Primary CTA Placement": "Hero (sticky) + After features + Bottom",
+    "Color Strategy": "Brand primary + card bg #FAFAFA. Feature icons accent. CTA contrasting.",
+    "Recommended Effects": "Feature card hover lift, scroll reveal, icon micro-interactions",
+    "Conversion Optimization": "Clear feature hierarchy. One key message per card. Strong CTA repetition.",
+    "Pattern ID": "feature-rich-showcase",
+    "Aliases": "Feature-Rich + Data|Showcase + Feature-Rich"
+  }
+}

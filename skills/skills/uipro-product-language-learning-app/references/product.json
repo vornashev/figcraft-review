@@ -1,0 +1,60 @@
+{
+  "product": {
+    "No": "78",
+    "Product Type": "Language Learning App",
+    "Keywords": "app, language, learning",
+    "Primary Style Recommendation": "Claymorphism + Vibrant & Block-based",
+    "Secondary Styles": "Micro-interactions , Flat Design",
+    "Landing Page Pattern": "Feature-Rich Showcase + Social Proof",
+    "Dashboard Style (if applicable)": "Learning Analytics",
+    "Color Palette Focus": "Playful colors + Progress indicators + Country flags",
+    "Key Considerations": "Lesson structure. Progress tracking. Gamification. Speaking practice. Community. Achievement badges."
+  },
+  "palette": {
+    "No": "78",
+    "Product Type": "Language Learning App",
+    "Primary": "#4F46E5",
+    "On Primary": "#FFFFFF",
+    "Secondary": "#818CF8",
+    "On Secondary": "#0F172A",
+    "Accent": "#16A34A",
+    "On Accent": "#000000",
+    "Background": "#EEF2FF",
+    "Foreground": "#312E81",
+    "Card": "#FFFFFF",
+    "Card Foreground": "#312E81",
+    "Muted": "#EBEEF8",
+    "Muted Foreground": "#475569",
+    "Border": "#C7D2FE",
+    "Destructive": "#DC2626",
+    "On Destructive": "#FFFFFF",
+    "Ring": "#4F46E5",
+    "Notes": "Learning indigo + progress green [Accent adjusted from #22C55E]"
+  },
+  "reasoning": {
+    "No": "78",
+    "UI_Category": "Language Learning App",
+    "Recommended_Pattern": "Feature-Rich + Social Proof",
+    "Style_Priority": "Claymorphism + Vibrant & Block-based",
+    "Color_Mood": "Playful colors + Progress indicators",
+    "Typography_Mood": "Friendly + Clear typography",
+    "Key_Effects": "Progress animations + Achievement unlocks",
+    "Decision_Rules": "{\"must_have\":[\"constraint:progress-tracking\",\"constraint:gamification\"]}",
+    "Anti_Patterns": "Boring design + No motivation",
+    "Severity": "HIGH",
+    "Reasoning": "",
+    "Confidence": ""
+  },
+  "landing_pattern": {
+    "No": "2",
+    "Pattern Name": "Hero + Testimonials + CTA",
+    "Keywords": "hero, testimonials, social-proof, social-proof-focused, social proof focused, trust, reviews, cta, carousel accessibility, keyboard accessible carousel, pause auto rotation, reduced motion final state",
+    "Section Order": "Hero > Problem statement > Solution overview > Testimonials carousel > CTA",
+    "Primary CTA Placement": "Hero (sticky) + Post-testimonials",
+    "Color Strategy": "Hero: Brand color. Testimonials: Light bg #F5F5F5. Quotes: Italic, muted color #666. CTA: Vibrant",
+    "Recommended Effects": "Testimonial carousel slide animations, quote marks animations, avatar fade-in",
+    "Conversion Optimization": "Social proof before CTA. Use a concise set of verified testimonials with photo, name, and role. CTA after social proof. Provide previous/next and pause controls; stop rotation on focus, hover, and reduced motion; announce slide position. Previous/next buttons and keyboard controls must expose every slide without dragging.",
+    "Pattern ID": "hero-testimonials-cta",
+    "Aliases": "Conversion-Optimized + Social Proof|Feature-Rich + Social Proof|Feature-Rich Showcase + Social Proof|Hero-Centric + Social Proof|Minimal & Direct + Social Proof|Social Proof + Conversion|Social Proof + Feature-Rich|Social Proof-Focused|Social Proof-Focused + Conversion|Social Proof-Focused + Feature-Rich|Storytelling + Social Proof|Storytelling-Driven + Social Proof"
+  }
+}

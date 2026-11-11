@@ -1,0 +1,49 @@
+{
+  "product": {
+    "No": "63",
+    "Product Type": "Bakery/Cafe",
+    "Keywords": "bakery, cafe",
+    "Primary Style Recommendation": "Vibrant & Block-based + Soft UI Evolution",
+    "Secondary Styles": "Claymorphism , Motion-Driven",
+    "Landing Page Pattern": "Hero-Centric Design + Conversion",
+    "Dashboard Style (if applicable)": "N/A - Order focused",
+    "Color Palette Focus": "Warm Brown + Cream + Appetizing accents",
+    "Key Considerations": "Menu display. Online ordering. Location/hours. Catering. Seasonal specials. Appetizing photography."
+  },
+  "palette": {
+    "No": "63",
+    "Product Type": "Bakery/Cafe",
+    "Primary": "#92400E",
+    "On Primary": "#FFFFFF",
+    "Secondary": "#B45309",
+    "On Secondary": "#FFFFFF",
+    "Accent": "#92400E",
+    "On Accent": "#FFFFFF",
+    "Background": "#FEF3C7",
+    "Foreground": "#78350F",
+    "Card": "#FFFFFF",
+    "Card Foreground": "#78350F",
+    "Muted": "#EDEEF0",
+    "Muted Foreground": "#475569",
+    "Border": "#FDE68A",
+    "Destructive": "#DC2626",
+    "On Destructive": "#FFFFFF",
+    "Ring": "#92400E",
+    "Notes": "Warm brown + cream white [Accent adjusted from #F8FAFC]"
+  },
+  "reasoning": {
+    "No": "63",
+    "UI_Category": "Bakery/Cafe",
+    "Recommended_Pattern": "Hero-Centric + Conversion",
+    "Style_Priority": "Vibrant & Block-based + Soft UI Evolution",
+    "Color_Mood": "Warm Brown + Cream + Appetizing accents",
+    "Typography_Mood": "Warm + Inviting typography",
+    "Key_Effects": "Menu hover + Order animations",
+    "Decision_Rules": "{\"must_have\":[\"constraint:menu-display\",\"constraint:online-ordering\"]}",
+    "Anti_Patterns": "Poor food photos + Hidden hours",
+    "Severity": "HIGH",
+    "Reasoning": "",
+    "Confidence": ""
+  },
+  "landing_pattern": null
+}

@@ -1,0 +1,60 @@
+{
+  "product": {
+    "No": "133",
+    "Product Type": "Wardrobe & Outfit Planner",
+    "Keywords": "wardrobe, outfit, fashion, clothes, closet, style, wear, plan, capsule, ootd, lookbook",
+    "Primary Style Recommendation": "Minimalism & Swiss Style + Motion-Driven",
+    "Secondary Styles": "Aurora UI , Soft UI Evolution",
+    "Landing Page Pattern": "Storytelling-Driven + Feature-Rich",
+    "Dashboard Style (if applicable)": "N/A - Wardrobe focused",
+    "Color Palette Focus": "Clean fashion neutral + full clothes color palette + accent",
+    "Key Considerations": "Photo catalog of clothes. AI outfit suggestions. Calendar integration. Capsule wardrobe. Season filtering."
+  },
+  "palette": {
+    "No": "133",
+    "Product Type": "Wardrobe & Outfit Planner",
+    "Primary": "#BE185D",
+    "On Primary": "#FFFFFF",
+    "Secondary": "#EC4899",
+    "On Secondary": "#000000",
+    "Accent": "#D97706",
+    "On Accent": "#000000",
+    "Background": "#FDF2F8",
+    "Foreground": "#0F172A",
+    "Card": "#FFFFFF",
+    "Card Foreground": "#0F172A",
+    "Muted": "#FBF1F5",
+    "Muted Foreground": "#475569",
+    "Border": "#F7E3EB",
+    "Destructive": "#DC2626",
+    "On Destructive": "#FFFFFF",
+    "Ring": "#BE185D",
+    "Notes": "Fashion rose + gold accent"
+  },
+  "reasoning": {
+    "No": "133",
+    "UI_Category": "Wardrobe & Outfit Planner",
+    "Recommended_Pattern": "Storytelling-Driven + Feature-Rich",
+    "Style_Priority": "Minimalism & Swiss Style + Motion-Driven",
+    "Color_Mood": "Clean fashion neutral + full clothes color palette + accent",
+    "Typography_Mood": "Professional + Clean hierarchy",
+    "Key_Effects": "Subtle hover 200ms + Smooth transitions + Clean",
+    "Decision_Rules": "{\"if_ux_focused\":[\"constraint:prioritize-clarity\"],\"if_mobile\":[\"constraint:optimize-touch-targets\"]}",
+    "Anti_Patterns": "Excessive decoration",
+    "Severity": "HIGH",
+    "Reasoning": "",
+    "Confidence": ""
+  },
+  "landing_pattern": {
+    "No": "10",
+    "Pattern Name": "Scroll-Triggered Storytelling",
+    "Keywords": "storytelling, scroll, narrative, story, immersive",
+    "Section Order": "Intro hook > Chapter 1 (problem) > Chapter 2 (journey) > Chapter 3 (solution) > Climax CTA",
+    "Primary CTA Placement": "End of each chapter (mini) + Final climax CTA",
+    "Color Strategy": "Progressive reveal. Each chapter has distinct color. Building intensity.",
+    "Recommended Effects": "ScrollTrigger animations, parallax layers, progressive disclosure, chapter transitions",
+    "Conversion Optimization": "Keep the narrative understandable without scroll-driven effects. Use progress indicator. Mobile: simplify animations. Keep DOM reading order complete; disable parallax and scroll-scrub under reduced motion. Pause scroll animation when offscreen or hidden and render each chapter in its final readable state under reduced motion.",
+    "Pattern ID": "scroll-triggered-storytelling",
+    "Aliases": "Storytelling + Data|Storytelling + Feature-Rich|Storytelling + Hero-Centric|Storytelling-Driven|Storytelling-Driven + Feature-Rich|Storytelling-Driven + Hero|Storytelling-Driven + Hero-Centric"
+  }
+}

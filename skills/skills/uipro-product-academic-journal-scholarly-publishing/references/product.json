@@ -1,0 +1,49 @@
+{
+  "product": {
+    "No": "162",
+    "Product Type": "Academic Journal / Scholarly Publishing",
+    "Keywords": "academic, journal, paper, research, peer-review, open-access, scholarly, publication, citation, manuscript, issn, doi",
+    "Primary Style Recommendation": "Swiss Modernism 2.0 + Minimalism & Swiss Style",
+    "Secondary Styles": "Editorial Grid / Magazine , Accessible & Ethical",
+    "Landing Page Pattern": "Content-Index + Search",
+    "Dashboard Style (if applicable)": "N/A - Publication focused",
+    "Color Palette Focus": "Trust navy + White + Citation blue + Serif accents",
+    "Key Considerations": "Prioritize readability (serif body text). Clear article hierarchy. Abstract/DOI prominence. WCAG AAA. Minimal visual noise. Trust signals: ISSN, indexing badges."
+  },
+  "palette": {
+    "No": "162",
+    "Product Type": "Academic Journal / Scholarly Publishing",
+    "Primary": "#1E3A5F",
+    "On Primary": "#FFFFFF",
+    "Secondary": "#334155",
+    "On Secondary": "#FFFFFF",
+    "Accent": "#B45309",
+    "On Accent": "#FFFFFF",
+    "Background": "#F8FAFC",
+    "Foreground": "#0F172A",
+    "Card": "#FFFFFF",
+    "Card Foreground": "#0F172A",
+    "Muted": "#E9EEF5",
+    "Muted Foreground": "#475569",
+    "Border": "#CBD5E1",
+    "Destructive": "#DC2626",
+    "On Destructive": "#FFFFFF",
+    "Ring": "#1E3A5F",
+    "Notes": "Scholarly navy + citation gold + serif accent"
+  },
+  "reasoning": {
+    "No": "162",
+    "UI_Category": "Academic Journal / Scholarly Publishing",
+    "Recommended_Pattern": "Newsletter / Content First",
+    "Style_Priority": "Swiss Modernism 2.0 + Accessible & Ethical",
+    "Color_Mood": "Trust navy + White + Citation blue + Serif accents",
+    "Typography_Mood": "Serif body + Formal hierarchy",
+    "Key_Effects": "Search highlight + Smooth scrolling",
+    "Decision_Rules": "{\"must_have\":[\"constraint:abstract-doi-prominence\",\"constraint:citation-links\",\"constraint:search-first\",\"constraint:wcag-aaa\",\"constraint:issue-browse\"],\"if_content_focused\":[\"constraint:prioritize-clarity\"],\"if_trust_needed\":[\"constraint:reduce-motion\"]}",
+    "Anti_Patterns": "Low contrast + Visual clutter + motion-heavy chrome",
+    "Severity": "MEDIUM",
+    "Reasoning": "academic credibility needs searchable citation-first navigation and restrained motion",
+    "Confidence": "0.88"
+  },
+  "landing_pattern": null
+}

@@ -1,0 +1,49 @@
+{
+  "product": {
+    "No": "7",
+    "Product Type": "Analytics Dashboard",
+    "Keywords": "kpi, metric, funnel, conversion, cohort, retention, segment, attribution, ab-test, dashboard-data, business-intelligence",
+    "Primary Style Recommendation": "Data-Dense Dashboard + Heat Map & Heatmap Style",
+    "Secondary Styles": "Minimalism & Swiss Style , Dark Mode (OLED)",
+    "Landing Page Pattern": "N/A - Analytics focused",
+    "Dashboard Style (if applicable)": "Drill-Down Analytics + Comparative",
+    "Color Palette Focus": "Cool→Hot gradients + neutral grey",
+    "Key Considerations": "Clarity > aesthetics. Color-coded data priority."
+  },
+  "palette": {
+    "No": "7",
+    "Product Type": "Analytics Dashboard",
+    "Primary": "#1E40AF",
+    "On Primary": "#FFFFFF",
+    "Secondary": "#3B82F6",
+    "On Secondary": "#000000",
+    "Accent": "#D97706",
+    "On Accent": "#000000",
+    "Background": "#F8FAFC",
+    "Foreground": "#1E3A8A",
+    "Card": "#FFFFFF",
+    "Card Foreground": "#1E3A8A",
+    "Muted": "#E9EEF6",
+    "Muted Foreground": "#475569",
+    "Border": "#DBEAFE",
+    "Destructive": "#DC2626",
+    "On Destructive": "#FFFFFF",
+    "Ring": "#1E40AF",
+    "Notes": "Blue data + amber highlights [Accent adjusted from #F59E0B]"
+  },
+  "reasoning": {
+    "No": "7",
+    "UI_Category": "Analytics Dashboard",
+    "Recommended_Pattern": "Data-Dense + Drill-Down",
+    "Style_Priority": "Data-Dense Dashboard + Heat Map & Heatmap Style",
+    "Color_Mood": "Cool→Hot gradients + Neutral grey",
+    "Typography_Mood": "Clear + Functional typography",
+    "Key_Effects": "Hover tooltips + Chart zoom + Filter animations",
+    "Decision_Rules": "{\"must_have\":[\"constraint:data-export\"],\"if_large_dataset\":[\"constraint:virtualize-lists\"]}",
+    "Anti_Patterns": "Ornate design + No filtering",
+    "Severity": "HIGH",
+    "Reasoning": "",
+    "Confidence": ""
+  },
+  "landing_pattern": null
+}

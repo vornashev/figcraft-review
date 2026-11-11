@@ -1,0 +1,60 @@
+{
+  "product": {
+    "No": "9",
+    "Product Type": "Educational App",
+    "Keywords": "app, course, education, educational, learning, school, training",
+    "Primary Style Recommendation": "Claymorphism + Micro-interactions",
+    "Secondary Styles": "Vibrant & Block-based , Flat Design",
+    "Landing Page Pattern": "Storytelling-Driven",
+    "Dashboard Style (if applicable)": "User Behavior Analytics",
+    "Color Palette Focus": "Playful colors + clear hierarchy",
+    "Key Considerations": "Engagement & ease of use. Age-appropriate design."
+  },
+  "palette": {
+    "No": "9",
+    "Product Type": "Educational App",
+    "Primary": "#4F46E5",
+    "On Primary": "#FFFFFF",
+    "Secondary": "#818CF8",
+    "On Secondary": "#0F172A",
+    "Accent": "#EA580C",
+    "On Accent": "#000000",
+    "Background": "#EEF2FF",
+    "Foreground": "#1E1B4B",
+    "Card": "#FFFFFF",
+    "Card Foreground": "#1E1B4B",
+    "Muted": "#EBEEF8",
+    "Muted Foreground": "#475569",
+    "Border": "#C7D2FE",
+    "Destructive": "#DC2626",
+    "On Destructive": "#FFFFFF",
+    "Ring": "#4F46E5",
+    "Notes": "Playful indigo + energetic orange [Accent adjusted from #F97316]"
+  },
+  "reasoning": {
+    "No": "9",
+    "UI_Category": "Educational App",
+    "Recommended_Pattern": "Feature-Rich Showcase",
+    "Style_Priority": "Claymorphism + Micro-interactions",
+    "Color_Mood": "Playful colors + Clear hierarchy",
+    "Typography_Mood": "Friendly + Engaging typography",
+    "Key_Effects": "Soft press (200ms) + Fluffy elements",
+    "Decision_Rules": "{\"if_gamification\":[\"constraint:add-progress-animation\"],\"if_children\":[\"constraint:increase-playfulness\"]}",
+    "Anti_Patterns": "Dark modes + Complex jargon",
+    "Severity": "MEDIUM",
+    "Reasoning": "",
+    "Confidence": ""
+  },
+  "landing_pattern": {
+    "No": "10",
+    "Pattern Name": "Scroll-Triggered Storytelling",
+    "Keywords": "storytelling, scroll, narrative, story, immersive",
+    "Section Order": "Intro hook > Chapter 1 (problem) > Chapter 2 (journey) > Chapter 3 (solution) > Climax CTA",
+    "Primary CTA Placement": "End of each chapter (mini) + Final climax CTA",
+    "Color Strategy": "Progressive reveal. Each chapter has distinct color. Building intensity.",
+    "Recommended Effects": "ScrollTrigger animations, parallax layers, progressive disclosure, chapter transitions",
+    "Conversion Optimization": "Keep the narrative understandable without scroll-driven effects. Use progress indicator. Mobile: simplify animations. Keep DOM reading order complete; disable parallax and scroll-scrub under reduced motion. Pause scroll animation when offscreen or hidden and render each chapter in its final readable state under reduced motion.",
+    "Pattern ID": "scroll-triggered-storytelling",
+    "Aliases": "Storytelling + Data|Storytelling + Feature-Rich|Storytelling + Hero-Centric|Storytelling-Driven|Storytelling-Driven + Feature-Rich|Storytelling-Driven + Hero|Storytelling-Driven + Hero-Centric"
+  }
+}

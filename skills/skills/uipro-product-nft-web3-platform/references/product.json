@@ -1,0 +1,60 @@
+{
+  "product": {
+    "No": "19",
+    "Product Type": "NFT/Web3 Platform",
+    "Keywords": "nft, platform, web",
+    "Primary Style Recommendation": "Cyberpunk UI + Glassmorphism",
+    "Secondary Styles": "Aurora UI , 3D & Hyperrealism",
+    "Landing Page Pattern": "Feature-Rich Showcase",
+    "Dashboard Style (if applicable)": "Crypto/Blockchain Dashboard",
+    "Color Palette Focus": "Dark + Neon + Gold (#FFD700)",
+    "Key Considerations": "Wallet integration. Transaction feedback. Gas fees display. Dark mode essential."
+  },
+  "palette": {
+    "No": "19",
+    "Product Type": "NFT/Web3 Platform",
+    "Primary": "#8B5CF6",
+    "On Primary": "#000000",
+    "Secondary": "#A78BFA",
+    "On Secondary": "#0F172A",
+    "Accent": "#FBBF24",
+    "On Accent": "#0F172A",
+    "Background": "#0F0F23",
+    "Foreground": "#F8FAFC",
+    "Card": "#1E1D35",
+    "Card Foreground": "#F8FAFC",
+    "Muted": "#27273B",
+    "Muted Foreground": "#94A3B8",
+    "Border": "#4C1D95",
+    "Destructive": "#EF4444",
+    "On Destructive": "#000000",
+    "Ring": "#8B5CF6",
+    "Notes": "Purple tech + gold value"
+  },
+  "reasoning": {
+    "No": "19",
+    "UI_Category": "NFT/Web3 Platform",
+    "Recommended_Pattern": "Feature-Rich Showcase",
+    "Style_Priority": "Cyberpunk UI + Glassmorphism",
+    "Color_Mood": "Dark + Neon + Gold (#FFD700)",
+    "Typography_Mood": "Bold + Modern typography",
+    "Key_Effects": "Wallet connect animations + Transaction feedback",
+    "Decision_Rules": "{\"must_have\":[\"constraint:wallet-integration\",\"constraint:gas-fees-display\"]}",
+    "Anti_Patterns": "Light mode default + No transaction status",
+    "Severity": "HIGH",
+    "Reasoning": "",
+    "Confidence": ""
+  },
+  "landing_pattern": {
+    "No": "31",
+    "Pattern Name": "Feature-Rich Showcase",
+    "Keywords": "feature-rich, feature-rich showcase, features, showcase, product showcase",
+    "Section Order": "Hero (value prop) > Feature grid/cards (4-6) > Use cases or benefits > Social proof or logos > CTA",
+    "Primary CTA Placement": "Hero (sticky) + After features + Bottom",
+    "Color Strategy": "Brand primary + card bg #FAFAFA. Feature icons accent. CTA contrasting.",
+    "Recommended Effects": "Feature card hover lift, scroll reveal, icon micro-interactions",
+    "Conversion Optimization": "Clear feature hierarchy. One key message per card. Strong CTA repetition.",
+    "Pattern ID": "feature-rich-showcase",
+    "Aliases": "Feature-Rich + Data|Showcase + Feature-Rich"
+  }
+}

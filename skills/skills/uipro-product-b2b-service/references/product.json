@@ -1,0 +1,60 @@
+{
+  "product": {
+    "No": "5",
+    "Product Type": "B2B Service",
+    "Keywords": "b2b, enterprise, consulting, professional, solution, contract, corporate, strategy, advisory, roi, deliverable, whitepaper",
+    "Primary Style Recommendation": "Accessible & Ethical + Minimalism & Swiss Style",
+    "Secondary Styles": "Bento Box Grid , Micro-interactions",
+    "Landing Page Pattern": "Feature-Rich Showcase",
+    "Dashboard Style (if applicable)": "Sales Intelligence Dashboard",
+    "Color Palette Focus": "Professional blue + neutral grey",
+    "Key Considerations": "Credibility essential. Clear ROI messaging."
+  },
+  "palette": {
+    "No": "5",
+    "Product Type": "B2B Service",
+    "Primary": "#0F172A",
+    "On Primary": "#FFFFFF",
+    "Secondary": "#334155",
+    "On Secondary": "#FFFFFF",
+    "Accent": "#0369A1",
+    "On Accent": "#FFFFFF",
+    "Background": "#F8FAFC",
+    "Foreground": "#020617",
+    "Card": "#FFFFFF",
+    "Card Foreground": "#020617",
+    "Muted": "#E8ECF1",
+    "Muted Foreground": "#475569",
+    "Border": "#E2E8F0",
+    "Destructive": "#DC2626",
+    "On Destructive": "#FFFFFF",
+    "Ring": "#0F172A",
+    "Notes": "Professional navy + blue CTA"
+  },
+  "reasoning": {
+    "No": "5",
+    "UI_Category": "B2B Service",
+    "Recommended_Pattern": "Feature-Rich Showcase + Trust",
+    "Style_Priority": "Accessible & Ethical + Minimalism & Swiss Style",
+    "Color_Mood": "Professional blue + Neutral grey",
+    "Typography_Mood": "Formal + Clear typography",
+    "Key_Effects": "Section transitions + Feature reveals",
+    "Decision_Rules": "{\"must_have\":[\"constraint:case-studies\",\"constraint:roi-messaging\"]}",
+    "Anti_Patterns": "Playful design + Hidden credentials + AI purple/pink gradients",
+    "Severity": "HIGH",
+    "Reasoning": "",
+    "Confidence": ""
+  },
+  "landing_pattern": {
+    "No": "31",
+    "Pattern Name": "Feature-Rich Showcase",
+    "Keywords": "feature-rich, feature-rich showcase, features, showcase, product showcase",
+    "Section Order": "Hero (value prop) > Feature grid/cards (4-6) > Use cases or benefits > Social proof or logos > CTA",
+    "Primary CTA Placement": "Hero (sticky) + After features + Bottom",
+    "Color Strategy": "Brand primary + card bg #FAFAFA. Feature icons accent. CTA contrasting.",
+    "Recommended Effects": "Feature card hover lift, scroll reveal, icon micro-interactions",
+    "Conversion Optimization": "Clear feature hierarchy. One key message per card. Strong CTA repetition.",
+    "Pattern ID": "feature-rich-showcase",
+    "Aliases": "Feature-Rich + Data|Showcase + Feature-Rich"
+  }
+}

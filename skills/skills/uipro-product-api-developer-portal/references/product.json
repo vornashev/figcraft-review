@@ -1,0 +1,49 @@
+{
+  "product": {
+    "No": "163",
+    "Product Type": "API Developer Portal",
+    "Keywords": "api, developer, documentation, sdk, endpoint, integration, rest, graphql, webhook, reference, getting-started, auth",
+    "Primary Style Recommendation": "Accessible & Ethical + Minimalism & Swiss Style",
+    "Secondary Styles": "Glassmorphism , Dark Mode (OLED)",
+    "Landing Page Pattern": "Quick Start + Interactive Docs",
+    "Dashboard Style (if applicable)": "N/A - Documentation focused",
+    "Color Palette Focus": "Dark code theme + Brand accent + Syntax colors",
+    "Key Considerations": "Endpoint discoverability. Copy-paste code samples. Auth flow clarity. Version switching. Interactive playground. Rate limit visibility."
+  },
+  "palette": {
+    "No": "163",
+    "Product Type": "API Developer Portal",
+    "Primary": "#0F172A",
+    "On Primary": "#FFFFFF",
+    "Secondary": "#1E293B",
+    "On Secondary": "#FFFFFF",
+    "Accent": "#22C55E",
+    "On Accent": "#0F172A",
+    "Background": "#020617",
+    "Foreground": "#F8FAFC",
+    "Card": "#0E1223",
+    "Card Foreground": "#F8FAFC",
+    "Muted": "#1A1E2F",
+    "Muted Foreground": "#94A3B8",
+    "Border": "#334155",
+    "Destructive": "#EF4444",
+    "On Destructive": "#000000",
+    "Ring": "#FFFFFF",
+    "Notes": "Code dark + endpoint green + syntax colors"
+  },
+  "reasoning": {
+    "No": "163",
+    "UI_Category": "API Developer Portal",
+    "Recommended_Pattern": "FAQ/Documentation Landing",
+    "Style_Priority": "Minimalism & Swiss Style + Glassmorphism",
+    "Color_Mood": "Dark code theme + Brand accent + Syntax colors",
+    "Typography_Mood": "Monospace + Clear typography",
+    "Key_Effects": "Syntax highlighting + Copy-to-clipboard samples",
+    "Decision_Rules": "{\"must_have\":[\"constraint:endpoint-discoverability\",\"constraint:code-samples\",\"constraint:auth-flow-clarity\",\"constraint:version-switching\",\"constraint:rate-limit-visibility\"],\"if_trust_needed\":[\"constraint:prioritize-clarity\"],\"if_ux_focused\":[\"style:flat-design\"]}",
+    "Anti_Patterns": "Buried endpoints + Broken version switching + missing rate-limit state",
+    "Severity": "HIGH",
+    "Reasoning": "developer docs win on immediate code reuse and predictable auth/version discovery",
+    "Confidence": "0.92"
+  },
+  "landing_pattern": null
+}

@@ -1,0 +1,60 @@
+{
+  "product": {
+    "No": "88",
+    "Product Type": "Generative Art Platform",
+    "Keywords": "art, generative, ai, creative, platform, gallery",
+    "Primary Style Recommendation": "Minimalism & Swiss Style + Gen Z Chaos / Maximalism",
+    "Secondary Styles": "Bento Box Grid , Dark Mode (OLED)",
+    "Landing Page Pattern": "Bento Grid Showcase",
+    "Dashboard Style (if applicable)": "Gallery / Portfolio",
+    "Color Palette Focus": "Neutral #F5F5F5 (Canvas) + User Content",
+    "Key Considerations": "Content is king. Fast loading. Creator attribution. Minting flow."
+  },
+  "palette": {
+    "No": "88",
+    "Product Type": "Generative Art Platform",
+    "Primary": "#18181B",
+    "On Primary": "#FFFFFF",
+    "Secondary": "#3F3F46",
+    "On Secondary": "#FFFFFF",
+    "Accent": "#EC4899",
+    "On Accent": "#000000",
+    "Background": "#FAFAFA",
+    "Foreground": "#09090B",
+    "Card": "#FFFFFF",
+    "Card Foreground": "#09090B",
+    "Muted": "#E8ECF0",
+    "Muted Foreground": "#475569",
+    "Border": "#E4E4E7",
+    "Destructive": "#DC2626",
+    "On Destructive": "#FFFFFF",
+    "Ring": "#18181B",
+    "Notes": "Canvas neutral + creative pink"
+  },
+  "reasoning": {
+    "No": "88",
+    "UI_Category": "Generative Art Platform",
+    "Recommended_Pattern": "Showcase + Feature-Rich",
+    "Style_Priority": "Minimalism & Swiss Style + Gen Z Chaos / Maximalism",
+    "Color_Mood": "Neutral (#F5F5F5) + User Content",
+    "Typography_Mood": "Minimal + Content-focused typography",
+    "Key_Effects": "Gallery masonry + Minting animations",
+    "Decision_Rules": "{\"must_have\":[\"constraint:fast-loading\",\"constraint:creator-attribution\"]}",
+    "Anti_Patterns": "Heavy chrome + Slow loading",
+    "Severity": "HIGH",
+    "Reasoning": "",
+    "Confidence": ""
+  },
+  "landing_pattern": {
+    "No": "28",
+    "Pattern Name": "Bento Grid Showcase",
+    "Keywords": "bento, grid, features, modular, apple-style, showcase, feature-rich showcase",
+    "Section Order": "Hero > Bento Grid (Key Features) > Detail Cards > Tech Specs > CTA",
+    "Primary CTA Placement": "Floating Action Button or Bottom of Grid",
+    "Color Strategy": "Card backgrounds: #F5F5F7 or Glass. Icons: Vibrant brand colors. Text: Dark.",
+    "Recommended Effects": "Hover card scale (1.02), video inside cards, tilt effect, staggered reveal",
+    "Conversion Optimization": "Scannable value props. High information density without clutter. Mobile stack. Keep cards usable without hover and suppress tilt/stagger/video motion under reduced motion. Pause card media offscreen/hidden and render cards in their final readable state under reduced motion.",
+    "Pattern ID": "bento-grid-showcase",
+    "Aliases": ""
+  }
+}

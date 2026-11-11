@@ -1,0 +1,60 @@
+{
+  "product": {
+    "No": "79",
+    "Product Type": "Coding Bootcamp",
+    "Keywords": "bootcamp, coding",
+    "Primary Style Recommendation": "Dark Mode (OLED) + Minimalism & Swiss Style",
+    "Secondary Styles": "Cyberpunk UI , Flat Design",
+    "Landing Page Pattern": "Feature-Rich Showcase + Social Proof",
+    "Dashboard Style (if applicable)": "Student Analytics",
+    "Color Palette Focus": "Code editor colors + Brand + Success green",
+    "Key Considerations": "Curriculum. Projects. Career outcomes. Alumni. Pricing. Application. Terminal aesthetic."
+  },
+  "palette": {
+    "No": "79",
+    "Product Type": "Coding Bootcamp",
+    "Primary": "#0F172A",
+    "On Primary": "#FFFFFF",
+    "Secondary": "#1E293B",
+    "On Secondary": "#FFFFFF",
+    "Accent": "#22C55E",
+    "On Accent": "#0F172A",
+    "Background": "#020617",
+    "Foreground": "#F8FAFC",
+    "Card": "#0E1223",
+    "Card Foreground": "#F8FAFC",
+    "Muted": "#1A1E2F",
+    "Muted Foreground": "#94A3B8",
+    "Border": "#334155",
+    "Destructive": "#EF4444",
+    "On Destructive": "#000000",
+    "Ring": "#FFFFFF",
+    "Notes": "Terminal dark + success green"
+  },
+  "reasoning": {
+    "No": "79",
+    "UI_Category": "Coding Bootcamp",
+    "Recommended_Pattern": "Feature-Rich + Social Proof",
+    "Style_Priority": "Dark Mode (OLED) + Minimalism & Swiss Style",
+    "Color_Mood": "Code editor colors + Brand + Success",
+    "Typography_Mood": "Technical + Clear typography",
+    "Key_Effects": "Terminal animations + Career outcome reveals",
+    "Decision_Rules": "{\"must_have\":[\"constraint:curriculum\",\"constraint:career-outcomes\"]}",
+    "Anti_Patterns": "Light mode only + Hidden results",
+    "Severity": "HIGH",
+    "Reasoning": "",
+    "Confidence": ""
+  },
+  "landing_pattern": {
+    "No": "2",
+    "Pattern Name": "Hero + Testimonials + CTA",
+    "Keywords": "hero, testimonials, social-proof, social-proof-focused, social proof focused, trust, reviews, cta, carousel accessibility, keyboard accessible carousel, pause auto rotation, reduced motion final state",
+    "Section Order": "Hero > Problem statement > Solution overview > Testimonials carousel > CTA",
+    "Primary CTA Placement": "Hero (sticky) + Post-testimonials",
+    "Color Strategy": "Hero: Brand color. Testimonials: Light bg #F5F5F5. Quotes: Italic, muted color #666. CTA: Vibrant",
+    "Recommended Effects": "Testimonial carousel slide animations, quote marks animations, avatar fade-in",
+    "Conversion Optimization": "Social proof before CTA. Use a concise set of verified testimonials with photo, name, and role. CTA after social proof. Provide previous/next and pause controls; stop rotation on focus, hover, and reduced motion; announce slide position. Previous/next buttons and keyboard controls must expose every slide without dragging.",
+    "Pattern ID": "hero-testimonials-cta",
+    "Aliases": "Conversion-Optimized + Social Proof|Feature-Rich + Social Proof|Feature-Rich Showcase + Social Proof|Hero-Centric + Social Proof|Minimal & Direct + Social Proof|Social Proof + Conversion|Social Proof + Feature-Rich|Social Proof-Focused|Social Proof-Focused + Conversion|Social Proof-Focused + Feature-Rich|Storytelling + Social Proof|Storytelling-Driven + Social Proof"
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "product": {
+    "No": "81",
+    "Product Type": "Developer Tool / IDE",
+    "Keywords": "dev, developer, tool, ide",
+    "Primary Style Recommendation": "Dark Mode (OLED) + Minimalism & Swiss Style",
+    "Secondary Styles": "Flat Design , Bento Box Grid",
+    "Landing Page Pattern": "Minimal & Direct + Documentation",
+    "Dashboard Style (if applicable)": "Real-Time Monitor + Terminal",
+    "Color Palette Focus": "Dark syntax theme colors + Blue focus",
+    "Key Considerations": "Keyboard shortcuts. Syntax highlighting. Fast performance."
+  },
+  "palette": {
+    "No": "81",
+    "Product Type": "Developer Tool / IDE",
+    "Primary": "#1E293B",
+    "On Primary": "#FFFFFF",
+    "Secondary": "#334155",
+    "On Secondary": "#FFFFFF",
+    "Accent": "#22C55E",
+    "On Accent": "#0F172A",
+    "Background": "#0F172A",
+    "Foreground": "#F8FAFC",
+    "Card": "#1B2336",
+    "Card Foreground": "#F8FAFC",
+    "Muted": "#272F42",
+    "Muted Foreground": "#94A3B8",
+    "Border": "#475569",
+    "Destructive": "#EF4444",
+    "On Destructive": "#000000",
+    "Ring": "#FFFFFF",
+    "Notes": "Code dark + run green"
+  },
+  "reasoning": {
+    "No": "81",
+    "UI_Category": "Developer Tool / IDE",
+    "Recommended_Pattern": "Minimal + Documentation",
+    "Style_Priority": "Dark Mode (OLED) + Minimalism & Swiss Style",
+    "Color_Mood": "Dark syntax theme + Blue focus",
+    "Typography_Mood": "Monospace + Functional typography",
+    "Key_Effects": "Syntax highlighting + Command palette",
+    "Decision_Rules": "{\"must_have\":[\"constraint:keyboard-shortcuts\",\"constraint:documentation\"]}",
+    "Anti_Patterns": "Light mode default + Slow performance",
+    "Severity": "HIGH",
+    "Reasoning": "",
+    "Confidence": ""
+  },
+  "landing_pattern": null
+}

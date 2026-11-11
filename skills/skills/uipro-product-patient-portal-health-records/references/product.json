@@ -1,0 +1,49 @@
+{
+  "product": {
+    "No": "182",
+    "Product Type": "Patient Portal / Health Records",
+    "Keywords": "patient-portal, health-records, ehr, emr, mychart, lab-results, prescription-refill, medical-history, test-results, care-team",
+    "Primary Style Recommendation": "Minimalism & Swiss Style + Accessible & Ethical",
+    "Secondary Styles": "Minimalism & Swiss Style , Flat Design",
+    "Landing Page Pattern": "Health Summary Dashboard",
+    "Dashboard Style (if applicable)": "Healthcare Analytics",
+    "Color Palette Focus": "Clinical blue + health green + alert red + calm white + accessible contrast",
+    "Key Considerations": "Labs and results timeline. Medication list with refill. Appointment scheduling. Message care team. Immunization records. Allergy alerts. Family access proxy."
+  },
+  "palette": {
+    "No": "182",
+    "Product Type": "Patient Portal / Health Records",
+    "Primary": "#0284C7",
+    "On Primary": "#000000",
+    "Secondary": "#0891B2",
+    "On Secondary": "#000000",
+    "Accent": "#16A34A",
+    "On Accent": "#000000",
+    "Background": "#F0F9FF",
+    "Foreground": "#0C4A6E",
+    "Card": "#FFFFFF",
+    "Card Foreground": "#0C4A6E",
+    "Muted": "#E8F2F8",
+    "Muted Foreground": "#475569",
+    "Border": "#BAE6FD",
+    "Destructive": "#DC2626",
+    "On Destructive": "#FFFFFF",
+    "Ring": "#0284C7",
+    "Notes": "Clinical blue + health green + alert red"
+  },
+  "reasoning": {
+    "No": "182",
+    "UI_Category": "Patient Portal / Health Records",
+    "Recommended_Pattern": "Trust & Authority + Conversion",
+    "Style_Priority": "Minimalism & Swiss Style + Accessible & Ethical",
+    "Color_Mood": "Clinical blue + health green + alert red + calm white + accessible contrast",
+    "Typography_Mood": "Professional + Readable typography",
+    "Key_Effects": "Labs timeline + message status states",
+    "Decision_Rules": "{\"must_have\":[\"constraint:lab-results-timeline\",\"constraint:medication-list\",\"constraint:appointment-scheduling\",\"constraint:message-care-team\",\"constraint:family-access\"],\"if_trust_needed\":[\"constraint:prioritize-clarity\"],\"if_mobile\":[\"constraint:optimize-touch-targets\"]}",
+    "Anti_Patterns": "Confusing booking + low contrast + missing lab hierarchy",
+    "Severity": "HIGH",
+    "Reasoning": "health records need trust, hierarchy, and fast access to the next actionable item",
+    "Confidence": "0.94"
+  },
+  "landing_pattern": null
+}

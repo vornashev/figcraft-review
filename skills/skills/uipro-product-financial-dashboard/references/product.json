@@ -1,0 +1,49 @@
+{
+  "product": {
+    "No": "6",
+    "Product Type": "Financial Dashboard",
+    "Keywords": "portfolio, trading, pnl, budget, revenue, expense, cashflow, balance-sheet, investment, bank, accounting, fintech",
+    "Primary Style Recommendation": "Dark Mode (OLED) + Data-Dense Dashboard",
+    "Secondary Styles": "Minimalism & Swiss Style , Accessible & Ethical",
+    "Landing Page Pattern": "N/A - Dashboard focused",
+    "Dashboard Style (if applicable)": "Financial Dashboard",
+    "Color Palette Focus": "Dark bg + red/green alerts + trust blue",
+    "Key Considerations": "High contrast, real-time updates, accuracy paramount."
+  },
+  "palette": {
+    "No": "6",
+    "Product Type": "Financial Dashboard",
+    "Primary": "#0F172A",
+    "On Primary": "#FFFFFF",
+    "Secondary": "#1E293B",
+    "On Secondary": "#FFFFFF",
+    "Accent": "#22C55E",
+    "On Accent": "#0F172A",
+    "Background": "#020617",
+    "Foreground": "#F8FAFC",
+    "Card": "#0E1223",
+    "Card Foreground": "#F8FAFC",
+    "Muted": "#1A1E2F",
+    "Muted Foreground": "#94A3B8",
+    "Border": "#334155",
+    "Destructive": "#EF4444",
+    "On Destructive": "#000000",
+    "Ring": "#FFFFFF",
+    "Notes": "Dark bg + green positive indicators"
+  },
+  "reasoning": {
+    "No": "6",
+    "UI_Category": "Financial Dashboard",
+    "Recommended_Pattern": "Data-Dense Dashboard",
+    "Style_Priority": "Dark Mode (OLED) + Data-Dense Dashboard",
+    "Color_Mood": "Dark bg + Red/Green alerts + Trust blue",
+    "Typography_Mood": "Clear + Readable typography",
+    "Key_Effects": "Real-time number animations + Alert pulse",
+    "Decision_Rules": "{\"must_have\":[\"constraint:real-time-updates\",\"constraint:high-contrast\"]}",
+    "Anti_Patterns": "Light mode default + Slow rendering",
+    "Severity": "HIGH",
+    "Reasoning": "",
+    "Confidence": ""
+  },
+  "landing_pattern": null
+}

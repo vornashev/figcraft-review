@@ -1,0 +1,60 @@
+{
+  "product": {
+    "No": "71",
+    "Product Type": "Membership/Community",
+    "Keywords": "community, membership",
+    "Primary Style Recommendation": "Vibrant & Block-based + Soft UI Evolution",
+    "Secondary Styles": "Bento Box Grid , Micro-interactions",
+    "Landing Page Pattern": "Social Proof-Focused + Conversion",
+    "Dashboard Style (if applicable)": "Community Analytics",
+    "Color Palette Focus": "Community brand colors + Engagement accents",
+    "Key Considerations": "Member benefits. Pricing tiers. Community showcase. Events. Member directory. Exclusive content."
+  },
+  "palette": {
+    "No": "71",
+    "Product Type": "Membership/Community",
+    "Primary": "#7C3AED",
+    "On Primary": "#FFFFFF",
+    "Secondary": "#A78BFA",
+    "On Secondary": "#0F172A",
+    "Accent": "#16A34A",
+    "On Accent": "#000000",
+    "Background": "#FAF5FF",
+    "Foreground": "#4C1D95",
+    "Card": "#FFFFFF",
+    "Card Foreground": "#4C1D95",
+    "Muted": "#ECEEF9",
+    "Muted Foreground": "#475569",
+    "Border": "#DDD6FE",
+    "Destructive": "#DC2626",
+    "On Destructive": "#FFFFFF",
+    "Ring": "#7C3AED",
+    "Notes": "Community purple + join green [Accent adjusted from #22C55E]"
+  },
+  "reasoning": {
+    "No": "71",
+    "UI_Category": "Membership/Community",
+    "Recommended_Pattern": "Social Proof + Conversion",
+    "Style_Priority": "Vibrant & Block-based + Soft UI Evolution",
+    "Color_Mood": "Community brand colors + Engagement",
+    "Typography_Mood": "Friendly + Engaging typography",
+    "Key_Effects": "Member counter + Benefit reveals",
+    "Decision_Rules": "{\"must_have\":[\"constraint:member-benefits\",\"constraint:pricing-tiers\"]}",
+    "Anti_Patterns": "Hidden benefits + No community proof",
+    "Severity": "HIGH",
+    "Reasoning": "",
+    "Confidence": ""
+  },
+  "landing_pattern": {
+    "No": "2",
+    "Pattern Name": "Hero + Testimonials + CTA",
+    "Keywords": "hero, testimonials, social-proof, social-proof-focused, social proof focused, trust, reviews, cta, carousel accessibility, keyboard accessible carousel, pause auto rotation, reduced motion final state",
+    "Section Order": "Hero > Problem statement > Solution overview > Testimonials carousel > CTA",
+    "Primary CTA Placement": "Hero (sticky) + Post-testimonials",
+    "Color Strategy": "Hero: Brand color. Testimonials: Light bg #F5F5F5. Quotes: Italic, muted color #666. CTA: Vibrant",
+    "Recommended Effects": "Testimonial carousel slide animations, quote marks animations, avatar fade-in",
+    "Conversion Optimization": "Social proof before CTA. Use a concise set of verified testimonials with photo, name, and role. CTA after social proof. Provide previous/next and pause controls; stop rotation on focus, hover, and reduced motion; announce slide position. Previous/next buttons and keyboard controls must expose every slide without dragging.",
+    "Pattern ID": "hero-testimonials-cta",
+    "Aliases": "Conversion-Optimized + Social Proof|Feature-Rich + Social Proof|Feature-Rich Showcase + Social Proof|Hero-Centric + Social Proof|Minimal & Direct + Social Proof|Social Proof + Conversion|Social Proof + Feature-Rich|Social Proof-Focused|Social Proof-Focused + Conversion|Social Proof-Focused + Feature-Rich|Storytelling + Social Proof|Storytelling-Driven + Social Proof"
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "product": {
+    "No": "57",
+    "Product Type": "Senior Care/Elderly",
+    "Keywords": "care, elderly, senior",
+    "Primary Style Recommendation": "Accessible & Ethical + Soft UI Evolution",
+    "Secondary Styles": "Minimalism & Swiss Style , Neumorphism",
+    "Landing Page Pattern": "Trust & Authority + Social Proof",
+    "Dashboard Style (if applicable)": "Healthcare Analytics",
+    "Color Palette Focus": "Calm Blue + Warm neutrals + Large text",
+    "Key Considerations": "Care services. Staff qualifications. Facility tour. Family portal. Large touch targets. High contrast. Accessibility-first."
+  },
+  "palette": {
+    "No": "57",
+    "Product Type": "Senior Care/Elderly",
+    "Primary": "#0369A1",
+    "On Primary": "#FFFFFF",
+    "Secondary": "#38BDF8",
+    "On Secondary": "#0F172A",
+    "Accent": "#16A34A",
+    "On Accent": "#000000",
+    "Background": "#F0F9FF",
+    "Foreground": "#0C4A6E",
+    "Card": "#FFFFFF",
+    "Card Foreground": "#0C4A6E",
+    "Muted": "#E7EFF5",
+    "Muted Foreground": "#475569",
+    "Border": "#E0F2FE",
+    "Destructive": "#DC2626",
+    "On Destructive": "#FFFFFF",
+    "Ring": "#0369A1",
+    "Notes": "Calm blue + reassuring green [Accent adjusted from #22C55E]"
+  },
+  "reasoning": {
+    "No": "57",
+    "UI_Category": "Senior Care/Elderly",
+    "Recommended_Pattern": "Trust & Authority + Accessible",
+    "Style_Priority": "Accessible & Ethical + Soft UI Evolution",
+    "Color_Mood": "Calm Blue + Warm neutrals + Large text",
+    "Typography_Mood": "Large + Clear typography (18px+)",
+    "Key_Effects": "Large touch targets + Clear navigation",
+    "Decision_Rules": "{\"must_have\":[\"constraint:wcag-aaa\",\"constraint:family-portal\"]}",
+    "Anti_Patterns": "Small text + Complex navigation + AI purple/pink gradients",
+    "Severity": "HIGH",
+    "Reasoning": "",
+    "Confidence": ""
+  },
+  "landing_pattern": {
+    "No": "33",
+    "Pattern Name": "Trust & Authority + Conversion",
+    "Keywords": "trust & authority, trust, authority, conversion, credibility, enterprise, carousel accessibility, keyboard accessible carousel, pause auto rotation, reduced motion final state",
+    "Section Order": "Hero (mission/credibility) > Proof (logos, certs, stats) > Solution overview > Clear CTA path",
+    "Primary CTA Placement": "Contact Sales / Get Quote (primary) + Nav",
+    "Color Strategy": "Navy/Grey corporate. Trust blue. Accent for CTA only.",
+    "Recommended Effects": "Logo carousel, stat counters, testimonial strip",
+    "Conversion Optimization": "Security badges. Case studies. Transparent pricing. Low-friction form. Provide pause/stop and stop the logo carousel on focus, hover, and reduced motion. Previous/next controls provide the keyboard equivalent; pause offscreen/hidden and render a static logo set under reduced motion.",
+    "Pattern ID": "trust-authority-conversion",
+    "Aliases": "Conversion + Trust|Conversion-Optimized + Trust|Data + Trust|Feature-Rich Showcase + Trust|Hero-Centric + Trust|Social Proof-Focused + Trust|Storytelling + Trust|Trust & Authority|Trust & Authority + Accessible|Trust & Authority + Conversion-Optimized|Trust & Authority + Feature|Trust & Authority + Feature-Rich|Trust & Authority + Minimal|Trust & Authority + Social Proof"
+  }
+}

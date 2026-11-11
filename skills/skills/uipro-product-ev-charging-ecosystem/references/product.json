@@ -1,0 +1,60 @@
+{
+  "product": {
+    "No": "25",
+    "Product Type": "EV/Charging Ecosystem",
+    "Keywords": "charging, ecosystem, ev",
+    "Primary Style Recommendation": "Minimalism & Swiss Style + Aurora UI",
+    "Secondary Styles": "Glassmorphism , Organic Biophilic",
+    "Landing Page Pattern": "Hero-Centric Design",
+    "Dashboard Style (if applicable)": "Energy/Utilities Dashboard",
+    "Color Palette Focus": "Electric Blue (#009CD1) + Green",
+    "Key Considerations": "Charging station maps. Range estimation. Cost calculation. Environmental impact."
+  },
+  "palette": {
+    "No": "25",
+    "Product Type": "EV/Charging Ecosystem",
+    "Primary": "#0891B2",
+    "On Primary": "#000000",
+    "Secondary": "#22D3EE",
+    "On Secondary": "#0F172A",
+    "Accent": "#16A34A",
+    "On Accent": "#000000",
+    "Background": "#ECFEFF",
+    "Foreground": "#164E63",
+    "Card": "#FFFFFF",
+    "Card Foreground": "#164E63",
+    "Muted": "#E8F1F6",
+    "Muted Foreground": "#475569",
+    "Border": "#A5F3FC",
+    "Destructive": "#DC2626",
+    "On Destructive": "#FFFFFF",
+    "Ring": "#0891B2",
+    "Notes": "Electric cyan + eco green [Accent adjusted from #22C55E]"
+  },
+  "reasoning": {
+    "No": "25",
+    "UI_Category": "EV/Charging Ecosystem",
+    "Recommended_Pattern": "Hero-Centric + Feature-Rich",
+    "Style_Priority": "Minimalism & Swiss Style + Aurora UI",
+    "Color_Mood": "Electric Blue (#009CD1) + Green",
+    "Typography_Mood": "Modern + Clear typography",
+    "Key_Effects": "Range estimation animations + Map interactions",
+    "Decision_Rules": "{\"must_have\":[\"constraint:charging-map\",\"constraint:range-calculator\"]}",
+    "Anti_Patterns": "Poor map UX + Hidden costs",
+    "Severity": "HIGH",
+    "Reasoning": "",
+    "Confidence": ""
+  },
+  "landing_pattern": {
+    "No": "32",
+    "Pattern Name": "Hero-Centric Design",
+    "Keywords": "hero-centric, hero-centric design, hero-first, hero above fold",
+    "Section Order": "Full-bleed Hero (headline + visual) > Single value prop strip > Key benefit or proof > Primary CTA",
+    "Primary CTA Placement": "Hero dominant (center/bottom) + Sticky nav CTA",
+    "Color Strategy": "Hero: High-impact visual. Minimal text. Verify CTA label text against the button fill at 4.5:1 minimum; use 7:1 only for an explicit AAA normal-text target.",
+    "Recommended Effects": "Hero parallax or video, CTA pulse on scroll, minimal chrome",
+    "Conversion Optimization": "One primary CTA. Let the hero dominate the initial viewport without hiding the next content cue. Use a static hero and non-pulsing CTA when reduced motion is requested; provide video controls. Pause hero media offscreen/hidden and keep the final hero message and CTA static under reduced motion.",
+    "Pattern ID": "hero-centric-design",
+    "Aliases": "Feature-Rich Showcase + Hero-Centric|Hero-Centric + Feature-Rich|Hero-Centric Design + Feature-Rich"
+  }
+}

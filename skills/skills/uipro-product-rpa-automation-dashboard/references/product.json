@@ -1,0 +1,49 @@
+{
+  "product": {
+    "No": "188",
+    "Product Type": "RPA / Automation Dashboard",
+    "Keywords": "rpa, robotic-process-automation, uipath, automation-anywhere, bot-orchestrator, process-discovery, attended-bot, unattended-bot",
+    "Primary Style Recommendation": "Dark Mode (OLED) + Data-Dense Dashboard",
+    "Secondary Styles": "Minimalism & Swiss Style , Accessible & Ethical",
+    "Landing Page Pattern": "Bot Fleet Dashboard",
+    "Dashboard Style (if applicable)": "Real-Time Monitoring + Process Analytics",
+    "Color Palette Focus": "Dark bg + running green + failed red + queued amber + completed blue",
+    "Key Considerations": "Bot status grid (running/idle/failed). Queue depth. Process flow visualization. Exception handling alert. ROI metrics. Bot scheduling calendar. Audit trail."
+  },
+  "palette": {
+    "No": "188",
+    "Product Type": "RPA / Automation Dashboard",
+    "Primary": "#0F172A",
+    "On Primary": "#FFFFFF",
+    "Secondary": "#1E293B",
+    "On Secondary": "#FFFFFF",
+    "Accent": "#16A34A",
+    "On Accent": "#0F172A",
+    "Background": "#020617",
+    "Foreground": "#F8FAFC",
+    "Card": "#0E1223",
+    "Card Foreground": "#F8FAFC",
+    "Muted": "#1A1E2F",
+    "Muted Foreground": "#94A3B8",
+    "Border": "#334155",
+    "Destructive": "#DC2626",
+    "On Destructive": "#FFFFFF",
+    "Ring": "#FFFFFF",
+    "Notes": "Dark terminal + running green + failed red + queued amber"
+  },
+  "reasoning": {
+    "No": "188",
+    "UI_Category": "RPA / Automation Dashboard",
+    "Recommended_Pattern": "Real-Time / Operations Landing",
+    "Style_Priority": "Dark Mode (OLED) + Data-Dense Dashboard",
+    "Color_Mood": "Dark bg + running green + failed red + queued amber + completed blue",
+    "Typography_Mood": "Functional + Operational typography",
+    "Key_Effects": "Status matrix + alert transitions",
+    "Decision_Rules": "{\"must_have\":[\"constraint:bot-status-grid\",\"constraint:queue-depth\",\"constraint:process-flow\",\"constraint:exception-alerts\",\"constraint:roi-metrics\"],\"if_dashboard\":[\"constraint:virtualize-lists\"],\"if_trust_needed\":[\"constraint:red-alert-colors\"]}",
+    "Anti_Patterns": "Slow dashboards + decorative charts + hidden error states",
+    "Severity": "HIGH",
+    "Reasoning": "automation ops need dense state surfaces, failure visibility, and ROI proof",
+    "Confidence": "0.93"
+  },
+  "landing_pattern": null
+}

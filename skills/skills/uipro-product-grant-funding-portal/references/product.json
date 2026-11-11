@@ -1,0 +1,49 @@
+{
+  "product": {
+    "No": "178",
+    "Product Type": "Grant / Funding Portal",
+    "Keywords": "grant, funding, rfp, proposal, research-grant, foundation, fellowship, award, application-portal, funding-opportunity",
+    "Primary Style Recommendation": "Accessible & Ethical + Minimalism & Swiss Style",
+    "Secondary Styles": "Accessible & Ethical , Swiss Modernism 2.0",
+    "Landing Page Pattern": "Opportunity Grid + Search",
+    "Dashboard Style (if applicable)": "Application Tracking Dashboard",
+    "Color Palette Focus": "Institution navy + funding green + deadline red + neutral white",
+    "Key Considerations": "Funding opportunity cards. Eligibility checker. Deadline countdown. Application form wizard. Document checklist. Review status tracker. Award announcement feed."
+  },
+  "palette": {
+    "No": "178",
+    "Product Type": "Grant / Funding Portal",
+    "Primary": "#1E3A5F",
+    "On Primary": "#FFFFFF",
+    "Secondary": "#2563EB",
+    "On Secondary": "#FFFFFF",
+    "Accent": "#16A34A",
+    "On Accent": "#000000",
+    "Background": "#F8FAFC",
+    "Foreground": "#0F172A",
+    "Card": "#FFFFFF",
+    "Card Foreground": "#0F172A",
+    "Muted": "#E9EEF5",
+    "Muted Foreground": "#475569",
+    "Border": "#CBD5E1",
+    "Destructive": "#DC2626",
+    "On Destructive": "#FFFFFF",
+    "Ring": "#1E3A5F",
+    "Notes": "Institution navy + funding green + deadline urgency"
+  },
+  "reasoning": {
+    "No": "178",
+    "UI_Category": "Grant / Funding Portal",
+    "Recommended_Pattern": "Marketplace / Directory",
+    "Style_Priority": "Accessible & Ethical + Swiss Modernism 2.0",
+    "Color_Mood": "Institution navy + funding green + deadline red + neutral white",
+    "Typography_Mood": "Formal + Clear typography",
+    "Key_Effects": "Deadline countdown + status tracking",
+    "Decision_Rules": "{\"must_have\":[\"constraint:opportunity-cards\",\"constraint:eligibility-checker\",\"constraint:deadline-countdown\",\"constraint:application-wizard\",\"constraint:status-tracker\"],\"if_trust_needed\":[\"constraint:prioritize-clarity\"],\"if_conversion_focused\":[\"constraint:add-urgency-colors\"]}",
+    "Anti_Patterns": "No deadlines + no eligibility clarity + buried docs",
+    "Severity": "HIGH",
+    "Reasoning": "funding portals need deadline visibility, eligibility clarity, and a strong evidence trail",
+    "Confidence": "0.92"
+  },
+  "landing_pattern": null
+}

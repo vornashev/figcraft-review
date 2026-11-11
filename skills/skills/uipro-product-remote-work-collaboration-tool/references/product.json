@@ -1,0 +1,60 @@
+{
+  "product": {
+    "No": "21",
+    "Product Type": "Remote Work/Collaboration Tool",
+    "Keywords": "collaboration, remote, tool, work",
+    "Primary Style Recommendation": "Soft UI Evolution + Minimalism & Swiss Style",
+    "Secondary Styles": "Glassmorphism , Micro-interactions",
+    "Landing Page Pattern": "Feature-Rich Showcase",
+    "Dashboard Style (if applicable)": "Drill-Down Analytics",
+    "Color Palette Focus": "Calm Blue + Neutral grey",
+    "Key Considerations": "Real-time collaboration. Status indicators. Video integration. Notification management."
+  },
+  "palette": {
+    "No": "21",
+    "Product Type": "Remote Work/Collaboration Tool",
+    "Primary": "#6366F1",
+    "On Primary": "#000000",
+    "Secondary": "#818CF8",
+    "On Secondary": "#0F172A",
+    "Accent": "#059669",
+    "On Accent": "#000000",
+    "Background": "#F5F3FF",
+    "Foreground": "#312E81",
+    "Card": "#FFFFFF",
+    "Card Foreground": "#312E81",
+    "Muted": "#EBEFF9",
+    "Muted Foreground": "#475569",
+    "Border": "#E0E7FF",
+    "Destructive": "#DC2626",
+    "On Destructive": "#FFFFFF",
+    "Ring": "#6366F1",
+    "Notes": "Calm indigo + success green [Accent adjusted from #10B981]"
+  },
+  "reasoning": {
+    "No": "21",
+    "UI_Category": "Remote Work/Collaboration Tool",
+    "Recommended_Pattern": "Feature-Rich + Real-Time",
+    "Style_Priority": "Soft UI Evolution + Minimalism & Swiss Style",
+    "Color_Mood": "Calm Blue + Neutral grey",
+    "Typography_Mood": "Clean + Readable typography",
+    "Key_Effects": "Real-time presence indicators + Notification badges",
+    "Decision_Rules": "{\"must_have\":[\"constraint:status-indicators\",\"constraint:video-integration\"]}",
+    "Anti_Patterns": "Cluttered interface + No presence",
+    "Severity": "HIGH",
+    "Reasoning": "",
+    "Confidence": ""
+  },
+  "landing_pattern": {
+    "No": "31",
+    "Pattern Name": "Feature-Rich Showcase",
+    "Keywords": "feature-rich, feature-rich showcase, features, showcase, product showcase",
+    "Section Order": "Hero (value prop) > Feature grid/cards (4-6) > Use cases or benefits > Social proof or logos > CTA",
+    "Primary CTA Placement": "Hero (sticky) + After features + Bottom",
+    "Color Strategy": "Brand primary + card bg #FAFAFA. Feature icons accent. CTA contrasting.",
+    "Recommended Effects": "Feature card hover lift, scroll reveal, icon micro-interactions",
+    "Conversion Optimization": "Clear feature hierarchy. One key message per card. Strong CTA repetition.",
+    "Pattern ID": "feature-rich-showcase",
+    "Aliases": "Feature-Rich + Data|Showcase + Feature-Rich"
+  }
+}

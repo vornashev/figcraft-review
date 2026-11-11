@@ -1,0 +1,49 @@
+{
+  "product": {
+    "No": "165",
+    "Product Type": "Directory / Listing Site",
+    "Keywords": "directory, listing, classifieds, catalogue, business-directory, yellow-pages, venue, find, search, filter, map",
+    "Primary Style Recommendation": "Flat Design + Vibrant & Block-based",
+    "Secondary Styles": "Minimalism & Swiss Style , Bento Box Grid",
+    "Landing Page Pattern": "Filter-Heavy Grid + Map",
+    "Dashboard Style (if applicable)": "N/A - Listing focused",
+    "Color Palette Focus": "Neutral bg + category color chips + map accent + verified badge",
+    "Key Considerations": "Category tree. Multi-filter sidebar. Map/list toggle. Verified badges. Reviews. Claim listing flow."
+  },
+  "palette": {
+    "No": "165",
+    "Product Type": "Directory / Listing Site",
+    "Primary": "#059669",
+    "On Primary": "#000000",
+    "Secondary": "#10B981",
+    "On Secondary": "#0F172A",
+    "Accent": "#D97706",
+    "On Accent": "#000000",
+    "Background": "#ECFDF5",
+    "Foreground": "#064E3B",
+    "Card": "#FFFFFF",
+    "Card Foreground": "#064E3B",
+    "Muted": "#E8F1F3",
+    "Muted Foreground": "#475569",
+    "Border": "#A7F3D0",
+    "Destructive": "#DC2626",
+    "On Destructive": "#FFFFFF",
+    "Ring": "#059669",
+    "Notes": "Category green + verified badge + map accent"
+  },
+  "reasoning": {
+    "No": "165",
+    "UI_Category": "Directory / Listing Site",
+    "Recommended_Pattern": "Marketplace / Directory",
+    "Style_Priority": "Flat Design + Bento Box Grid",
+    "Color_Mood": "Neutral bg + category color chips + map accent + verified badge",
+    "Typography_Mood": "Scan-friendly + Neutral typography",
+    "Key_Effects": "Filter chips + Map/list toggle",
+    "Decision_Rules": "{\"must_have\":[\"constraint:category-tree\",\"constraint:multi-filter-sidebar\",\"constraint:map-list-toggle\",\"constraint:verified-badges\",\"constraint:claim-listing\"],\"if_discovery_focused\":[\"constraint:prioritize-clarity\"],\"if_mobile\":[\"constraint:optimize-touch-targets\"]}",
+    "Anti_Patterns": "No trust cues + Text-heavy cards + hidden filters",
+    "Severity": "HIGH",
+    "Reasoning": "listings live or die on discovery speed, trust cues, and clear sort/filter affordances",
+    "Confidence": "0.93"
+  },
+  "landing_pattern": null
+}

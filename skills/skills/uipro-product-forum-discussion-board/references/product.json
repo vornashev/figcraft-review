@@ -1,0 +1,49 @@
+{
+  "product": {
+    "No": "164",
+    "Product Type": "Forum / Discussion Board",
+    "Keywords": "forum, discussion, thread, post, reply, community, comment, moderation, subreddit, stackexchange, topic",
+    "Primary Style Recommendation": "Dark Mode (OLED) + Minimalism & Swiss Style",
+    "Secondary Styles": "Flat Design , Vibrant & Block-based",
+    "Landing Page Pattern": "Feed + Thread View",
+    "Dashboard Style (if applicable)": "N/A - Discussion focused",
+    "Color Palette Focus": "Dark neutral + topic accent colors + unread indicator + reputation badge",
+    "Key Considerations": "Thread list with pagination. Rich text editor. Quote/mention system. Upvote/downvote. User badges. Moderation tools."
+  },
+  "palette": {
+    "No": "164",
+    "Product Type": "Forum / Discussion Board",
+    "Primary": "#475569",
+    "On Primary": "#FFFFFF",
+    "Secondary": "#64748B",
+    "On Secondary": "#FFFFFF",
+    "Accent": "#2563EB",
+    "On Accent": "#FFFFFF",
+    "Background": "#F8FAFC",
+    "Foreground": "#1E293B",
+    "Card": "#FFFFFF",
+    "Card Foreground": "#1E293B",
+    "Muted": "#EAEFF3",
+    "Muted Foreground": "#475569",
+    "Border": "#E2E8F0",
+    "Destructive": "#DC2626",
+    "On Destructive": "#FFFFFF",
+    "Ring": "#475569",
+    "Notes": "Neutral grey + topic accent + unread indicator"
+  },
+  "reasoning": {
+    "No": "164",
+    "UI_Category": "Forum / Discussion Board",
+    "Recommended_Pattern": "Community/Forum Landing",
+    "Style_Priority": "Dark Mode (OLED) + Flat Design",
+    "Color_Mood": "Dark neutral + topic accent colors + unread indicator + reputation badge",
+    "Typography_Mood": "Readable + Community-first typography",
+    "Key_Effects": "Thread expand/collapse + Reply composer cues",
+    "Decision_Rules": "{\"must_have\":[\"constraint:thread-list\",\"constraint:reply-composer\",\"constraint:vote-signals\",\"constraint:moderation-tools\",\"constraint:user-badges\"],\"if_content_focused\":[\"constraint:prioritize-clarity\"],\"if_ux_focused\":[\"constraint:optimize-touch-targets\"]}",
+    "Anti_Patterns": "No moderation cues + cluttered threads + hidden post state",
+    "Severity": "HIGH",
+    "Reasoning": "discussion UX depends on scan-friendly threads, reputation cues, and visible moderation states",
+    "Confidence": "0.93"
+  },
+  "landing_pattern": null
+}

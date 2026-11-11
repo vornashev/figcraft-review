@@ -14,6 +14,7 @@ import time
 import urllib.request
 
 import desktop
+import i18n
 
 REPO = "vornashev/figcraft-review"
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # the app: agent/, sidecar/, skills/, plugin/
@@ -111,14 +112,14 @@ def download(found, into=None):
     """This OS's installer from the release, checked against its SHA256SUMS; the file's path. ValueError if it can't."""
     name = asset_name(found["version"])
     if not name or name not in found["assets"] or "SHA256SUMS" not in found["assets"]:
-        raise ValueError("в релизе нет установщика для этой системы")
+        raise ValueError(i18n.t("update.no_installer"))
     sums = dict(reversed(line.split(None, 1)) for line in _get(found["assets"]["SHA256SUMS"]).decode().splitlines() if line.strip())
     expected = sums.get(name) or sums.get("*" + name)
     if not expected:
-        raise ValueError(f"{name} нет в SHA256SUMS")
+        raise ValueError(i18n.t("update.no_sum", name=name))
     data = _get(found["assets"][name], timeout=600)
     if hashlib.sha256(data).hexdigest() != expected.strip():
-        raise ValueError(f"контрольная сумма {name} не совпала")
+        raise ValueError(i18n.t("update.bad_sum", name=name))
     path = os.path.join(into or tempfile.mkdtemp(prefix="figcraft-review-update-"), name)
     with open(path, "wb") as f:
         f.write(data)
@@ -150,4 +151,4 @@ def apply(installer, pids):
         bundle = os.path.dirname(os.path.dirname(os.path.dirname(ROOT)))  # X.app/Contents/Resources/app
         desktop.detach(["/bin/sh", "-c", MAC_SWAP, "update", installer, bundle, *pids])
     else:
-        raise ValueError("на Linux обновление ставится вручную")
+        raise ValueError(i18n.t("update.linux"))

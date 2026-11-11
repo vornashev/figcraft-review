@@ -1,0 +1,60 @@
+{
+  "product": {
+    "No": "51",
+    "Product Type": "Construction/Architecture",
+    "Keywords": "architecture, construction",
+    "Primary Style Recommendation": "Minimalism & Swiss Style + 3D & Hyperrealism",
+    "Secondary Styles": "Brutalism , Swiss Modernism 2.0",
+    "Landing Page Pattern": "Hero-Centric Design + Feature-Rich",
+    "Dashboard Style (if applicable)": "Project Management Dashboard",
+    "Color Palette Focus": "Grey (#4A4A4A) + Orange (safety) + Blueprint Blue",
+    "Key Considerations": "Project portfolio. 3D renders. Timeline. Material specs. Team collaboration. Blueprint aesthetic."
+  },
+  "palette": {
+    "No": "51",
+    "Product Type": "Construction/Architecture",
+    "Primary": "#64748B",
+    "On Primary": "#FFFFFF",
+    "Secondary": "#94A3B8",
+    "On Secondary": "#0F172A",
+    "Accent": "#EA580C",
+    "On Accent": "#000000",
+    "Background": "#F8FAFC",
+    "Foreground": "#334155",
+    "Card": "#FFFFFF",
+    "Card Foreground": "#334155",
+    "Muted": "#EBF0F5",
+    "Muted Foreground": "#475569",
+    "Border": "#E2E8F0",
+    "Destructive": "#DC2626",
+    "On Destructive": "#FFFFFF",
+    "Ring": "#64748B",
+    "Notes": "Industrial grey + safety orange [Accent adjusted from #F97316]"
+  },
+  "reasoning": {
+    "No": "51",
+    "UI_Category": "Construction/Architecture",
+    "Recommended_Pattern": "Hero-Centric + Feature-Rich",
+    "Style_Priority": "Minimalism & Swiss Style + 3D & Hyperrealism",
+    "Color_Mood": "Grey (#4A4A4A) + Orange (safety) + Blueprint Blue",
+    "Typography_Mood": "Professional + Bold typography",
+    "Key_Effects": "3D model viewer + Timeline animations",
+    "Decision_Rules": "{\"must_have\":[\"constraint:project-portfolio\"],\"if_team_collaboration\":[\"constraint:add-real-time-updates\"]}",
+    "Anti_Patterns": "2D-only layouts + Poor image quality + AI purple/pink gradients",
+    "Severity": "HIGH",
+    "Reasoning": "",
+    "Confidence": ""
+  },
+  "landing_pattern": {
+    "No": "32",
+    "Pattern Name": "Hero-Centric Design",
+    "Keywords": "hero-centric, hero-centric design, hero-first, hero above fold",
+    "Section Order": "Full-bleed Hero (headline + visual) > Single value prop strip > Key benefit or proof > Primary CTA",
+    "Primary CTA Placement": "Hero dominant (center/bottom) + Sticky nav CTA",
+    "Color Strategy": "Hero: High-impact visual. Minimal text. Verify CTA label text against the button fill at 4.5:1 minimum; use 7:1 only for an explicit AAA normal-text target.",
+    "Recommended Effects": "Hero parallax or video, CTA pulse on scroll, minimal chrome",
+    "Conversion Optimization": "One primary CTA. Let the hero dominate the initial viewport without hiding the next content cue. Use a static hero and non-pulsing CTA when reduced motion is requested; provide video controls. Pause hero media offscreen/hidden and keep the final hero message and CTA static under reduced motion.",
+    "Pattern ID": "hero-centric-design",
+    "Aliases": "Feature-Rich Showcase + Hero-Centric|Hero-Centric + Feature-Rich|Hero-Centric Design + Feature-Rich"
+  }
+}

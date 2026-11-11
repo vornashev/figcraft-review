@@ -30,7 +30,7 @@ CI runs everything except the last row on Linux, macOS and Windows. Run the FigC
 - Match the surrounding code: its comment density, naming and idiom. Python uses the standard library only.
 - Commit messages are one plain sentence saying what changed and why («Stop looking for docked panels once a FigCraft without them answers»), with no type prefixes.
 - Add a line under `## [Unreleased]` in [CHANGELOG.md](CHANGELOG.md) for anything a user would notice. CI checks for one, unless the PR has the `skip-changelog` label.
-- The plugin's text and the remark labels are in Russian; keep the labels' format (`#N · text`) intact.
+- Texts come in Russian and English, gettext-style: write the Russian text in `tr("…")` (Python, English in `sidecar/texts.py`; the agents' prompts in `sidecar/prompts_en.py`), `t("…")` (the chat, English in `sidecar/web/src/locales/en.ts`; `tsc` fails on a missing one) or `tr(lang, "…")` (the plugin, English in `src/i18n.rs`). The CLI's texts are keyed in `agent/i18n.py`. Keep the labels' format (`#N · text`) intact; status names are read in both languages.
 
 ## Releases
 

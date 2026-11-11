@@ -1,0 +1,60 @@
+{
+  "product": {
+    "No": "80",
+    "Product Type": "Cybersecurity Platform",
+    "Keywords": "cyber, security, platform",
+    "Primary Style Recommendation": "Cyberpunk UI + Dark Mode (OLED)",
+    "Secondary Styles": "Neubrutalism , Minimalism & Swiss Style",
+    "Landing Page Pattern": "Trust & Authority + Real-Time",
+    "Dashboard Style (if applicable)": "Real-Time Monitoring + Heat Map",
+    "Color Palette Focus": "Matrix Green + Deep Black + Terminal feel",
+    "Key Considerations": "Data density. Threat visualization. Dark mode default."
+  },
+  "palette": {
+    "No": "80",
+    "Product Type": "Cybersecurity Platform",
+    "Primary": "#00FF41",
+    "On Primary": "#0F172A",
+    "Secondary": "#0D0D0D",
+    "On Secondary": "#FFFFFF",
+    "Accent": "#FF3333",
+    "On Accent": "#000000",
+    "Background": "#000000",
+    "Foreground": "#E0E0E0",
+    "Card": "#0C130E",
+    "Card Foreground": "#E0E0E0",
+    "Muted": "#181818",
+    "Muted Foreground": "#94A3B8",
+    "Border": "#1F1F1F",
+    "Destructive": "#EF4444",
+    "On Destructive": "#000000",
+    "Ring": "#00FF41",
+    "Notes": "Matrix green + alert red"
+  },
+  "reasoning": {
+    "No": "80",
+    "UI_Category": "Cybersecurity Platform",
+    "Recommended_Pattern": "Trust & Authority + Real-Time",
+    "Style_Priority": "Cyberpunk UI + Dark Mode (OLED)",
+    "Color_Mood": "Matrix Green (#00FF00) + Deep Black",
+    "Typography_Mood": "Technical + Clear typography",
+    "Key_Effects": "Threat visualization + Alert animations",
+    "Decision_Rules": "{\"must_have\":[\"constraint:real-time-monitoring\",\"constraint:threat-display\"]}",
+    "Anti_Patterns": "Light mode + Poor data viz",
+    "Severity": "HIGH",
+    "Reasoning": "",
+    "Confidence": ""
+  },
+  "landing_pattern": {
+    "No": "34",
+    "Pattern Name": "Real-Time / Operations Landing",
+    "Keywords": "real-time, real-time monitor, operations, dashboard, telemetry, live data, live ticker accessibility, pause live updates, verified live status, reduced motion final state",
+    "Section Order": "Hero (product + live preview or status) > Key metrics/indicators > How it works > CTA (Start trial / Contact)",
+    "Primary CTA Placement": "Primary CTA in nav + After metrics",
+    "Color Strategy": "Dark or neutral. Status colors (green/amber/red). Data-dense but scannable.",
+    "Recommended Effects": "Live data ticker, status pulse, minimal decoration",
+    "Conversion Optimization": "Offer a demo or sandbox and show trust signals. Label telemetry as live only when backed by a current source, with update time and stale state. Provide pause/hide or update-frequency controls for tickers and previews, stop offscreen/hidden work, support keyboard controls, and render a static final snapshot under reduced motion.",
+    "Pattern ID": "real-time-operations-landing",
+    "Aliases": "Feature-Rich + Real-Time|Feature-Rich Showcase + Real-Time|Real-Time + Feature-Rich|Real-Time Monitoring|Trust & Authority + Real-Time"
+  }
+}

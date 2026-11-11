@@ -1,0 +1,60 @@
+{
+  "product": {
+    "No": "65",
+    "Product Type": "Airline",
+    "Keywords": "airline, aviation, flight, travel, booking, airport, flying",
+    "Primary Style Recommendation": "Minimalism & Swiss Style + Glassmorphism",
+    "Secondary Styles": "Motion-Driven , Accessible & Ethical",
+    "Landing Page Pattern": "Conversion-Optimized + Feature-Rich",
+    "Dashboard Style (if applicable)": "Operations Dashboard",
+    "Color Palette Focus": "Sky Blue + Brand colors + Trust accents",
+    "Key Considerations": "Flight search. Booking. Check-in. Boarding pass. Loyalty program. Route maps. Mobile-first."
+  },
+  "palette": {
+    "No": "65",
+    "Product Type": "Airline",
+    "Primary": "#1E3A8A",
+    "On Primary": "#FFFFFF",
+    "Secondary": "#3B82F6",
+    "On Secondary": "#000000",
+    "Accent": "#EA580C",
+    "On Accent": "#000000",
+    "Background": "#EFF6FF",
+    "Foreground": "#1E40AF",
+    "Card": "#FFFFFF",
+    "Card Foreground": "#1E40AF",
+    "Muted": "#E9EEF5",
+    "Muted Foreground": "#475569",
+    "Border": "#BFDBFE",
+    "Destructive": "#DC2626",
+    "On Destructive": "#FFFFFF",
+    "Ring": "#1E3A8A",
+    "Notes": "Sky blue + booking orange [Accent adjusted from #F97316]"
+  },
+  "reasoning": {
+    "No": "65",
+    "UI_Category": "Airline",
+    "Recommended_Pattern": "Conversion + Feature-Rich",
+    "Style_Priority": "Minimalism & Swiss Style + Glassmorphism",
+    "Color_Mood": "Sky Blue + Brand colors + Trust",
+    "Typography_Mood": "Clear + Professional typography",
+    "Key_Effects": "Flight search animations + Boarding pass reveals",
+    "Decision_Rules": "{\"must_have\":[\"constraint:flight-search\",\"constraint:mobile-first\"]}",
+    "Anti_Patterns": "Complex booking + Poor mobile",
+    "Severity": "HIGH",
+    "Reasoning": "",
+    "Confidence": ""
+  },
+  "landing_pattern": {
+    "No": "5",
+    "Pattern Name": "Funnel (3-Step Conversion)",
+    "Keywords": "funnel, conversion, conversion-optimized, conversion optimized, steps, wizard, onboarding",
+    "Section Order": "Hero > Step 1 (problem) > Step 2 (solution) > Step 3 (action) > CTA progression",
+    "Primary CTA Placement": "Each step: mini-CTA. Final: main CTA",
+    "Color Strategy": "Step colors: 1 (Red/Problem), 2 (Orange/Process), 3 (Green/Solution). CTA: Brand color",
+    "Recommended Effects": "Step number animations, progress bar fill, step transitions smooth scroll",
+    "Conversion Optimization": "Progressive disclosure. Show only essential info per step. Use progress indicators. Multiple CTAs.",
+    "Pattern ID": "funnel-3-step-conversion",
+    "Aliases": "Conversion + Feature-Rich|Conversion-Optimized|Conversion-Optimized + Feature-Rich|Feature-Rich + Conversion|Hero-Centric + Conversion|Minimal & Direct + Conversion|Minimal + Conversion"
+  }
+}

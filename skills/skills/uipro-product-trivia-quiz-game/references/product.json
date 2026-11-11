@@ -1,0 +1,60 @@
+{
+  "product": {
+    "No": "121",
+    "Product Type": "Trivia & Quiz Game",
+    "Keywords": "trivia, quiz, knowledge, question, answer, challenge, leaderboard, fact, brain, compete",
+    "Primary Style Recommendation": "Vibrant & Block-based + Micro-interactions",
+    "Secondary Styles": "Claymorphism , Flat Design",
+    "Landing Page Pattern": "Feature-Rich Showcase + Social Proof",
+    "Dashboard Style (if applicable)": "Leaderboard Analytics",
+    "Color Palette Focus": "Energetic blue + correct green + incorrect red + leaderboard gold",
+    "Key Considerations": "Timer pressure UX. Category selection. Streak system. Real-time multiplayer. Daily quiz mode."
+  },
+  "palette": {
+    "No": "121",
+    "Product Type": "Trivia & Quiz Game",
+    "Primary": "#2563EB",
+    "On Primary": "#FFFFFF",
+    "Secondary": "#7C3AED",
+    "On Secondary": "#FFFFFF",
+    "Accent": "#F59E0B",
+    "On Accent": "#0F172A",
+    "Background": "#EFF6FF",
+    "Foreground": "#0F172A",
+    "Card": "#FFFFFF",
+    "Card Foreground": "#0F172A",
+    "Muted": "#F1F5FD",
+    "Muted Foreground": "#475569",
+    "Border": "#E4ECFC",
+    "Destructive": "#DC2626",
+    "On Destructive": "#FFFFFF",
+    "Ring": "#2563EB",
+    "Notes": "Quiz blue + gold leaderboard"
+  },
+  "reasoning": {
+    "No": "121",
+    "UI_Category": "Trivia & Quiz Game",
+    "Recommended_Pattern": "Feature-Rich Showcase + Social Proof",
+    "Style_Priority": "Vibrant & Block-based + Micro-interactions",
+    "Color_Mood": "Energetic blue + correct green + incorrect red + leaderboard gold",
+    "Typography_Mood": "Energetic + Bold + Large",
+    "Key_Effects": "Haptic feedback + Small 50-100ms animations",
+    "Decision_Rules": "{\"if_trust_needed\":[\"constraint:add-testimonials\"]}",
+    "Anti_Patterns": "Muted colors + Low energy",
+    "Severity": "HIGH",
+    "Reasoning": "",
+    "Confidence": ""
+  },
+  "landing_pattern": {
+    "No": "2",
+    "Pattern Name": "Hero + Testimonials + CTA",
+    "Keywords": "hero, testimonials, social-proof, social-proof-focused, social proof focused, trust, reviews, cta, carousel accessibility, keyboard accessible carousel, pause auto rotation, reduced motion final state",
+    "Section Order": "Hero > Problem statement > Solution overview > Testimonials carousel > CTA",
+    "Primary CTA Placement": "Hero (sticky) + Post-testimonials",
+    "Color Strategy": "Hero: Brand color. Testimonials: Light bg #F5F5F5. Quotes: Italic, muted color #666. CTA: Vibrant",
+    "Recommended Effects": "Testimonial carousel slide animations, quote marks animations, avatar fade-in",
+    "Conversion Optimization": "Social proof before CTA. Use a concise set of verified testimonials with photo, name, and role. CTA after social proof. Provide previous/next and pause controls; stop rotation on focus, hover, and reduced motion; announce slide position. Previous/next buttons and keyboard controls must expose every slide without dragging.",
+    "Pattern ID": "hero-testimonials-cta",
+    "Aliases": "Conversion-Optimized + Social Proof|Feature-Rich + Social Proof|Feature-Rich Showcase + Social Proof|Hero-Centric + Social Proof|Minimal & Direct + Social Proof|Social Proof + Conversion|Social Proof + Feature-Rich|Social Proof-Focused|Social Proof-Focused + Conversion|Social Proof-Focused + Feature-Rich|Storytelling + Social Proof|Storytelling-Driven + Social Proof"
+  }
+}

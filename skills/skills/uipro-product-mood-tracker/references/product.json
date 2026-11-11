@@ -1,0 +1,60 @@
+{
+  "product": {
+    "No": "138",
+    "Product Type": "Mood Tracker",
+    "Keywords": "mood, emotion, feeling, mental, daily, journal, wellbeing, check-in, log, track, daylio",
+    "Primary Style Recommendation": "Soft UI Evolution + Minimalism & Swiss Style",
+    "Secondary Styles": "Aurora UI , Neumorphism",
+    "Landing Page Pattern": "Storytelling-Driven + Social Proof",
+    "Dashboard Style (if applicable)": "N/A - Mood chart focused",
+    "Color Palette Focus": "Emotion gradient (blue sad to yellow happy) + pastel per mood + insight accent",
+    "Key Considerations": "One-tap daily check-in. Emotion wheel selector. Mood calendar heatmap. Pattern insights. Export and share."
+  },
+  "palette": {
+    "No": "138",
+    "Product Type": "Mood Tracker",
+    "Primary": "#7C3AED",
+    "On Primary": "#FFFFFF",
+    "Secondary": "#6366F1",
+    "On Secondary": "#000000",
+    "Accent": "#D97706",
+    "On Accent": "#000000",
+    "Background": "#FAF5FF",
+    "Foreground": "#0F172A",
+    "Card": "#FFFFFF",
+    "Card Foreground": "#0F172A",
+    "Muted": "#F7F3FD",
+    "Muted Foreground": "#475569",
+    "Border": "#EFE7FC",
+    "Destructive": "#DC2626",
+    "On Destructive": "#FFFFFF",
+    "Ring": "#7C3AED",
+    "Notes": "Mood purple + insight amber"
+  },
+  "reasoning": {
+    "No": "138",
+    "UI_Category": "Mood Tracker",
+    "Recommended_Pattern": "Storytelling-Driven + Social Proof",
+    "Style_Priority": "Soft UI Evolution + Minimalism & Swiss Style",
+    "Color_Mood": "Emotion gradient (blue sad to yellow happy) + pastel per mood + insight accent",
+    "Typography_Mood": "Professional + Clean hierarchy",
+    "Key_Effects": "Subtle hover 200ms + Smooth transitions + Clean",
+    "Decision_Rules": "{\"if_trust_needed\":[\"constraint:add-testimonials\"]}",
+    "Anti_Patterns": "Excessive decoration",
+    "Severity": "HIGH",
+    "Reasoning": "",
+    "Confidence": ""
+  },
+  "landing_pattern": {
+    "No": "2",
+    "Pattern Name": "Hero + Testimonials + CTA",
+    "Keywords": "hero, testimonials, social-proof, social-proof-focused, social proof focused, trust, reviews, cta, carousel accessibility, keyboard accessible carousel, pause auto rotation, reduced motion final state",
+    "Section Order": "Hero > Problem statement > Solution overview > Testimonials carousel > CTA",
+    "Primary CTA Placement": "Hero (sticky) + Post-testimonials",
+    "Color Strategy": "Hero: Brand color. Testimonials: Light bg #F5F5F5. Quotes: Italic, muted color #666. CTA: Vibrant",
+    "Recommended Effects": "Testimonial carousel slide animations, quote marks animations, avatar fade-in",
+    "Conversion Optimization": "Social proof before CTA. Use a concise set of verified testimonials with photo, name, and role. CTA after social proof. Provide previous/next and pause controls; stop rotation on focus, hover, and reduced motion; announce slide position. Previous/next buttons and keyboard controls must expose every slide without dragging.",
+    "Pattern ID": "hero-testimonials-cta",
+    "Aliases": "Conversion-Optimized + Social Proof|Feature-Rich + Social Proof|Feature-Rich Showcase + Social Proof|Hero-Centric + Social Proof|Minimal & Direct + Social Proof|Social Proof + Conversion|Social Proof + Feature-Rich|Social Proof-Focused|Social Proof-Focused + Conversion|Social Proof-Focused + Feature-Rich|Storytelling + Social Proof|Storytelling-Driven + Social Proof"
+  }
+}

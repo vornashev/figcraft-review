@@ -1,0 +1,60 @@
+{
+  "product": {
+    "No": "75",
+    "Product Type": "Sports Team/Club",
+    "Keywords": "club, sports, team",
+    "Primary Style Recommendation": "Vibrant & Block-based + Motion-Driven",
+    "Secondary Styles": "Dark Mode (OLED) , 3D & Hyperrealism",
+    "Landing Page Pattern": "Hero-Centric Design + Feature-Rich",
+    "Dashboard Style (if applicable)": "Performance Analytics",
+    "Color Palette Focus": "Team colors + Energetic accents",
+    "Key Considerations": "Schedule. Roster. News. Tickets. Merchandise. Fan engagement. Action imagery."
+  },
+  "palette": {
+    "No": "75",
+    "Product Type": "Sports Team/Club",
+    "Primary": "#DC2626",
+    "On Primary": "#FFFFFF",
+    "Secondary": "#EF4444",
+    "On Secondary": "#000000",
+    "Accent": "#DC2626",
+    "On Accent": "#FFFFFF",
+    "Background": "#FEF2F2",
+    "Foreground": "#7F1D1D",
+    "Card": "#FFFFFF",
+    "Card Foreground": "#7F1D1D",
+    "Muted": "#F0EDF1",
+    "Muted Foreground": "#475569",
+    "Border": "#FECACA",
+    "Destructive": "#DC2626",
+    "On Destructive": "#FFFFFF",
+    "Ring": "#DC2626",
+    "Notes": "Team red + championship gold [Accent adjusted from #FBBF24]"
+  },
+  "reasoning": {
+    "No": "75",
+    "UI_Category": "Sports Team/Club",
+    "Recommended_Pattern": "Hero-Centric + Feature-Rich",
+    "Style_Priority": "Vibrant & Block-based + Motion-Driven",
+    "Color_Mood": "Team colors + Energetic accents",
+    "Typography_Mood": "Bold + Impactful typography",
+    "Key_Effects": "Score animations + Schedule reveals",
+    "Decision_Rules": "{\"must_have\":[\"constraint:schedule\",\"constraint:roster\"]}",
+    "Anti_Patterns": "Static content + Poor fan engagement",
+    "Severity": "HIGH",
+    "Reasoning": "",
+    "Confidence": ""
+  },
+  "landing_pattern": {
+    "No": "32",
+    "Pattern Name": "Hero-Centric Design",
+    "Keywords": "hero-centric, hero-centric design, hero-first, hero above fold",
+    "Section Order": "Full-bleed Hero (headline + visual) > Single value prop strip > Key benefit or proof > Primary CTA",
+    "Primary CTA Placement": "Hero dominant (center/bottom) + Sticky nav CTA",
+    "Color Strategy": "Hero: High-impact visual. Minimal text. Verify CTA label text against the button fill at 4.5:1 minimum; use 7:1 only for an explicit AAA normal-text target.",
+    "Recommended Effects": "Hero parallax or video, CTA pulse on scroll, minimal chrome",
+    "Conversion Optimization": "One primary CTA. Let the hero dominate the initial viewport without hiding the next content cue. Use a static hero and non-pulsing CTA when reduced motion is requested; provide video controls. Pause hero media offscreen/hidden and keep the final hero message and CTA static under reduced motion.",
+    "Pattern ID": "hero-centric-design",
+    "Aliases": "Feature-Rich Showcase + Hero-Centric|Hero-Centric + Feature-Rich|Hero-Centric Design + Feature-Rich"
+  }
+}

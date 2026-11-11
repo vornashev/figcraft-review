@@ -1,0 +1,60 @@
+{
+  "product": {
+    "No": "14",
+    "Product Type": "Fintech/Crypto",
+    "Keywords": "banking, blockchain, crypto, defi, finance, fintech, money, nft, payment, web3",
+    "Primary Style Recommendation": "Glassmorphism + Dark Mode (OLED)",
+    "Secondary Styles": "Retro-Futurism , Motion-Driven",
+    "Landing Page Pattern": "Conversion-Optimized",
+    "Dashboard Style (if applicable)": "Real-Time Monitoring + Predictive",
+    "Color Palette Focus": "Dark tech colors + trust + vibrant accents",
+    "Key Considerations": "Security perception. Real-time data critical."
+  },
+  "palette": {
+    "No": "14",
+    "Product Type": "Fintech/Crypto",
+    "Primary": "#F59E0B",
+    "On Primary": "#0F172A",
+    "Secondary": "#FBBF24",
+    "On Secondary": "#0F172A",
+    "Accent": "#8B5CF6",
+    "On Accent": "#000000",
+    "Background": "#0F172A",
+    "Foreground": "#F8FAFC",
+    "Card": "#222735",
+    "Card Foreground": "#F8FAFC",
+    "Muted": "#272F42",
+    "Muted Foreground": "#94A3B8",
+    "Border": "#334155",
+    "Destructive": "#EF4444",
+    "On Destructive": "#000000",
+    "Ring": "#F59E0B",
+    "Notes": "Gold trust + purple tech"
+  },
+  "reasoning": {
+    "No": "14",
+    "UI_Category": "Fintech/Crypto",
+    "Recommended_Pattern": "Trust & Authority",
+    "Style_Priority": "Minimalism & Swiss Style + Accessible & Ethical",
+    "Color_Mood": "Navy + Trust Blue + Gold",
+    "Typography_Mood": "Professional + Trustworthy",
+    "Key_Effects": "Smooth state transitions + Number animations",
+    "Decision_Rules": "{\"must_have\":[\"constraint:security-first\"],\"if_dashboard\":[\"mode:dark\"]}",
+    "Anti_Patterns": "Playful design + Unclear fees + AI purple/pink gradients",
+    "Severity": "HIGH",
+    "Reasoning": "",
+    "Confidence": ""
+  },
+  "landing_pattern": {
+    "No": "5",
+    "Pattern Name": "Funnel (3-Step Conversion)",
+    "Keywords": "funnel, conversion, conversion-optimized, conversion optimized, steps, wizard, onboarding",
+    "Section Order": "Hero > Step 1 (problem) > Step 2 (solution) > Step 3 (action) > CTA progression",
+    "Primary CTA Placement": "Each step: mini-CTA. Final: main CTA",
+    "Color Strategy": "Step colors: 1 (Red/Problem), 2 (Orange/Process), 3 (Green/Solution). CTA: Brand color",
+    "Recommended Effects": "Step number animations, progress bar fill, step transitions smooth scroll",
+    "Conversion Optimization": "Progressive disclosure. Show only essential info per step. Use progress indicators. Multiple CTAs.",
+    "Pattern ID": "funnel-3-step-conversion",
+    "Aliases": "Conversion + Feature-Rich|Conversion-Optimized|Conversion-Optimized + Feature-Rich|Feature-Rich + Conversion|Hero-Centric + Conversion|Minimal & Direct + Conversion|Minimal + Conversion"
+  }
+}

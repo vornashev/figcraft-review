@@ -15,6 +15,7 @@ atexit.register(shutil.rmtree, os.environ["XDG_STATE_HOME"], True)
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import server  # noqa: E402
 from server import App, new_steps, prompt_text, title_of  # noqa: E402
+os.environ.setdefault("FIGCRAFT_REVIEW_LANG", "ru")  # the texts below are the Russian ones
 
 
 class Page(unittest.TestCase):
@@ -26,6 +27,10 @@ class Page(unittest.TestCase):
             with open(built, "w", encoding="utf-8") as f:
                 f.write("<div id=root>")
             self.assertEqual(server.page(built), (200, b"<div id=root>"))
+            with open(built, "w", encoding="utf-8") as f:
+                f.write('<html lang="ru"><div id=root>')
+            with mock.patch.dict(os.environ, {"FIGCRAFT_REVIEW_LANG": "en"}):
+                self.assertEqual(server.page(built), (200, b'<html lang="en"><div id=root>'), "its texts follow <html lang>")
         self.assertTrue(server.PAGE.endswith(os.path.join("web", "dist", "index.html")))
 
 
@@ -214,13 +219,18 @@ class Turn(unittest.TestCase):
         self.assertEqual(self.chat["session"], "s1")
 
     def test_a_screenshot_is_kept_for_the_chat(self):
-        self.feed({"kind": "step", "id": "s", "label": "screenshot", "status": "run"},
-                  {"kind": "step", "id": "s", "status": "ok", "images": [{"type": "image/png", "data": "iVBORw0KGgo="}]})
-        shots = self.reply["parts"][0]["shots"]
-        self.assertEqual(len(shots), 1)
-        self.assertTrue(shots[0].startswith(server.SHOTS) and shots[0].endswith(".png"))
-        with open(shots[0], "rb") as f:
-            self.assertEqual(f.read(), b"\x89PNG\r\n\x1a\n")
+        for started in (True, False):
+            with self.subTest(started=started):
+                self.reply["parts"] = []
+                if started:
+                    self.feed({"kind": "step", "id": "s", "label": "screenshot", "status": "run"})
+                self.feed({"kind": "step", "id": "s", "label": "screenshot", "status": "ok",
+                           "images": [{"type": "image/png", "data": "iVBORw0KGgo="}]})
+                shots = self.reply["parts"][0]["shots"]
+                self.assertEqual(len(shots), 1)
+                self.assertTrue(shots[0].startswith(server.SHOTS) and shots[0].endswith(".png"))
+                with open(shots[0], "rb") as f:
+                    self.assertEqual(f.read(), b"\x89PNG\r\n\x1a\n")
 
     def test_old_screenshots_go(self):
         self.app.settings["shotDays"] = 7
@@ -798,24 +808,27 @@ class SkillLibrary(unittest.TestCase):
             self.app.install_update({})  # no tray app: the release page instead
         opened.assert_called_once()
 
-    def test_opendesign_import_reports_progress_and_the_reason_it_failed(self):
+    def test_skill_import_reports_progress_and_the_reason_it_failed(self):
         from unittest.mock import patch
         events = []
         self.app.push = events.append
         for code, expected in [("print('0/3'); print('3/3 · last')", None),
                                ("print('0/3'); raise SystemExit('нет сети')", "нет сети")]:
-            script = os.path.join(self.root, "opendesign.py")
+            script = os.path.join(self.root, "designmd.py")
             with open(script, "w", encoding="utf-8") as f:
                 f.write(code)
-            with patch.object(server, "OPENDESIGN", script):
-                self.app.import_opendesign({})
-                self.assertEqual(self.app.import_opendesign({})["opendesign"]["running"], True, "a second click doesn't start another")
+            with patch.dict(server.IMPORTERS, {"uxui": script}):
+                self.app.import_skills({"source": "uxui"})
+                self.assertEqual(self.app.import_skills({"source": "uxui"})["download"]["running"], True, "a second click doesn't start another")
                 for _ in range(200):
-                    if not self.app.opendesign["running"]:
+                    if not self.app.downloads["uxui"]["running"]:
                         break
                     time.sleep(0.02)
-            self.assertEqual(self.app.opendesign, {"running": False, "done": 3 if expected is None else 0, "total": 3, "error": expected})
+            self.assertEqual(self.app.downloads["uxui"], {"running": False, "done": 3 if expected is None else 0, "total": 3, "error": expected})
+            self.assertEqual(self.app.downloads["opendesign"]["running"], False, "each source has its own progress")
             self.assertEqual(events[-2]["type"], "skills", "the new skills reach the windows right away")
+        with self.assertRaises(ValueError):
+            self.app.import_skills({"source": "../elsewhere"})
 
 
 class Storage(unittest.TestCase):

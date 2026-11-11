@@ -1,0 +1,60 @@
+{
+  "product": {
+    "No": "161",
+    "Product Type": "Home Decoration & Interior Design",
+    "Keywords": "home, interior, decor, design, furniture, room, renovation, ar, plan, inspire, 3d, houzz",
+    "Primary Style Recommendation": "Minimalism & Swiss Style + 3D Product Preview",
+    "Secondary Styles": "Organic Biophilic , Aurora UI",
+    "Landing Page Pattern": "Storytelling-Driven + Feature-Rich",
+    "Dashboard Style (if applicable)": "N/A - Project focused",
+    "Color Palette Focus": "Neutral interior palette + material texture accent + AR blue",
+    "Key Considerations": "AR room visualization. Style quiz. Product catalog with purchase links. 3D room planner. Mood board. Before/after."
+  },
+  "palette": {
+    "No": "161",
+    "Product Type": "Home Decoration & Interior Design",
+    "Primary": "#78716C",
+    "On Primary": "#FFFFFF",
+    "Secondary": "#A8A29E",
+    "On Secondary": "#000000",
+    "Accent": "#D97706",
+    "On Accent": "#000000",
+    "Background": "#FAF5F2",
+    "Foreground": "#0F172A",
+    "Card": "#FFFFFF",
+    "Card Foreground": "#0F172A",
+    "Muted": "#F6F6F6",
+    "Muted Foreground": "#475569",
+    "Border": "#EEEDED",
+    "Destructive": "#DC2626",
+    "On Destructive": "#FFFFFF",
+    "Ring": "#78716C",
+    "Notes": "Interior warm grey + gold accent"
+  },
+  "reasoning": {
+    "No": "161",
+    "UI_Category": "Home Decoration & Interior Design",
+    "Recommended_Pattern": "Storytelling-Driven + Feature-Rich",
+    "Style_Priority": "Minimalism & Swiss Style + 3D Product Preview",
+    "Color_Mood": "Neutral interior palette + material texture accent + AR blue",
+    "Typography_Mood": "Professional + Clean hierarchy",
+    "Key_Effects": "Subtle hover 200ms + Smooth transitions + Clean",
+    "Decision_Rules": "{\"if_ux_focused\":[\"constraint:prioritize-clarity\"],\"if_mobile\":[\"constraint:optimize-touch-targets\"]}",
+    "Anti_Patterns": "Excessive decoration",
+    "Severity": "HIGH",
+    "Reasoning": "",
+    "Confidence": ""
+  },
+  "landing_pattern": {
+    "No": "10",
+    "Pattern Name": "Scroll-Triggered Storytelling",
+    "Keywords": "storytelling, scroll, narrative, story, immersive",
+    "Section Order": "Intro hook > Chapter 1 (problem) > Chapter 2 (journey) > Chapter 3 (solution) > Climax CTA",
+    "Primary CTA Placement": "End of each chapter (mini) + Final climax CTA",
+    "Color Strategy": "Progressive reveal. Each chapter has distinct color. Building intensity.",
+    "Recommended Effects": "ScrollTrigger animations, parallax layers, progressive disclosure, chapter transitions",
+    "Conversion Optimization": "Keep the narrative understandable without scroll-driven effects. Use progress indicator. Mobile: simplify animations. Keep DOM reading order complete; disable parallax and scroll-scrub under reduced motion. Pause scroll animation when offscreen or hidden and render each chapter in its final readable state under reduced motion.",
+    "Pattern ID": "scroll-triggered-storytelling",
+    "Aliases": "Storytelling + Data|Storytelling + Feature-Rich|Storytelling + Hero-Centric|Storytelling-Driven|Storytelling-Driven + Feature-Rich|Storytelling-Driven + Hero|Storytelling-Driven + Hero-Centric"
+  }
+}

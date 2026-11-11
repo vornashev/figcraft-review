@@ -1,0 +1,49 @@
+{
+  "product": {
+    "No": "174",
+    "Product Type": "Digital Signage / Kiosk",
+    "Keywords": "digital-signage, kiosk, interactive-display, touchscreen, wayfinding, lobby-display, menu-board, point-of-sale-display",
+    "Primary Style Recommendation": "Minimalism & Swiss Style + Dark Mode (OLED)",
+    "Secondary Styles": "Flat Design , Motion-Driven",
+    "Landing Page Pattern": "Full-Screen Immersive",
+    "Dashboard Style (if applicable)": "N/A - Display focused",
+    "Color Palette Focus": "High contrast + brand accent + touch target emphasis (56px min)",
+    "Key Considerations": "Full-screen single-purpose layout. Touch targets ≥56px. Auto-rotate content. Offline fallback. Brightness-aware color palette. No scroll."
+  },
+  "palette": {
+    "No": "174",
+    "Product Type": "Digital Signage / Kiosk",
+    "Primary": "#0F172A",
+    "On Primary": "#FFFFFF",
+    "Secondary": "#1E293B",
+    "On Secondary": "#FFFFFF",
+    "Accent": "#EF4444",
+    "On Accent": "#000000",
+    "Background": "#020617",
+    "Foreground": "#F8FAFC",
+    "Card": "#0E1223",
+    "Card Foreground": "#F8FAFC",
+    "Muted": "#1A1E2F",
+    "Muted Foreground": "#94A3B8",
+    "Border": "#334155",
+    "Destructive": "#EF4444",
+    "On Destructive": "#000000",
+    "Ring": "#FFFFFF",
+    "Notes": "High contrast dark + brand accent + large touch targets"
+  },
+  "reasoning": {
+    "No": "174",
+    "UI_Category": "Digital Signage / Kiosk",
+    "Recommended_Pattern": "Immersive/Interactive Experience",
+    "Style_Priority": "Flat Design + Dark Mode (OLED)",
+    "Color_Mood": "High contrast + brand accent + touch target emphasis",
+    "Typography_Mood": "Large + Immediate typography",
+    "Key_Effects": "Auto-rotate transitions + large touch feedback",
+    "Decision_Rules": "{\"must_have\":[\"constraint:single-purpose-layout\",\"constraint:touch-targets\",\"constraint:auto-rotate-content\",\"constraint:offline-fallback\",\"constraint:brightness-aware-palette\"],\"if_mobile\":[\"constraint:optimize-touch-targets\"],\"if_low_performance\":[\"constraint:reduce-motion\"]}",
+    "Anti_Patterns": "Tiny tap targets + scroll-heavy layout + flashy motion",
+    "Severity": "MEDIUM",
+    "Reasoning": "kiosk UI must survive bad lighting, low attention, and partial offline operation",
+    "Confidence": "0.88"
+  },
+  "landing_pattern": null
+}

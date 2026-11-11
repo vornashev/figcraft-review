@@ -1,0 +1,60 @@
+{
+  "product": {
+    "No": "12",
+    "Product Type": "Gaming",
+    "Keywords": "entertainment, esports, game, gaming, play",
+    "Primary Style Recommendation": "3D & Hyperrealism + Retro-Futurism",
+    "Secondary Styles": "Motion-Driven , Vibrant & Block-based",
+    "Landing Page Pattern": "Feature-Rich Showcase",
+    "Dashboard Style (if applicable)": "N/A - Game focused",
+    "Color Palette Focus": "Vibrant + neon + immersive colors",
+    "Key Considerations": "Immersion priority. Performance critical."
+  },
+  "palette": {
+    "No": "12",
+    "Product Type": "Gaming",
+    "Primary": "#7C3AED",
+    "On Primary": "#FFFFFF",
+    "Secondary": "#A78BFA",
+    "On Secondary": "#0F172A",
+    "Accent": "#F43F5E",
+    "On Accent": "#000000",
+    "Background": "#0F0F23",
+    "Foreground": "#E2E8F0",
+    "Card": "#1E1C35",
+    "Card Foreground": "#E2E8F0",
+    "Muted": "#27273B",
+    "Muted Foreground": "#94A3B8",
+    "Border": "#4C1D95",
+    "Destructive": "#EF4444",
+    "On Destructive": "#000000",
+    "Ring": "#7C3AED",
+    "Notes": "Neon purple + rose action"
+  },
+  "reasoning": {
+    "No": "12",
+    "UI_Category": "Gaming",
+    "Recommended_Pattern": "Feature-Rich Showcase",
+    "Style_Priority": "3D & Hyperrealism + Retro-Futurism",
+    "Color_Mood": "Vibrant + Neon + Immersive",
+    "Typography_Mood": "Bold + Impactful typography",
+    "Key_Effects": "WebGL 3D rendering + Glitch effects",
+    "Decision_Rules": "{\"if_competitive\":[\"constraint:add-real-time-stats\"],\"if_casual\":[\"constraint:increase-playfulness\"]}",
+    "Anti_Patterns": "Minimalist design + Static assets",
+    "Severity": "HIGH",
+    "Reasoning": "",
+    "Confidence": ""
+  },
+  "landing_pattern": {
+    "No": "31",
+    "Pattern Name": "Feature-Rich Showcase",
+    "Keywords": "feature-rich, feature-rich showcase, features, showcase, product showcase",
+    "Section Order": "Hero (value prop) > Feature grid/cards (4-6) > Use cases or benefits > Social proof or logos > CTA",
+    "Primary CTA Placement": "Hero (sticky) + After features + Bottom",
+    "Color Strategy": "Brand primary + card bg #FAFAFA. Feature icons accent. CTA contrasting.",
+    "Recommended Effects": "Feature card hover lift, scroll reveal, icon micro-interactions",
+    "Conversion Optimization": "Clear feature hierarchy. One key message per card. Strong CTA repetition.",
+    "Pattern ID": "feature-rich-showcase",
+    "Aliases": "Feature-Rich + Data|Showcase + Feature-Rich"
+  }
+}

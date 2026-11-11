@@ -1,0 +1,60 @@
+{
+  "product": {
+    "No": "61",
+    "Product Type": "Veterinary Clinic",
+    "Keywords": "clinic, veterinary",
+    "Primary Style Recommendation": "Claymorphism + Accessible & Ethical",
+    "Secondary Styles": "Soft UI Evolution , Flat Design",
+    "Landing Page Pattern": "Social Proof-Focused + Trust",
+    "Dashboard Style (if applicable)": "Pet Health Dashboard",
+    "Color Palette Focus": "Caring Blue + Pet-friendly colors + Warm accents",
+    "Key Considerations": "Pet services. Vet profiles. Online booking. Pet portal. Emergency info. Friendly animal imagery."
+  },
+  "palette": {
+    "No": "61",
+    "Product Type": "Veterinary Clinic",
+    "Primary": "#0D9488",
+    "On Primary": "#000000",
+    "Secondary": "#14B8A6",
+    "On Secondary": "#0F172A",
+    "Accent": "#EA580C",
+    "On Accent": "#000000",
+    "Background": "#F0FDFA",
+    "Foreground": "#134E4A",
+    "Card": "#FFFFFF",
+    "Card Foreground": "#134E4A",
+    "Muted": "#E8F1F4",
+    "Muted Foreground": "#475569",
+    "Border": "#99F6E4",
+    "Destructive": "#DC2626",
+    "On Destructive": "#FFFFFF",
+    "Ring": "#0D9488",
+    "Notes": "Caring teal + warm orange [Accent adjusted from #F97316]"
+  },
+  "reasoning": {
+    "No": "61",
+    "UI_Category": "Veterinary Clinic",
+    "Recommended_Pattern": "Social Proof-Focused + Trust",
+    "Style_Priority": "Claymorphism + Accessible & Ethical",
+    "Color_Mood": "Caring Blue + Pet colors + Warm",
+    "Typography_Mood": "Friendly + Welcoming typography",
+    "Key_Effects": "Pet profile management + Service animations",
+    "Decision_Rules": "{\"must_have\":[\"constraint:pet-portal\",\"constraint:emergency-contact\"]}",
+    "Anti_Patterns": "Generic design + Hidden services",
+    "Severity": "MEDIUM",
+    "Reasoning": "",
+    "Confidence": ""
+  },
+  "landing_pattern": {
+    "No": "33",
+    "Pattern Name": "Trust & Authority + Conversion",
+    "Keywords": "trust & authority, trust, authority, conversion, credibility, enterprise, carousel accessibility, keyboard accessible carousel, pause auto rotation, reduced motion final state",
+    "Section Order": "Hero (mission/credibility) > Proof (logos, certs, stats) > Solution overview > Clear CTA path",
+    "Primary CTA Placement": "Contact Sales / Get Quote (primary) + Nav",
+    "Color Strategy": "Navy/Grey corporate. Trust blue. Accent for CTA only.",
+    "Recommended Effects": "Logo carousel, stat counters, testimonial strip",
+    "Conversion Optimization": "Security badges. Case studies. Transparent pricing. Low-friction form. Provide pause/stop and stop the logo carousel on focus, hover, and reduced motion. Previous/next controls provide the keyboard equivalent; pause offscreen/hidden and render a static logo set under reduced motion.",
+    "Pattern ID": "trust-authority-conversion",
+    "Aliases": "Conversion + Trust|Conversion-Optimized + Trust|Data + Trust|Feature-Rich Showcase + Trust|Hero-Centric + Trust|Social Proof-Focused + Trust|Storytelling + Trust|Trust & Authority|Trust & Authority + Accessible|Trust & Authority + Conversion-Optimized|Trust & Authority + Feature|Trust & Authority + Feature-Rich|Trust & Authority + Minimal|Trust & Authority + Social Proof"
+  }
+}

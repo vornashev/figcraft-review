@@ -1,0 +1,60 @@
+{
+  "product": {
+    "No": "16",
+    "Product Type": "Productivity Tool",
+    "Keywords": "collaboration, productivity, project, task, tool, workflow",
+    "Primary Style Recommendation": "Flat Design + Micro-interactions",
+    "Secondary Styles": "Minimalism & Swiss Style , Soft UI Evolution",
+    "Landing Page Pattern": "Interactive Product Demo",
+    "Dashboard Style (if applicable)": "Drill-Down Analytics",
+    "Color Palette Focus": "Clear hierarchy + functional colors",
+    "Key Considerations": "Ease of use. Speed & efficiency focus."
+  },
+  "palette": {
+    "No": "16",
+    "Product Type": "Productivity Tool",
+    "Primary": "#0D9488",
+    "On Primary": "#000000",
+    "Secondary": "#14B8A6",
+    "On Secondary": "#0F172A",
+    "Accent": "#EA580C",
+    "On Accent": "#000000",
+    "Background": "#F0FDFA",
+    "Foreground": "#134E4A",
+    "Card": "#FFFFFF",
+    "Card Foreground": "#134E4A",
+    "Muted": "#E8F1F4",
+    "Muted Foreground": "#475569",
+    "Border": "#99F6E4",
+    "Destructive": "#DC2626",
+    "On Destructive": "#FFFFFF",
+    "Ring": "#0D9488",
+    "Notes": "Teal focus + action orange [Accent adjusted from #F97316]"
+  },
+  "reasoning": {
+    "No": "16",
+    "UI_Category": "Productivity Tool",
+    "Recommended_Pattern": "Interactive Demo + Feature-Rich",
+    "Style_Priority": "Flat Design + Micro-interactions",
+    "Color_Mood": "Clear hierarchy + Functional colors",
+    "Typography_Mood": "Clean + Efficient typography",
+    "Key_Effects": "Quick actions (150ms) + Task animations",
+    "Decision_Rules": "{\"must_have\":[\"constraint:keyboard-shortcuts\"],\"if_collaboration\":[\"constraint:add-real-time-cursors\"]}",
+    "Anti_Patterns": "Complex onboarding + Slow performance",
+    "Severity": "HIGH",
+    "Reasoning": "",
+    "Confidence": ""
+  },
+  "landing_pattern": {
+    "No": "3",
+    "Pattern Name": "Product Demo + Features",
+    "Keywords": "demo, product-demo, features, showcase, interactive, interactive-product-demo, interactive product demo",
+    "Section Order": "Hero > Product video/mockup (center) > Feature breakdown per section > Comparison (optional) > CTA",
+    "Primary CTA Placement": "Video center + CTA right/bottom",
+    "Color Strategy": "Video surround: Brand color overlay. Features: Icon color #0080FF. Text: Dark #222",
+    "Recommended Effects": "Video play button pulse, feature scroll reveals, demo interaction highlights",
+    "Conversion Optimization": "Use an interactive demo only when it explains value better than static media. Provide captions, transcript, visible play/pause controls, and a non-video fallback; do not autoplay under reduced motion. Pause media when offscreen or hidden and keep the final product state available as static content.",
+    "Pattern ID": "product-demo-features",
+    "Aliases": "Conversion-Optimized + Demo|Feature-Rich Showcase + Demo|Feature-Rich Showcase + Interactive Demo|Interactive Demo + Feature-Rich|Interactive Demo + Minimal|Interactive Product Demo|Interactive Product Demo + Minimal|Interactive Product Demo + Social Proof|Interactive Product Demo + Storytelling|Minimal & Direct + Demo|Social Proof-Focused + Demo"
+  }
+}

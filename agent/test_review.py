@@ -11,6 +11,7 @@ import tempfile
 import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+os.environ["FIGCRAFT_REVIEW_LANG"] = "ru"  # the texts below are the Russian ones
 import review  # noqa: E402
 from fc import FC  # noqa: E402
 
@@ -33,9 +34,10 @@ class Labels(unittest.TestCase):
     def test_question_options(self):
         self.assertEqual(review.question("Как? · варианты: 1) Вид · ⋯; 2) Только «+»"), ("Как?", ["Вид · ⋯", "Только «+»"]))
         self.assertEqual(review.question("Просто вопрос"), ("Просто вопрос", []))
+        self.assertEqual(review.question("Which? · options: 1) A; 2) B"), ("Which?", ["A", "B"]), "either language's marker")
 
     def test_plural(self):
-        self.assertEqual([review.plural(n, review.REMARKS) for n in (1, 3, 5, 11, 21, 22)],
+        self.assertEqual([review.plural(n, "remark") for n in (1, 3, 5, 11, 21, 22)],
                          ["1 замечание", "3 замечания", "5 замечаний", "11 замечаний", "21 замечание", "22 замечания"])
 
 
@@ -91,7 +93,7 @@ class Loop(unittest.TestCase):
         self.assertIn("#7 → Готово", self.run_cli("accept", "7"))
         listed = self.run_cli("list")
         self.assertIn("#5 [Открыто] Срочно", listed)
-        self.assertIn("(1 ответ.)", listed)
+        self.assertIn("(1 ответ)", listed)
 
 if __name__ == "__main__":
     unittest.main()

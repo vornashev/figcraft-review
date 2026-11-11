@@ -1,0 +1,60 @@
+{
+  "product": {
+    "No": "95",
+    "Product Type": "Food Delivery / On-Demand",
+    "Keywords": "delivery, food, order, uber-eats, doordash, takeout, on-demand, courier",
+    "Primary Style Recommendation": "Vibrant & Block-based + Motion-Driven",
+    "Secondary Styles": "Glassmorphism , Flat Design",
+    "Landing Page Pattern": "Hero-Centric Design + Feature-Rich",
+    "Dashboard Style (if applicable)": "Real-Time Monitoring + Map",
+    "Color Palette Focus": "Appetizing warm (orange/red) + trust blue + map accent",
+    "Key Considerations": "Restaurant cards with ratings. Menu category horizontal scroll. Cart bottom sheet. Real-time map tracking + driver ETA. Order status stepper. Rating post-delivery."
+  },
+  "palette": {
+    "No": "95",
+    "Product Type": "Food Delivery / On-Demand",
+    "Primary": "#EA580C",
+    "On Primary": "#000000",
+    "Secondary": "#F97316",
+    "On Secondary": "#000000",
+    "Accent": "#2563EB",
+    "On Accent": "#FFFFFF",
+    "Background": "#FFF7ED",
+    "Foreground": "#0F172A",
+    "Card": "#FFFFFF",
+    "Card Foreground": "#0F172A",
+    "Muted": "#FDF4F0",
+    "Muted Foreground": "#475569",
+    "Border": "#FCEAE1",
+    "Destructive": "#DC2626",
+    "On Destructive": "#FFFFFF",
+    "Ring": "#EA580C",
+    "Notes": "Appetizing orange + trust blue"
+  },
+  "reasoning": {
+    "No": "95",
+    "UI_Category": "Food Delivery / On-Demand",
+    "Recommended_Pattern": "Hero-Centric Design + Feature-Rich",
+    "Style_Priority": "Vibrant & Block-based + Motion-Driven",
+    "Color_Mood": "Appetizing warm (orange/red) + trust blue + map accent",
+    "Typography_Mood": "Energetic + Bold + Large",
+    "Key_Effects": "Scroll animations + Parallax + Page transitions",
+    "Decision_Rules": "{\"if_ux_focused\":[\"constraint:prioritize-clarity\"],\"if_mobile\":[\"constraint:optimize-touch-targets\"]}",
+    "Anti_Patterns": "Muted colors + Low energy",
+    "Severity": "HIGH",
+    "Reasoning": "",
+    "Confidence": ""
+  },
+  "landing_pattern": {
+    "No": "32",
+    "Pattern Name": "Hero-Centric Design",
+    "Keywords": "hero-centric, hero-centric design, hero-first, hero above fold",
+    "Section Order": "Full-bleed Hero (headline + visual) > Single value prop strip > Key benefit or proof > Primary CTA",
+    "Primary CTA Placement": "Hero dominant (center/bottom) + Sticky nav CTA",
+    "Color Strategy": "Hero: High-impact visual. Minimal text. Verify CTA label text against the button fill at 4.5:1 minimum; use 7:1 only for an explicit AAA normal-text target.",
+    "Recommended Effects": "Hero parallax or video, CTA pulse on scroll, minimal chrome",
+    "Conversion Optimization": "One primary CTA. Let the hero dominate the initial viewport without hiding the next content cue. Use a static hero and non-pulsing CTA when reduced motion is requested; provide video controls. Pause hero media offscreen/hidden and keep the final hero message and CTA static under reduced motion.",
+    "Pattern ID": "hero-centric-design",
+    "Aliases": "Feature-Rich Showcase + Hero-Centric|Hero-Centric + Feature-Rich|Hero-Centric Design + Feature-Rich"
+  }
+}

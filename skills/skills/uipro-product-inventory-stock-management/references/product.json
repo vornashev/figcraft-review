@@ -1,0 +1,60 @@
+{
+  "product": {
+    "No": "102",
+    "Product Type": "Inventory & Stock Management",
+    "Keywords": "inventory, stock, warehouse, product, barcode, supply, sku, management",
+    "Primary Style Recommendation": "Flat Design + Minimalism & Swiss Style",
+    "Secondary Styles": "Dark Mode (OLED) , Accessible & Ethical",
+    "Landing Page Pattern": "Feature-Rich Showcase",
+    "Dashboard Style (if applicable)": "Real-Time Monitoring + Data-Dense",
+    "Color Palette Focus": "Functional neutral + status traffic-light (green/amber/red) + scanner accent",
+    "Key Considerations": "Product list/grid with thumbnails. Barcode/QR scanner. Stock level badges. Low-stock alert banner. Category/location filter. Batch edit. Reorder trigger. Audit log."
+  },
+  "palette": {
+    "No": "102",
+    "Product Type": "Inventory & Stock Management",
+    "Primary": "#334155",
+    "On Primary": "#FFFFFF",
+    "Secondary": "#475569",
+    "On Secondary": "#FFFFFF",
+    "Accent": "#059669",
+    "On Accent": "#000000",
+    "Background": "#F8FAFC",
+    "Foreground": "#0F172A",
+    "Card": "#FFFFFF",
+    "Card Foreground": "#0F172A",
+    "Muted": "#F2F3F4",
+    "Muted Foreground": "#475569",
+    "Border": "#E6E8EA",
+    "Destructive": "#DC2626",
+    "On Destructive": "#FFFFFF",
+    "Ring": "#334155",
+    "Notes": "Industrial slate + stock green"
+  },
+  "reasoning": {
+    "No": "102",
+    "UI_Category": "Inventory & Stock Management",
+    "Recommended_Pattern": "Feature-Rich Showcase",
+    "Style_Priority": "Flat Design + Minimalism & Swiss Style",
+    "Color_Mood": "Functional neutral + status traffic-light (green/amber/red) + scanner accent",
+    "Typography_Mood": "Professional + Clean hierarchy",
+    "Key_Effects": "Color shift hover + Fast 150ms transitions + No shadows",
+    "Decision_Rules": "{\"if_ux_focused\":[\"constraint:prioritize-clarity\"],\"if_mobile\":[\"constraint:optimize-touch-targets\"]}",
+    "Anti_Patterns": "Excessive decoration + Complex shadows + 3D effects",
+    "Severity": "HIGH",
+    "Reasoning": "",
+    "Confidence": ""
+  },
+  "landing_pattern": {
+    "No": "31",
+    "Pattern Name": "Feature-Rich Showcase",
+    "Keywords": "feature-rich, feature-rich showcase, features, showcase, product showcase",
+    "Section Order": "Hero (value prop) > Feature grid/cards (4-6) > Use cases or benefits > Social proof or logos > CTA",
+    "Primary CTA Placement": "Hero (sticky) + After features + Bottom",
+    "Color Strategy": "Brand primary + card bg #FAFAFA. Feature icons accent. CTA contrasting.",
+    "Recommended Effects": "Feature card hover lift, scroll reveal, icon micro-interactions",
+    "Conversion Optimization": "Clear feature hierarchy. One key message per card. Strong CTA repetition.",
+    "Pattern ID": "feature-rich-showcase",
+    "Aliases": "Feature-Rich + Data|Showcase + Feature-Rich"
+  }
+}

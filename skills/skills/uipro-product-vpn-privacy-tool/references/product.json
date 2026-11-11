@@ -1,0 +1,60 @@
+{
+  "product": {
+    "No": "157",
+    "Product Type": "VPN & Privacy Tool",
+    "Keywords": "vpn, privacy, secure, anonymous, encrypt, proxy, ip, protect, shield, network, nordvpn",
+    "Primary Style Recommendation": "Minimalism & Swiss Style + Dark Mode (OLED)",
+    "Secondary Styles": "Cyberpunk UI , Accessible & Ethical",
+    "Landing Page Pattern": "Trust & Authority + Conversion-Optimized",
+    "Dashboard Style (if applicable)": "N/A - Connection focused",
+    "Color Palette Focus": "Dark shield blue + connected green + disconnected red + trust accent",
+    "Key Considerations": "One-tap connect. Server selection by country. No-log policy prominent. Speed indicator. Kill switch. Protocol choice."
+  },
+  "palette": {
+    "No": "157",
+    "Product Type": "VPN & Privacy Tool",
+    "Primary": "#1E3A5F",
+    "On Primary": "#FFFFFF",
+    "Secondary": "#334155",
+    "On Secondary": "#FFFFFF",
+    "Accent": "#22C55E",
+    "On Accent": "#0F172A",
+    "Background": "#0F172A",
+    "Foreground": "#FFFFFF",
+    "Card": "#192134",
+    "Card Foreground": "#FFFFFF",
+    "Muted": "#10192E",
+    "Muted Foreground": "#94A3B8",
+    "Border": "rgba(255,255,255,0.08)",
+    "Destructive": "#DC2626",
+    "On Destructive": "#FFFFFF",
+    "Ring": "#FFFFFF",
+    "Notes": "Shield dark + connected green"
+  },
+  "reasoning": {
+    "No": "157",
+    "UI_Category": "VPN & Privacy Tool",
+    "Recommended_Pattern": "Trust & Authority + Conversion-Optimized",
+    "Style_Priority": "Minimalism & Swiss Style + Dark Mode (OLED)",
+    "Color_Mood": "Dark shield blue + connected green + disconnected red + trust accent",
+    "Typography_Mood": "Professional + Clean hierarchy",
+    "Key_Effects": "Subtle glow + Neon accents + High contrast",
+    "Decision_Rules": "{\"if_light_mode_needed\":[\"constraint:provide-theme-toggle\"],\"if_conversion_focused\":[\"constraint:add-urgency-colors\"]}",
+    "Anti_Patterns": "Excessive decoration + Pure white backgrounds",
+    "Severity": "HIGH",
+    "Reasoning": "",
+    "Confidence": ""
+  },
+  "landing_pattern": {
+    "No": "33",
+    "Pattern Name": "Trust & Authority + Conversion",
+    "Keywords": "trust & authority, trust, authority, conversion, credibility, enterprise, carousel accessibility, keyboard accessible carousel, pause auto rotation, reduced motion final state",
+    "Section Order": "Hero (mission/credibility) > Proof (logos, certs, stats) > Solution overview > Clear CTA path",
+    "Primary CTA Placement": "Contact Sales / Get Quote (primary) + Nav",
+    "Color Strategy": "Navy/Grey corporate. Trust blue. Accent for CTA only.",
+    "Recommended Effects": "Logo carousel, stat counters, testimonial strip",
+    "Conversion Optimization": "Security badges. Case studies. Transparent pricing. Low-friction form. Provide pause/stop and stop the logo carousel on focus, hover, and reduced motion. Previous/next controls provide the keyboard equivalent; pause offscreen/hidden and render a static logo set under reduced motion.",
+    "Pattern ID": "trust-authority-conversion",
+    "Aliases": "Conversion + Trust|Conversion-Optimized + Trust|Data + Trust|Feature-Rich Showcase + Trust|Hero-Centric + Trust|Social Proof-Focused + Trust|Storytelling + Trust|Trust & Authority|Trust & Authority + Accessible|Trust & Authority + Conversion-Optimized|Trust & Authority + Feature|Trust & Authority + Feature-Rich|Trust & Authority + Minimal|Trust & Authority + Social Proof"
+  }
+}

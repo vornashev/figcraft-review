@@ -1,0 +1,60 @@
+{
+  "product": {
+    "No": "58",
+    "Product Type": "Medical Clinic",
+    "Keywords": "clinic, medical",
+    "Primary Style Recommendation": "Accessible & Ethical + Minimalism & Swiss Style",
+    "Secondary Styles": "Neumorphism , Soft UI Evolution",
+    "Landing Page Pattern": "Trust & Authority + Conversion",
+    "Dashboard Style (if applicable)": "Healthcare Analytics",
+    "Color Palette Focus": "Medical Blue (#0077B6) + Trust White + Calm Green",
+    "Key Considerations": "Services. Doctor profiles. Online booking. Patient portal. Insurance info. HIPAA compliant. Trust signals."
+  },
+  "palette": {
+    "No": "58",
+    "Product Type": "Medical Clinic",
+    "Primary": "#0891B2",
+    "On Primary": "#000000",
+    "Secondary": "#22D3EE",
+    "On Secondary": "#0F172A",
+    "Accent": "#16A34A",
+    "On Accent": "#000000",
+    "Background": "#F0FDFA",
+    "Foreground": "#134E4A",
+    "Card": "#FFFFFF",
+    "Card Foreground": "#134E4A",
+    "Muted": "#E8F1F6",
+    "Muted Foreground": "#475569",
+    "Border": "#CCFBF1",
+    "Destructive": "#DC2626",
+    "On Destructive": "#FFFFFF",
+    "Ring": "#0891B2",
+    "Notes": "Medical teal + health green [Accent adjusted from #22C55E]"
+  },
+  "reasoning": {
+    "No": "58",
+    "UI_Category": "Medical Clinic",
+    "Recommended_Pattern": "Trust & Authority + Conversion",
+    "Style_Priority": "Accessible & Ethical + Minimalism & Swiss Style",
+    "Color_Mood": "Medical Blue (#0077B6) + Trust White",
+    "Typography_Mood": "Professional + Readable typography",
+    "Key_Effects": "Online booking flow + Doctor profile reveals",
+    "Decision_Rules": "{\"must_have\":[\"constraint:appointment-booking\",\"constraint:insurance-info\"]}",
+    "Anti_Patterns": "Outdated interface + Confusing booking + AI purple/pink gradients",
+    "Severity": "HIGH",
+    "Reasoning": "",
+    "Confidence": ""
+  },
+  "landing_pattern": {
+    "No": "33",
+    "Pattern Name": "Trust & Authority + Conversion",
+    "Keywords": "trust & authority, trust, authority, conversion, credibility, enterprise, carousel accessibility, keyboard accessible carousel, pause auto rotation, reduced motion final state",
+    "Section Order": "Hero (mission/credibility) > Proof (logos, certs, stats) > Solution overview > Clear CTA path",
+    "Primary CTA Placement": "Contact Sales / Get Quote (primary) + Nav",
+    "Color Strategy": "Navy/Grey corporate. Trust blue. Accent for CTA only.",
+    "Recommended Effects": "Logo carousel, stat counters, testimonial strip",
+    "Conversion Optimization": "Security badges. Case studies. Transparent pricing. Low-friction form. Provide pause/stop and stop the logo carousel on focus, hover, and reduced motion. Previous/next controls provide the keyboard equivalent; pause offscreen/hidden and render a static logo set under reduced motion.",
+    "Pattern ID": "trust-authority-conversion",
+    "Aliases": "Conversion + Trust|Conversion-Optimized + Trust|Data + Trust|Feature-Rich Showcase + Trust|Hero-Centric + Trust|Social Proof-Focused + Trust|Storytelling + Trust|Trust & Authority|Trust & Authority + Accessible|Trust & Authority + Conversion-Optimized|Trust & Authority + Feature|Trust & Authority + Feature-Rich|Trust & Authority + Minimal|Trust & Authority + Social Proof"
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "product": {
+    "No": "184",
+    "Product Type": "Q&A Community Platform",
+    "Keywords": "qa, stack-overflow, question-answer, knowledge-sharing, community-qa, expert-answer, upvote, accepted-answer, reputation",
+    "Primary Style Recommendation": "Minimalism & Swiss Style + Flat Design",
+    "Secondary Styles": "Dark Mode (OLED) , Accessible & Ethical",
+    "Landing Page Pattern": "Feed + Thread View",
+    "Dashboard Style (if applicable)": "Community Analytics Dashboard",
+    "Color Palette Focus": "Clean white + upvote orange + accepted green + reputation gold + tag colors",
+    "Key Considerations": "Question list with vote count. Rich code blocks. Tag filter. Reputation system. Accepted answer highlight. Comment threads. Bookmark/save."
+  },
+  "palette": {
+    "No": "184",
+    "Product Type": "Q&A Community Platform",
+    "Primary": "#2563EB",
+    "On Primary": "#FFFFFF",
+    "Secondary": "#0891B2",
+    "On Secondary": "#000000",
+    "Accent": "#D97706",
+    "On Accent": "#000000",
+    "Background": "#F8FAFC",
+    "Foreground": "#0F172A",
+    "Card": "#FFFFFF",
+    "Card Foreground": "#0F172A",
+    "Muted": "#F1F5FD",
+    "Muted Foreground": "#475569",
+    "Border": "#E4ECFC",
+    "Destructive": "#DC2626",
+    "On Destructive": "#FFFFFF",
+    "Ring": "#2563EB",
+    "Notes": "Knowledge blue + accepted green + reputation gold"
+  },
+  "reasoning": {
+    "No": "184",
+    "UI_Category": "Q&A Community Platform",
+    "Recommended_Pattern": "Community/Forum Landing",
+    "Style_Priority": "Minimalism & Swiss Style + Flat Design",
+    "Color_Mood": "Clean white + upvote orange + accepted green + reputation gold + tag colors",
+    "Typography_Mood": "Readable + Code-friendly typography",
+    "Key_Effects": "Vote count emphasis + code-block highlighting",
+    "Decision_Rules": "{\"must_have\":[\"constraint:vote-count\",\"constraint:code-blocks\",\"constraint:tag-filter\",\"constraint:accepted-answer\",\"constraint:bookmark-save\"],\"if_content_focused\":[\"constraint:prioritize-clarity\"],\"if_mobile\":[\"constraint:optimize-touch-targets\"]}",
+    "Anti_Patterns": "No code support + poor vote clarity + hidden accepted answer",
+    "Severity": "HIGH",
+    "Reasoning": "Q&A works when answer ranking, code readability, and tag discovery are all obvious",
+    "Confidence": "0.93"
+  },
+  "landing_pattern": null
+}

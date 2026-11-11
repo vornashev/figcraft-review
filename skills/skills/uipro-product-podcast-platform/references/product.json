@@ -1,0 +1,60 @@
+{
+  "product": {
+    "No": "27",
+    "Product Type": "Podcast Platform",
+    "Keywords": "platform, podcast",
+    "Primary Style Recommendation": "Dark Mode (OLED) + Minimalism & Swiss Style",
+    "Secondary Styles": "Motion-Driven , Vibrant & Block-based",
+    "Landing Page Pattern": "Storytelling-Driven",
+    "Dashboard Style (if applicable)": "Media/Entertainment Dashboard",
+    "Color Palette Focus": "Dark + Audio waveform accents",
+    "Key Considerations": "Audio player UX. Episode discovery. Creator tools. Analytics for podcasters."
+  },
+  "palette": {
+    "No": "27",
+    "Product Type": "Podcast Platform",
+    "Primary": "#1E1B4B",
+    "On Primary": "#FFFFFF",
+    "Secondary": "#312E81",
+    "On Secondary": "#FFFFFF",
+    "Accent": "#F97316",
+    "On Accent": "#0F172A",
+    "Background": "#0F0F23",
+    "Foreground": "#F8FAFC",
+    "Card": "#1B1B30",
+    "Card Foreground": "#F8FAFC",
+    "Muted": "#27273B",
+    "Muted Foreground": "#94A3B8",
+    "Border": "#4338CA",
+    "Destructive": "#EF4444",
+    "On Destructive": "#000000",
+    "Ring": "#FFFFFF",
+    "Notes": "Dark audio + warm accent"
+  },
+  "reasoning": {
+    "No": "27",
+    "UI_Category": "Podcast Platform",
+    "Recommended_Pattern": "Storytelling + Feature-Rich",
+    "Style_Priority": "Dark Mode (OLED) + Minimalism & Swiss Style",
+    "Color_Mood": "Dark + Audio waveform accents",
+    "Typography_Mood": "Modern + Clear typography",
+    "Key_Effects": "Waveform visualizations + Episode transitions",
+    "Decision_Rules": "{\"must_have\":[\"constraint:audio-player-ux\",\"constraint:episode-discovery\"]}",
+    "Anti_Patterns": "Poor audio player + Cluttered layout",
+    "Severity": "HIGH",
+    "Reasoning": "",
+    "Confidence": ""
+  },
+  "landing_pattern": {
+    "No": "10",
+    "Pattern Name": "Scroll-Triggered Storytelling",
+    "Keywords": "storytelling, scroll, narrative, story, immersive",
+    "Section Order": "Intro hook > Chapter 1 (problem) > Chapter 2 (journey) > Chapter 3 (solution) > Climax CTA",
+    "Primary CTA Placement": "End of each chapter (mini) + Final climax CTA",
+    "Color Strategy": "Progressive reveal. Each chapter has distinct color. Building intensity.",
+    "Recommended Effects": "ScrollTrigger animations, parallax layers, progressive disclosure, chapter transitions",
+    "Conversion Optimization": "Keep the narrative understandable without scroll-driven effects. Use progress indicator. Mobile: simplify animations. Keep DOM reading order complete; disable parallax and scroll-scrub under reduced motion. Pause scroll animation when offscreen or hidden and render each chapter in its final readable state under reduced motion.",
+    "Pattern ID": "scroll-triggered-storytelling",
+    "Aliases": "Storytelling + Data|Storytelling + Feature-Rich|Storytelling + Hero-Centric|Storytelling-Driven|Storytelling-Driven + Feature-Rich|Storytelling-Driven + Hero|Storytelling-Driven + Hero-Centric"
+  }
+}

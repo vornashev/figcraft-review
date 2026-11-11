@@ -1,0 +1,60 @@
+{
+  "product": {
+    "No": "120",
+    "Product Type": "Casual Puzzle Game",
+    "Keywords": "puzzle, casual, match, brain, game, relaxing, level, tiles, logic, block, three",
+    "Primary Style Recommendation": "Claymorphism + Vibrant & Block-based",
+    "Secondary Styles": "Micro-interactions , Motion-Driven",
+    "Landing Page Pattern": "Feature-Rich Showcase + Social Proof",
+    "Dashboard Style (if applicable)": "N/A - Game focused",
+    "Color Palette Focus": "Cheerful pastels + progression gradient + reward gold + bright accent",
+    "Key Considerations": "Satisfying match/clear animations. Progressive difficulty. Daily challenges. No-skip tutorials. Offline play."
+  },
+  "palette": {
+    "No": "120",
+    "Product Type": "Casual Puzzle Game",
+    "Primary": "#EC4899",
+    "On Primary": "#000000",
+    "Secondary": "#8B5CF6",
+    "On Secondary": "#000000",
+    "Accent": "#F59E0B",
+    "On Accent": "#0F172A",
+    "Background": "#FDF2F8",
+    "Foreground": "#0F172A",
+    "Card": "#FFFFFF",
+    "Card Foreground": "#0F172A",
+    "Muted": "#FDF4F8",
+    "Muted Foreground": "#475569",
+    "Border": "#FCE9F2",
+    "Destructive": "#DC2626",
+    "On Destructive": "#FFFFFF",
+    "Ring": "#EC4899",
+    "Notes": "Cheerful pink + reward gold"
+  },
+  "reasoning": {
+    "No": "120",
+    "UI_Category": "Casual Puzzle Game",
+    "Recommended_Pattern": "Feature-Rich Showcase + Social Proof",
+    "Style_Priority": "Claymorphism + Vibrant & Block-based",
+    "Color_Mood": "Cheerful pastels + progression gradient + reward gold + bright accent",
+    "Typography_Mood": "Playful + Rounded + Friendly",
+    "Key_Effects": "Multi-layer shadows + Spring bounce + Soft press 200ms",
+    "Decision_Rules": "{\"if_trust_needed\":[\"constraint:add-testimonials\"]}",
+    "Anti_Patterns": "Muted colors + Low energy",
+    "Severity": "HIGH",
+    "Reasoning": "",
+    "Confidence": ""
+  },
+  "landing_pattern": {
+    "No": "2",
+    "Pattern Name": "Hero + Testimonials + CTA",
+    "Keywords": "hero, testimonials, social-proof, social-proof-focused, social proof focused, trust, reviews, cta, carousel accessibility, keyboard accessible carousel, pause auto rotation, reduced motion final state",
+    "Section Order": "Hero > Problem statement > Solution overview > Testimonials carousel > CTA",
+    "Primary CTA Placement": "Hero (sticky) + Post-testimonials",
+    "Color Strategy": "Hero: Brand color. Testimonials: Light bg #F5F5F5. Quotes: Italic, muted color #666. CTA: Vibrant",
+    "Recommended Effects": "Testimonial carousel slide animations, quote marks animations, avatar fade-in",
+    "Conversion Optimization": "Social proof before CTA. Use a concise set of verified testimonials with photo, name, and role. CTA after social proof. Provide previous/next and pause controls; stop rotation on focus, hover, and reduced motion; announce slide position. Previous/next buttons and keyboard controls must expose every slide without dragging.",
+    "Pattern ID": "hero-testimonials-cta",
+    "Aliases": "Conversion-Optimized + Social Proof|Feature-Rich + Social Proof|Feature-Rich Showcase + Social Proof|Hero-Centric + Social Proof|Minimal & Direct + Social Proof|Social Proof + Conversion|Social Proof + Feature-Rich|Social Proof-Focused|Social Proof-Focused + Conversion|Social Proof-Focused + Feature-Rich|Storytelling + Social Proof|Storytelling-Driven + Social Proof"
+  }
+}

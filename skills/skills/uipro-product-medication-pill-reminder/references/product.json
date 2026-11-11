@@ -1,0 +1,60 @@
+{
+  "product": {
+    "No": "145",
+    "Product Type": "Medication & Pill Reminder",
+    "Keywords": "medication, pill, reminder, dose, schedule, prescription, drug, health, medisafe, refill",
+    "Primary Style Recommendation": "Accessible & Ethical + Flat Design",
+    "Secondary Styles": "Minimalism & Swiss Style , Soft UI Evolution",
+    "Landing Page Pattern": "Trust & Authority + Feature-Rich",
+    "Dashboard Style (if applicable)": "N/A - Schedule focused",
+    "Color Palette Focus": "Medical trust blue + missed alert red + taken green + clean white",
+    "Key Considerations": "Multi-medication schedule. Caregiver sharing. Refill reminders. Drug interaction warnings. Large touch targets."
+  },
+  "palette": {
+    "No": "145",
+    "Product Type": "Medication & Pill Reminder",
+    "Primary": "#0284C7",
+    "On Primary": "#000000",
+    "Secondary": "#0891B2",
+    "On Secondary": "#000000",
+    "Accent": "#DC2626",
+    "On Accent": "#FFFFFF",
+    "Background": "#F0F9FF",
+    "Foreground": "#0F172A",
+    "Card": "#FFFFFF",
+    "Card Foreground": "#0F172A",
+    "Muted": "#EFF7FB",
+    "Muted Foreground": "#475569",
+    "Border": "#E0F0F8",
+    "Destructive": "#DC2626",
+    "On Destructive": "#FFFFFF",
+    "Ring": "#0284C7",
+    "Notes": "Medical blue + alert red"
+  },
+  "reasoning": {
+    "No": "145",
+    "UI_Category": "Medication & Pill Reminder",
+    "Recommended_Pattern": "Trust & Authority + Feature-Rich",
+    "Style_Priority": "Accessible & Ethical + Flat Design",
+    "Color_Mood": "Medical trust blue + missed alert red + taken green + clean white",
+    "Typography_Mood": "Bold + Clean + Sans-serif",
+    "Key_Effects": "Color shift hover + Fast 150ms transitions + No shadows",
+    "Decision_Rules": "{\"if_ux_focused\":[\"constraint:prioritize-clarity\"],\"if_mobile\":[\"constraint:optimize-touch-targets\"]}",
+    "Anti_Patterns": "Complex shadows + 3D effects + Color-only indicators",
+    "Severity": "HIGH",
+    "Reasoning": "",
+    "Confidence": ""
+  },
+  "landing_pattern": {
+    "No": "33",
+    "Pattern Name": "Trust & Authority + Conversion",
+    "Keywords": "trust & authority, trust, authority, conversion, credibility, enterprise, carousel accessibility, keyboard accessible carousel, pause auto rotation, reduced motion final state",
+    "Section Order": "Hero (mission/credibility) > Proof (logos, certs, stats) > Solution overview > Clear CTA path",
+    "Primary CTA Placement": "Contact Sales / Get Quote (primary) + Nav",
+    "Color Strategy": "Navy/Grey corporate. Trust blue. Accent for CTA only.",
+    "Recommended Effects": "Logo carousel, stat counters, testimonial strip",
+    "Conversion Optimization": "Security badges. Case studies. Transparent pricing. Low-friction form. Provide pause/stop and stop the logo carousel on focus, hover, and reduced motion. Previous/next controls provide the keyboard equivalent; pause offscreen/hidden and render a static logo set under reduced motion.",
+    "Pattern ID": "trust-authority-conversion",
+    "Aliases": "Conversion + Trust|Conversion-Optimized + Trust|Data + Trust|Feature-Rich Showcase + Trust|Hero-Centric + Trust|Social Proof-Focused + Trust|Storytelling + Trust|Trust & Authority|Trust & Authority + Accessible|Trust & Authority + Conversion-Optimized|Trust & Authority + Feature|Trust & Authority + Feature-Rich|Trust & Authority + Minimal|Trust & Authority + Social Proof"
+  }
+}

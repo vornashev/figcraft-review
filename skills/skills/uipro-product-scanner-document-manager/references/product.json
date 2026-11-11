@@ -1,0 +1,60 @@
+{
+  "product": {
+    "No": "109",
+    "Product Type": "Scanner & Document Manager",
+    "Keywords": "scanner, document, ocr, pdf, scan, camera, file, archive, digitize",
+    "Primary Style Recommendation": "Minimalism & Swiss Style + Flat Design",
+    "Secondary Styles": "Dark Mode (OLED) , Accessible & Ethical",
+    "Landing Page Pattern": "Feature-Rich Showcase + Demo",
+    "Dashboard Style (if applicable)": "N/A - Tool focused",
+    "Color Palette Focus": "Clean white + camera viewfinder accent + file-type color coding",
+    "Key Considerations": "Camera capture with auto-edge detection. Crop/rotate/enhance. OCR text extraction overlay. PDF multi-page creation. Folder tree organization. Cloud sync. Share/export. Batch scan mode."
+  },
+  "palette": {
+    "No": "109",
+    "Product Type": "Scanner & Document Manager",
+    "Primary": "#1E293B",
+    "On Primary": "#FFFFFF",
+    "Secondary": "#334155",
+    "On Secondary": "#FFFFFF",
+    "Accent": "#2563EB",
+    "On Accent": "#FFFFFF",
+    "Background": "#F8FAFC",
+    "Foreground": "#0F172A",
+    "Card": "#FFFFFF",
+    "Card Foreground": "#0F172A",
+    "Muted": "#F1F2F3",
+    "Muted Foreground": "#475569",
+    "Border": "#E4E5E7",
+    "Destructive": "#DC2626",
+    "On Destructive": "#FFFFFF",
+    "Ring": "#1E293B",
+    "Notes": "Document grey + scan blue"
+  },
+  "reasoning": {
+    "No": "109",
+    "UI_Category": "Scanner & Document Manager",
+    "Recommended_Pattern": "Feature-Rich Showcase + Demo",
+    "Style_Priority": "Minimalism & Swiss Style + Flat Design",
+    "Color_Mood": "Clean white + camera viewfinder accent + file-type color coding",
+    "Typography_Mood": "Professional + Clean hierarchy",
+    "Key_Effects": "Color shift hover + Fast 150ms transitions + No shadows",
+    "Decision_Rules": "{\"if_ux_focused\":[\"constraint:prioritize-clarity\"],\"if_mobile\":[\"constraint:optimize-touch-targets\"]}",
+    "Anti_Patterns": "Excessive decoration + Complex shadows + 3D effects",
+    "Severity": "HIGH",
+    "Reasoning": "",
+    "Confidence": ""
+  },
+  "landing_pattern": {
+    "No": "3",
+    "Pattern Name": "Product Demo + Features",
+    "Keywords": "demo, product-demo, features, showcase, interactive, interactive-product-demo, interactive product demo",
+    "Section Order": "Hero > Product video/mockup (center) > Feature breakdown per section > Comparison (optional) > CTA",
+    "Primary CTA Placement": "Video center + CTA right/bottom",
+    "Color Strategy": "Video surround: Brand color overlay. Features: Icon color #0080FF. Text: Dark #222",
+    "Recommended Effects": "Video play button pulse, feature scroll reveals, demo interaction highlights",
+    "Conversion Optimization": "Use an interactive demo only when it explains value better than static media. Provide captions, transcript, visible play/pause controls, and a non-video fallback; do not autoplay under reduced motion. Pause media when offscreen or hidden and keep the final product state available as static content.",
+    "Pattern ID": "product-demo-features",
+    "Aliases": "Conversion-Optimized + Demo|Feature-Rich Showcase + Demo|Feature-Rich Showcase + Interactive Demo|Interactive Demo + Feature-Rich|Interactive Demo + Minimal|Interactive Product Demo|Interactive Product Demo + Minimal|Interactive Product Demo + Social Proof|Interactive Product Demo + Storytelling|Minimal & Direct + Demo|Social Proof-Focused + Demo"
+  }
+}

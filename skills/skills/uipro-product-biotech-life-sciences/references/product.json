@@ -1,0 +1,49 @@
+{
+  "product": {
+    "No": "82",
+    "Product Type": "Biotech / Life Sciences",
+    "Keywords": "biotech, biology, science",
+    "Primary Style Recommendation": "Glassmorphism + Biomimetic / Organic 2.0",
+    "Secondary Styles": "Minimalism & Swiss Style , Organic Biophilic",
+    "Landing Page Pattern": "Storytelling-Driven + Research",
+    "Dashboard Style (if applicable)": "Data-Dense + Predictive",
+    "Color Palette Focus": "Sterile White + DNA Blue + Life Green",
+    "Key Considerations": "Data accuracy. Cleanliness. Complex data viz."
+  },
+  "palette": {
+    "No": "82",
+    "Product Type": "Biotech / Life Sciences",
+    "Primary": "#0EA5E9",
+    "On Primary": "#0F172A",
+    "Secondary": "#0284C7",
+    "On Secondary": "#000000",
+    "Accent": "#059669",
+    "On Accent": "#000000",
+    "Background": "#F0F9FF",
+    "Foreground": "#0C4A6E",
+    "Card": "#FFFFFF",
+    "Card Foreground": "#0C4A6E",
+    "Muted": "#E8F2F8",
+    "Muted Foreground": "#475569",
+    "Border": "#BAE6FD",
+    "Destructive": "#DC2626",
+    "On Destructive": "#FFFFFF",
+    "Ring": "#000000",
+    "Notes": "DNA blue + life green [Accent adjusted from #10B981]"
+  },
+  "reasoning": {
+    "No": "82",
+    "UI_Category": "Biotech / Life Sciences",
+    "Recommended_Pattern": "Storytelling + Data",
+    "Style_Priority": "Glassmorphism + Biomimetic / Organic 2.0",
+    "Color_Mood": "Sterile White + DNA Blue + Life Green",
+    "Typography_Mood": "Scientific + Clear typography",
+    "Key_Effects": "Data visualization + Research reveals",
+    "Decision_Rules": "{\"must_have\":[\"constraint:data-accuracy\",\"constraint:clean-aesthetic\"]}",
+    "Anti_Patterns": "Cluttered data + Poor credibility",
+    "Severity": "HIGH",
+    "Reasoning": "",
+    "Confidence": ""
+  },
+  "landing_pattern": null
+}

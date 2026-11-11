@@ -11,5 +11,12 @@
     "access": "write",
     "commands": ["annotation.*", "page.list", "page.select", "select.set", "view.zoomSelection", "node.get", "doc.list"]
   },
-  "commands": [{ "id": "panel", "label": "Remark…" }]
+  "commands": [
+    { "id": "panel", "label": "Remark…" },
+    {
+      "id": "language",
+      "label": "Language…",
+      "params": [{ "name": "lang", "label": "Language · Язык", "type": "select", "options": ["en", "ru"], "default": "en" }]
+    }
+  ]
 }

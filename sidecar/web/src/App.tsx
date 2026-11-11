@@ -1,4 +1,5 @@
 // The window: the top bar, then the chat, the remarks, the settings or the skill library.
+import {t} from "./i18n";
 import {useEffect} from "react";
 import {closeMenu, handoff, newChat, onKey, remarkOrder, toast} from "./actions";
 import {api} from "./api";
@@ -44,11 +45,11 @@ export function App() {
 // T: what the keys do for the selected remark, and the way back to the chat
 function RemarkKeys({s}: {s: State}) {
   const {order} = remarkOrder(s), r = order[Math.min(s.R.active, Math.max(order.length - 1, 0))];
-  const pairs: [string, string][] = [["↑↓", "выбрать"], ...(r?.status === "open" ? [["↵", "исправить"]] as [string, string][]
-    : r?.status === "question" ? [[`1–${Math.min(r.options.length, 9) || 1}`, "ответить"]] as [string, string][]
-    : r?.status === "review" ? [["A", "принять"], ["R", "вернуть"]] as [string, string][] : []), ["Esc", "к чату"]];
+  const pairs: [string, string][] = [["↑↓", t("выбрать")], ...(r?.status === "open" ? [["↵", t("исправить")]] as [string, string][]
+    : r?.status === "question" ? [[`1–${Math.min(r.options.length, 9) || 1}`, t("ответить")]] as [string, string][]
+    : r?.status === "review" ? [["A", t("принять")], ["R", t("вернуть")]] as [string, string][] : []), ["Esc", t("к чату")]];
   return <div className="rfoot" id="rfoot">{order.length ? pairs.map(([k, v]) => [<kbd key={k}>{k}</kbd>, <span key={k + v} className="caption">{v}</span>])
-    : [<kbd key="e">Esc</kbd>, <span key="c" className="caption">к чату</span>]}</div>;
+    : [<kbd key="e">Esc</kbd>, <span key="c" className="caption">{t("к чату")}</span>]}</div>;
 }
 
 // The file on a quiet first line, the chat on the second; the whole width up to «+» opens the chats.
@@ -56,17 +57,17 @@ function TopBar({s}: {s: State}) {
   const rv = remarksView(s), n = waiting(s).length + answered(s).length;
   return (
     <div className="top" id="top">
-      <button className={`chats${s.menu === "chats" ? " open" : ""}`} id="chatsBtn" title="Чаты и замечания файла"
+      <button className={`chats${s.menu === "chats" ? " open" : ""}`} id="chatsBtn" title={t("Чаты и замечания файла")}
         onClick={(e) => { e.stopPropagation(); set({menu: s.menu === "chats" ? null : "chats", slash: null, mention: null}); }}>
         <span className="lines">
-          <small id="docName">{s.S.doc.name ? s.S.doc.name + (s.S.doc.path ? "" : " · не сохранён") : "FigCraft не открыт"}</small>
-          <b id="chatTitle">{rv ? "Замечания" : s.chat ? s.chat.title : "Новый чат"}</b>
+          <small id="docName">{s.S.doc.name ? s.S.doc.name + (s.S.doc.path ? "" : t(" · не сохранён")) : t("FigCraft не открыт")}</small>
+          <b id="chatTitle">{rv ? t("Замечания") : s.chat ? s.chat.title : t("Новый чат")}</b>
         </span>
-        <span className="wait" id="badge" title={`${n} ждёт ответа`} hidden={!n || rv}>{n}</span>
+        <span className="wait" id="badge" title={t("{n} ждёт ответа", {n})} hidden={!n || rv}>{n}</span>
         <Icon n="chevron" className="chev" />
       </button>
-      <button className="btn primary" id="fixAll" hidden={!rv || !s.R.list.some((r) => r.status === "open")} onClick={() => handoff()}>Исправить все</button>
-      <button className="iconbtn" id="newBtn" title={`Новый чат — ${shortcut("N")}`} aria-label="Новый чат" hidden={rv} onClick={newChat}><Icon n="plus" /></button>
+      <button className="btn primary" id="fixAll" hidden={!rv || !s.R.list.some((r) => r.status === "open")} onClick={() => handoff()}>{t("Исправить все")}</button>
+      <button className="iconbtn" id="newBtn" title={t("Новый чат — {0}", {0: shortcut("N")})} aria-label={t("Новый чат")} hidden={rv} onClick={newChat}><Icon n="plus" /></button>
     </div>
   );
 }
@@ -76,13 +77,13 @@ function Banner({s}: {s: State}) {
   if (s.settingsOpen) return null;
   const elsewhere = new Set(s.S.running.filter((r) => r.file && r.file !== s.S.doc.path).map((r) => r.file)).size;
   const b = (tone: string, title: string, text: string) => <div className={`banner ${tone}`}><i /><div><b>{title}</b><span>{text}</span></div></div>;
-  if (s.S.stale || s.S.doc.error) return b("danger", "FigCraft не отвечает", "Окно свёрнуто, на другом рабочем столе или запущено без --control 7979. Агенты ждут, пока окно видно.");
-  if (s.S.doc.name && !s.S.doc.path) return b("warn", "Сохраните файл", "Чаты хранятся рядом с файлом — у несохранённого их негде держать.");
-  if (elsewhere) return b("info", `Агенты работают ещё в ${plural(elsewhere, ["файле", "файлах", "файлах"])}`, "Откройте файл в FigCraft, чтобы увидеть чат. Когда закончат — придёт уведомление.");
+  if (s.S.stale || s.S.doc.error) return b("danger", t("FigCraft не отвечает"), t("Окно свёрнуто, на другом рабочем столе или запущено без --control 7979. Агенты ждут, пока окно видно."));
+  if (s.S.doc.name && !s.S.doc.path) return b("warn", t("Сохраните файл"), t("Чаты хранятся рядом с файлом — у несохранённого их негде держать."));
+  if (elsewhere) return b("info", t("Агенты работают ещё в {0}", {0: plural(elsewhere, ["файле", "файлах", "файлах"])}), t("Откройте файл в FigCraft, чтобы увидеть чат. Когда закончат — придёт уведомление."));
   const up = s.S.update;
-  if (up) return <div className="banner info" data-update={up.version}><i /><div><b>Доступна версия {up.version}</b>
-    <span>{up.auto ? "Скачается и установится, приложение перезапустится." : "Скачайте её на странице релиза."}</span>
+  if (up) return <div className="banner info" data-update={up.version}><i /><div><b>{t("Доступна версия {version}", {version: up.version})}</b>
+    <span>{up.auto ? t("Скачается и установится, приложение перезапустится.") : t("Скачайте её на странице релиза.")}</span>
     <div className="row"><button className="btn" data-update-install onClick={() => api("/api/update", {}).catch((e) => toast(e.message))}>
-      {up.auto ? "Обновить" : "Открыть релиз"}</button></div></div></div>;
+      {up.auto ? t("Обновить") : t("Открыть релиз")}</button></div></div></div>;
   return null;
 }

@@ -35,9 +35,14 @@ ArchitecturesInstallIn64BitMode=x64compatible
 Name: "ru"; MessagesFile: "compiler:Languages\Russian.isl"
 Name: "en"; MessagesFile: "compiler:Default.isl"
 
+[CustomMessages]
+; Inno picks the language the system's interface is in, as the app does
+ru.StartAtLogin=Запускать при входе в систему
+en.StartAtLogin=Start at login
+
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"
-Name: "startup"; Description: "Запускать при входе в систему"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
+Name: "startup"; Description: "{cm:StartAtLogin}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
 
 [InstallDelete]
 ; an update replaces the code and the runtime whole, so removed files don't linger; chats and settings live elsewhere
@@ -63,7 +68,7 @@ Name: "{userstartup}\FigCraft Review"; Filename: "{app}\python\pythonw.exe"; Par
 Root: HKCU; Subkey: "Environment"; ValueType: expandsz; ValueName: "Path"; ValueData: "{olddata};{app}\bin"; Check: NeedsAddPath(ExpandConstant('{app}\bin'))
 
 [Run]
-Filename: "{app}\python\pythonw.exe"; Parameters: """{app}\app\sidecar\app.py"""; WorkingDir: "{app}"; Description: "Запустить FigCraft Review"; Flags: postinstall nowait skipifsilent
+Filename: "{app}\python\pythonw.exe"; Parameters: """{app}\app\sidecar\app.py"""; WorkingDir: "{app}"; Description: "{cm:LaunchProgram,FigCraft Review}"; Flags: postinstall nowait skipifsilent
 
 [UninstallRun]
 Filename: "{app}\python\python.exe"; Parameters: """{app}\app\sidecar\app.py"" --quit"; Flags: runhidden waituntilterminated; RunOnceId: "StopApp"

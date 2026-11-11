@@ -1,0 +1,60 @@
+{
+  "product": {
+    "No": "41",
+    "Product Type": "Insurance Platform",
+    "Keywords": "insurance, platform",
+    "Primary Style Recommendation": "Minimalism & Swiss Style + Flat Design",
+    "Secondary Styles": "Accessible & Ethical , Minimalism & Swiss Style",
+    "Landing Page Pattern": "Conversion-Optimized + Trust",
+    "Dashboard Style (if applicable)": "Claims Analytics Dashboard",
+    "Color Palette Focus": "Trust Blue (#0066CC) + Green (security) + Neutral",
+    "Key Considerations": "Quote calculator. Policy comparison. Claims process. Trust signals. Clear pricing. Security badges."
+  },
+  "palette": {
+    "No": "41",
+    "Product Type": "Insurance Platform",
+    "Primary": "#0369A1",
+    "On Primary": "#FFFFFF",
+    "Secondary": "#0EA5E9",
+    "On Secondary": "#0F172A",
+    "Accent": "#16A34A",
+    "On Accent": "#000000",
+    "Background": "#F0F9FF",
+    "Foreground": "#0C4A6E",
+    "Card": "#FFFFFF",
+    "Card Foreground": "#0C4A6E",
+    "Muted": "#E7EFF5",
+    "Muted Foreground": "#475569",
+    "Border": "#BAE6FD",
+    "Destructive": "#DC2626",
+    "On Destructive": "#FFFFFF",
+    "Ring": "#0369A1",
+    "Notes": "Security blue + protected green [Accent adjusted from #22C55E]"
+  },
+  "reasoning": {
+    "No": "41",
+    "UI_Category": "Insurance Platform",
+    "Recommended_Pattern": "Conversion + Trust",
+    "Style_Priority": "Accessible & Ethical + Flat Design",
+    "Color_Mood": "Trust Blue (#0066CC) + Green + Neutral",
+    "Typography_Mood": "Clear + Professional typography",
+    "Key_Effects": "Quote calculator animations + Policy comparison",
+    "Decision_Rules": "{\"must_have\":[\"constraint:quote-calculator\",\"constraint:policy-comparison\"]}",
+    "Anti_Patterns": "Confusing pricing + No trust signals + AI purple/pink gradients",
+    "Severity": "HIGH",
+    "Reasoning": "",
+    "Confidence": ""
+  },
+  "landing_pattern": {
+    "No": "33",
+    "Pattern Name": "Trust & Authority + Conversion",
+    "Keywords": "trust & authority, trust, authority, conversion, credibility, enterprise, carousel accessibility, keyboard accessible carousel, pause auto rotation, reduced motion final state",
+    "Section Order": "Hero (mission/credibility) > Proof (logos, certs, stats) > Solution overview > Clear CTA path",
+    "Primary CTA Placement": "Contact Sales / Get Quote (primary) + Nav",
+    "Color Strategy": "Navy/Grey corporate. Trust blue. Accent for CTA only.",
+    "Recommended Effects": "Logo carousel, stat counters, testimonial strip",
+    "Conversion Optimization": "Security badges. Case studies. Transparent pricing. Low-friction form. Provide pause/stop and stop the logo carousel on focus, hover, and reduced motion. Previous/next controls provide the keyboard equivalent; pause offscreen/hidden and render a static logo set under reduced motion.",
+    "Pattern ID": "trust-authority-conversion",
+    "Aliases": "Conversion + Trust|Conversion-Optimized + Trust|Data + Trust|Feature-Rich Showcase + Trust|Hero-Centric + Trust|Social Proof-Focused + Trust|Storytelling + Trust|Trust & Authority|Trust & Authority + Accessible|Trust & Authority + Conversion-Optimized|Trust & Authority + Feature|Trust & Authority + Feature-Rich|Trust & Authority + Minimal|Trust & Authority + Social Proof"
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "product": {
+    "No": "67",
+    "Product Type": "Magazine/Blog",
+    "Keywords": "articles, blog, content, magazine, posts, writing",
+    "Primary Style Recommendation": "Swiss Modernism 2.0 + Motion-Driven",
+    "Secondary Styles": "Minimalism & Swiss Style , Aurora UI",
+    "Landing Page Pattern": "Storytelling-Driven + Hero-Centric",
+    "Dashboard Style (if applicable)": "Content Analytics",
+    "Color Palette Focus": "Editorial colors + Brand primary + Clean white",
+    "Key Considerations": "Article showcase. Category navigation. Author profiles. Newsletter signup. Related content. Typography-focused."
+  },
+  "palette": {
+    "No": "67",
+    "Product Type": "Magazine/Blog",
+    "Primary": "#18181B",
+    "On Primary": "#FFFFFF",
+    "Secondary": "#3F3F46",
+    "On Secondary": "#FFFFFF",
+    "Accent": "#EC4899",
+    "On Accent": "#000000",
+    "Background": "#FAFAFA",
+    "Foreground": "#09090B",
+    "Card": "#FFFFFF",
+    "Card Foreground": "#09090B",
+    "Muted": "#E8ECF0",
+    "Muted Foreground": "#475569",
+    "Border": "#E4E4E7",
+    "Destructive": "#DC2626",
+    "On Destructive": "#FFFFFF",
+    "Ring": "#18181B",
+    "Notes": "Editorial black + accent pink"
+  },
+  "reasoning": {
+    "No": "67",
+    "UI_Category": "Magazine/Blog",
+    "Recommended_Pattern": "Storytelling + Hero-Centric",
+    "Style_Priority": "Swiss Modernism 2.0 + Motion-Driven",
+    "Color_Mood": "Editorial colors + Brand + Clean white",
+    "Typography_Mood": "Editorial + Elegant typography",
+    "Key_Effects": "Article transitions + Category reveals",
+    "Decision_Rules": "{\"must_have\":[\"constraint:article-showcase\",\"constraint:newsletter-signup\"]}",
+    "Anti_Patterns": "Poor typography + Slow loading",
+    "Severity": "HIGH",
+    "Reasoning": "",
+    "Confidence": ""
+  },
+  "landing_pattern": {
+    "No": "10",
+    "Pattern Name": "Scroll-Triggered Storytelling",
+    "Keywords": "storytelling, scroll, narrative, story, immersive",
+    "Section Order": "Intro hook > Chapter 1 (problem) > Chapter 2 (journey) > Chapter 3 (solution) > Climax CTA",
+    "Primary CTA Placement": "End of each chapter (mini) + Final climax CTA",
+    "Color Strategy": "Progressive reveal. Each chapter has distinct color. Building intensity.",
+    "Recommended Effects": "ScrollTrigger animations, parallax layers, progressive disclosure, chapter transitions",
+    "Conversion Optimization": "Keep the narrative understandable without scroll-driven effects. Use progress indicator. Mobile: simplify animations. Keep DOM reading order complete; disable parallax and scroll-scrub under reduced motion. Pause scroll animation when offscreen or hidden and render each chapter in its final readable state under reduced motion.",
+    "Pattern ID": "scroll-triggered-storytelling",
+    "Aliases": "Storytelling + Data|Storytelling + Feature-Rich|Storytelling + Hero-Centric|Storytelling-Driven|Storytelling-Driven + Feature-Rich|Storytelling-Driven + Hero|Storytelling-Driven + Hero-Centric"
+  }
+}

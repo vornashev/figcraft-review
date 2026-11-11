@@ -1,0 +1,60 @@
+{
+  "product": {
+    "No": "189",
+    "Product Type": "Survey / Form Builder",
+    "Keywords": "survey, form-builder, questionnaire, typeform, survey-monkey, poll, feedback-form, multi-step-form, nps-survey, logic-jump",
+    "Primary Style Recommendation": "Minimalism & Swiss Style + Micro-interactions",
+    "Secondary Styles": "Claymorphism , Flat Design",
+    "Landing Page Pattern": "Interactive Product Demo",
+    "Dashboard Style (if applicable)": "Response Analytics Dashboard",
+    "Color Palette Focus": "Clean white + question accent + progress green + submit blue",
+    "Key Considerations": "Drag-drop form builder. Question type library. Conditional logic visualizer. Theme picker. Response dashboard with charts. Export CSV. Share link/QR/embed."
+  },
+  "palette": {
+    "No": "189",
+    "Product Type": "Survey / Form Builder",
+    "Primary": "#0D9488",
+    "On Primary": "#000000",
+    "Secondary": "#2DD4BF",
+    "On Secondary": "#0F172A",
+    "Accent": "#D97706",
+    "On Accent": "#000000",
+    "Background": "#F0FDFA",
+    "Foreground": "#134E4A",
+    "Card": "#FFFFFF",
+    "Card Foreground": "#134E4A",
+    "Muted": "#E8F1F4",
+    "Muted Foreground": "#475569",
+    "Border": "#5EEAD4",
+    "Destructive": "#DC2626",
+    "On Destructive": "#FFFFFF",
+    "Ring": "#0D9488",
+    "Notes": "Question teal + progress green + submit blue"
+  },
+  "reasoning": {
+    "No": "189",
+    "UI_Category": "Survey / Form Builder",
+    "Recommended_Pattern": "Product Demo + Features",
+    "Style_Priority": "Minimalism & Swiss Style + Micro-interactions",
+    "Color_Mood": "Clean white + question accent + progress green + submit blue",
+    "Typography_Mood": "Clear + Form-first typography",
+    "Key_Effects": "Conditional-logic flow + progress animation",
+    "Decision_Rules": "{\"must_have\":[\"constraint:drag-drop-builder\",\"constraint:question-library\",\"constraint:conditional-logic\",\"constraint:theme-picker\",\"constraint:response-dashboard\"],\"if_ux_focused\":[\"constraint:add-progress-animation\"],\"if_mobile\":[\"constraint:optimize-touch-targets\"]}",
+    "Anti_Patterns": "Static forms + hidden conditional logic + weak progress cues",
+    "Severity": "HIGH",
+    "Reasoning": "form builders need visible logic, easy composition, and response clarity",
+    "Confidence": "0.92"
+  },
+  "landing_pattern": {
+    "No": "3",
+    "Pattern Name": "Product Demo + Features",
+    "Keywords": "demo, product-demo, features, showcase, interactive, interactive-product-demo, interactive product demo",
+    "Section Order": "Hero > Product video/mockup (center) > Feature breakdown per section > Comparison (optional) > CTA",
+    "Primary CTA Placement": "Video center + CTA right/bottom",
+    "Color Strategy": "Video surround: Brand color overlay. Features: Icon color #0080FF. Text: Dark #222",
+    "Recommended Effects": "Video play button pulse, feature scroll reveals, demo interaction highlights",
+    "Conversion Optimization": "Use an interactive demo only when it explains value better than static media. Provide captions, transcript, visible play/pause controls, and a non-video fallback; do not autoplay under reduced motion. Pause media when offscreen or hidden and keep the final product state available as static content.",
+    "Pattern ID": "product-demo-features",
+    "Aliases": "Conversion-Optimized + Demo|Feature-Rich Showcase + Demo|Feature-Rich Showcase + Interactive Demo|Interactive Demo + Feature-Rich|Interactive Demo + Minimal|Interactive Product Demo|Interactive Product Demo + Minimal|Interactive Product Demo + Social Proof|Interactive Product Demo + Storytelling|Minimal & Direct + Demo|Social Proof-Focused + Demo"
+  }
+}

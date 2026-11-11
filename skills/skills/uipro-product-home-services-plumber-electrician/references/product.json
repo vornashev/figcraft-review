@@ -1,0 +1,60 @@
+{
+  "product": {
+    "No": "55",
+    "Product Type": "Home Services (Plumber/Electrician)",
+    "Keywords": "plumber, electrician, hvac, handyman, repair, maintenance, home, emergency, leak, wiring, inspection, licensed",
+    "Primary Style Recommendation": "Flat Design + Accessible & Ethical",
+    "Secondary Styles": "Minimalism & Swiss Style , Accessible & Ethical",
+    "Landing Page Pattern": "Conversion-Optimized + Trust",
+    "Dashboard Style (if applicable)": "Service Analytics",
+    "Color Palette Focus": "Trust Blue + Safety Orange + Professional grey",
+    "Key Considerations": "Service list. Emergency contact. Booking. Price transparency. Certifications. Local trust signals."
+  },
+  "palette": {
+    "No": "55",
+    "Product Type": "Home Services (Plumber/Electrician)",
+    "Primary": "#1E40AF",
+    "On Primary": "#FFFFFF",
+    "Secondary": "#3B82F6",
+    "On Secondary": "#000000",
+    "Accent": "#EA580C",
+    "On Accent": "#000000",
+    "Background": "#EFF6FF",
+    "Foreground": "#1E3A8A",
+    "Card": "#FFFFFF",
+    "Card Foreground": "#1E3A8A",
+    "Muted": "#E9EEF6",
+    "Muted Foreground": "#475569",
+    "Border": "#BFDBFE",
+    "Destructive": "#DC2626",
+    "On Destructive": "#FFFFFF",
+    "Ring": "#1E40AF",
+    "Notes": "Professional blue + urgent orange [Accent adjusted from #F97316]"
+  },
+  "reasoning": {
+    "No": "55",
+    "UI_Category": "Home Services (Plumber/Electrician)",
+    "Recommended_Pattern": "Conversion-Optimized + Trust",
+    "Style_Priority": "Flat Design + Accessible & Ethical",
+    "Color_Mood": "Trust Blue + Safety Orange + Grey",
+    "Typography_Mood": "Professional + Clear typography",
+    "Key_Effects": "Emergency contact highlight + Service menu animations",
+    "Decision_Rules": "{\"must_have\":[\"constraint:emergency-contact\",\"constraint:certifications-display\"]}",
+    "Anti_Patterns": "Hidden contact info + No certifications",
+    "Severity": "HIGH",
+    "Reasoning": "",
+    "Confidence": ""
+  },
+  "landing_pattern": {
+    "No": "33",
+    "Pattern Name": "Trust & Authority + Conversion",
+    "Keywords": "trust & authority, trust, authority, conversion, credibility, enterprise, carousel accessibility, keyboard accessible carousel, pause auto rotation, reduced motion final state",
+    "Section Order": "Hero (mission/credibility) > Proof (logos, certs, stats) > Solution overview > Clear CTA path",
+    "Primary CTA Placement": "Contact Sales / Get Quote (primary) + Nav",
+    "Color Strategy": "Navy/Grey corporate. Trust blue. Accent for CTA only.",
+    "Recommended Effects": "Logo carousel, stat counters, testimonial strip",
+    "Conversion Optimization": "Security badges. Case studies. Transparent pricing. Low-friction form. Provide pause/stop and stop the logo carousel on focus, hover, and reduced motion. Previous/next controls provide the keyboard equivalent; pause offscreen/hidden and render a static logo set under reduced motion.",
+    "Pattern ID": "trust-authority-conversion",
+    "Aliases": "Conversion + Trust|Conversion-Optimized + Trust|Data + Trust|Feature-Rich Showcase + Trust|Hero-Centric + Trust|Social Proof-Focused + Trust|Storytelling + Trust|Trust & Authority|Trust & Authority + Accessible|Trust & Authority + Conversion-Optimized|Trust & Authority + Feature|Trust & Authority + Feature-Rich|Trust & Authority + Minimal|Trust & Authority + Social Proof"
+  }
+}

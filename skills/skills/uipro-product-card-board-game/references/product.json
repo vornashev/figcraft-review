@@ -1,0 +1,60 @@
+{
+  "product": {
+    "No": "122",
+    "Product Type": "Card & Board Game",
+    "Keywords": "card, board, chess, checkers, poker, strategy, turn-based, multiplayer, classic, tabletop",
+    "Primary Style Recommendation": "3D & Hyperrealism + Flat Design",
+    "Secondary Styles": "Motion-Driven , Dark Mode (OLED)",
+    "Landing Page Pattern": "Feature-Rich Showcase",
+    "Dashboard Style (if applicable)": "N/A - Game focused",
+    "Color Palette Focus": "Game-theme felt green + dark wood + card back patterns",
+    "Key Considerations": "Real-time or async multiplayer. Game state sync. Tutorial mode. Match history. ELO rating system."
+  },
+  "palette": {
+    "No": "122",
+    "Product Type": "Card & Board Game",
+    "Primary": "#15803D",
+    "On Primary": "#FFFFFF",
+    "Secondary": "#166534",
+    "On Secondary": "#FFFFFF",
+    "Accent": "#D97706",
+    "On Accent": "#000000",
+    "Background": "#0F172A",
+    "Foreground": "#FFFFFF",
+    "Card": "#192134",
+    "Card Foreground": "#FFFFFF",
+    "Muted": "#0F1F2B",
+    "Muted Foreground": "#94A3B8",
+    "Border": "rgba(255,255,255,0.08)",
+    "Destructive": "#DC2626",
+    "On Destructive": "#FFFFFF",
+    "Ring": "#15803D",
+    "Notes": "Felt green + gold on dark"
+  },
+  "reasoning": {
+    "No": "122",
+    "UI_Category": "Card & Board Game",
+    "Recommended_Pattern": "Feature-Rich Showcase",
+    "Style_Priority": "3D & Hyperrealism + Flat Design",
+    "Color_Mood": "Game-theme felt green + dark wood + card back patterns",
+    "Typography_Mood": "Bold + Clean + Sans-serif",
+    "Key_Effects": "Color shift hover + Fast 150ms transitions + No shadows",
+    "Decision_Rules": "{\"if_ux_focused\":[\"constraint:prioritize-clarity\"],\"if_mobile\":[\"constraint:optimize-touch-targets\"]}",
+    "Anti_Patterns": "Complex shadows + 3D effects",
+    "Severity": "HIGH",
+    "Reasoning": "",
+    "Confidence": ""
+  },
+  "landing_pattern": {
+    "No": "31",
+    "Pattern Name": "Feature-Rich Showcase",
+    "Keywords": "feature-rich, feature-rich showcase, features, showcase, product showcase",
+    "Section Order": "Hero (value prop) > Feature grid/cards (4-6) > Use cases or benefits > Social proof or logos > CTA",
+    "Primary CTA Placement": "Hero (sticky) + After features + Bottom",
+    "Color Strategy": "Brand primary + card bg #FAFAFA. Feature icons accent. CTA contrasting.",
+    "Recommended Effects": "Feature card hover lift, scroll reveal, icon micro-interactions",
+    "Conversion Optimization": "Clear feature hierarchy. One key message per card. Strong CTA repetition.",
+    "Pattern ID": "feature-rich-showcase",
+    "Aliases": "Feature-Rich + Data|Showcase + Feature-Rich"
+  }
+}

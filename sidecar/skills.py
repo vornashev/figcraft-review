@@ -22,6 +22,8 @@ import shutil
 import time
 from urllib.parse import urlencode, urlsplit
 
+from texts import register, tr
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 GROUPS = ("base", "style", "system", "library", "platform", "quality", "task", "other")
 EXCLUSIVE = {"system"}  # design systems are exclusive; themes can be combined
@@ -43,6 +45,7 @@ REFERENCE = {
     "replicate": "Задачные скиллы с референсом ({names}) — реплика: воспроизведи композицию и визуальное направление "
                  "картинки-референса по их инструкциям; контент и бренд — дизайнера.",
 }
+register(globals(), ("SOURCES", "REFERENCE"))  # their English: prompts_en.py
 
 
 def personal_dir():
@@ -142,6 +145,25 @@ def read_skill(folder, source):
 
 
 _cache = {}
+_read = {}  # (folder, source) → (mtimes of SKILL.md and references.json, skill): a rescan re-reads only what changed
+
+
+def _mtime(path):
+    try:
+        return os.stat(path).st_mtime_ns
+    except OSError:
+        return None
+
+
+def read_cached(folder, source):
+    key = (folder, source)
+    stamp = (_mtime(os.path.join(folder, "SKILL.md")), _mtime(os.path.join(folder, "references.json")))
+    hit = _read.get(key)
+    if hit and hit[0] == stamp:
+        return hit[1]
+    s = read_skill(folder, source)
+    _read[key] = (stamp, s)
+    return s
 
 
 def catalog(file=None, ttl=3.0):
@@ -157,7 +179,7 @@ def catalog(file=None, ttl=3.0):
         for d in sorted(os.listdir(root)):
             folder = os.path.join(root, d)
             if os.path.isfile(os.path.join(folder, "SKILL.md")):
-                s = read_skill(folder, source)
+                s = read_cached(folder, source)
                 if s and s["name"] not in seen:
                     seen[s["name"]] = s
     out = sorted(seen.values(), key=lambda s: (GROUPS.index(s["group"]), s["title"].lower()))
@@ -207,23 +229,23 @@ def prompt(cat, picked, sent, auto=True, reference="checklist"):
     new = [s for s, _ in picked if s["name"] not in sent["names"]]
     old = [s for s, _ in picked if s["name"] in sent["names"]]
     if new:
-        parts.append("Скиллы к этому ходу — следуй им. Файлы, на которые они ссылаются, лежат рядом с SKILL.md:")
+        parts.append(tr("Скиллы к этому ходу — следуй им. Файлы, на которые они ссылаются, лежат рядом с SKILL.md:"))
         for s in new:
             parts.append(f"<skill name=\"{s['name']}\" path=\"{s['path']}\">\n{body(s)}\n</skill>")
         sent["names"] = sent["names"] + [s["name"] for s in new]
     if old:
-        parts.append("Продолжай следовать скиллам: " + ", ".join(s["title"] for s in old) + ".")
+        parts.append(tr("Продолжай следовать скиллам: ") + ", ".join(s["title"] for s in old) + ".")
     have = {s["name"] for s, _ in picked} | set(sent["names"])  # chosen now, or their text is in the session already
     rest = [s for s in cat if s["mode"] == "auto" and s["name"] not in have] if auto else []
     index = auto_index(rest)
     if index and index != sent.get("index"):
-        parts.append("Ещё скиллы: если задача о теме одного из них, открой его SKILL.md и следуй ему.\n" + index)
+        parts.append(tr("Ещё скиллы: если задача о теме одного из них, открой его SKILL.md и следуй ему.\n") + index)
     sent["index"] = index
     tasks = [s["name"] for s, _ in picked if referenced(s)]
     if not tasks and any(referenced(s) for s in rest) and sent.get("reference") != reference:
-        tasks = ["из списка"]
+        tasks = [tr("из списка")]
     if tasks:
-        parts.append(SOURCES + " " + REFERENCE[reference].format(names=", ".join(tasks)))
+        parts.append(tr(SOURCES) + " " + tr(REFERENCE[reference]).format(names=", ".join(tasks)))
         sent["reference"] = reference
     return "\n\n".join(parts)
 
@@ -235,7 +257,7 @@ def auto_index(rest):
     for s in rest:
         folders.setdefault(os.path.dirname(os.path.dirname(s["path"])), []).append(s)
     for folder, items in folders.items():
-        out.append(f"{folder}/<имя>/SKILL.md:")
+        out.append(f"{folder}/<{tr('имя')}>/SKILL.md:")
         out += [f"- {s['name']} — {s['summary']}" for s in items if not s.get("origin")]
         kits = {}
         for s in items:
@@ -270,14 +292,15 @@ def styles_index(cat, query="", group=None, limit=40):
         hay = " ".join(str(s.get(k) or "") for k in ("name", "title", "summary", "description", "origin", "category", "style"))
         if all(w in hay.lower() for w in words):
             found.append(s)
-    found.sort(key=lambda s: STYLE_GROUPS.index(s["group"]))
+    # a match in the name first: «stripe» finds Stripe before the brands that merely have stripes
+    found.sort(key=lambda s: (not all(w in f"{s['name']} {s['title']}".lower() for w in words), STYLE_GROUPS.index(s["group"])))
     return found[:limit], len(found)
 
 
 def style_line(s):
     """One entry of the list: name — title · group · origin · platform · summary · colours · font."""
     p = s.get("preview") or {}
-    kind = {"system": "дизайн-система", "library": "библиотека компонентов"}.get(s["group"], "стиль")
+    kind = {"system": tr("дизайн-система"), "library": tr("библиотека компонентов")}.get(s["group"], tr("стиль"))
     bits = [s["title"], kind, s.get("origin") or s["source"],
             s.get("style"), s["summary"], " ".join(p.get("colors") or []), p.get("font")]
     return f"- {s['name']} — " + " · ".join(str(b) for b in bits if b)
@@ -288,7 +311,7 @@ def style_text(s):
     refs = references(s)
     images = ", ".join(os.path.join(s["dir"], i["file"]) for i in refs["images"][:6])
     return (f"<skill name=\"{s['name']}\" path=\"{s['path']}\">\n{body(s)}\n</skill>"
-            + (f"\nКартинки-референсы: {images}" if images else ""))
+            + (tr("\nКартинки-референсы: {images}", images=images) if images else ""))
 
 
 def details(skill):
@@ -314,7 +337,7 @@ def image_path(skill, file):
     folder = os.path.realpath(skill["dir"])
     path = os.path.realpath(os.path.join(folder, file))
     if not path.startswith(folder + os.sep) or os.path.splitext(path)[1].lower() not in IMAGE_TYPES or not os.path.isfile(path):
-        raise ValueError("Картинка навыка не найдена")
+        raise ValueError(tr("Картинка навыка не найдена"))
     return path
 
 
@@ -335,7 +358,7 @@ def references(skill):
             image_path(skill, entry["file"])
         except (ValueError, OSError):
             continue
-        images.append({"file": entry["file"], "label": str(entry.get("label") or "Превью")[:120],
+        images.append({"file": entry["file"], "label": str(entry.get("label") or tr("Превью"))[:120],
                        "url": "/api/skill-image?" + urlencode({"name": skill["name"], "file": entry["file"]})})
     for entry in (data["links"][:20] if isinstance(data.get("links"), list) else []):
         if not isinstance(entry, dict) or not isinstance(entry.get("url"), str):
@@ -352,7 +375,7 @@ def references(skill):
 
 def reference_image(skill, file):
     if file not in {i["file"] for i in references(skill)["images"]}:
-        raise ValueError("Картинка навыка не найдена")
+        raise ValueError(tr("Картинка навыка не найдена"))
     path = image_path(skill, file)
     with open(path, "rb") as f:
         return f.read(), IMAGE_TYPES[os.path.splitext(path)[1].lower()]
@@ -363,27 +386,27 @@ def import_folder(folder):
     folder = os.path.realpath(os.path.expanduser(folder))
     skill = read_skill(folder, "mine")
     if not skill:
-        raise ValueError("В папке не найден SKILL.md")
+        raise ValueError(tr("В папке не найден SKILL.md"))
     name = os.path.basename(folder)
     if name.startswith(".") or not re.fullmatch(r"[\w.-]+", name):
-        raise ValueError("Название папки должно состоять из букв, цифр, точек и дефисов")
+        raise ValueError(tr("Название папки должно состоять из букв, цифр, точек и дефисов"))
     total, count = 0, 0
     for root, dirs, files in os.walk(folder, followlinks=False):
         for f in dirs + files:
             if os.path.islink(os.path.join(root, f)):
-                raise ValueError("Для добавления выберите папку без символических ссылок")
+                raise ValueError(tr("Для добавления выберите папку без символических ссылок"))
         for f in files:
             total += os.path.getsize(os.path.join(root, f))
             count += 1
         if total > 32 * 1024 * 1024 or count > 1000:
-            raise ValueError("Скилл больше 32 МБ или содержит больше 1000 файлов")
+            raise ValueError(tr("Скилл больше 32 МБ или содержит больше 1000 файлов"))
     target = personal_dir()
     os.makedirs(target, exist_ok=True)
     dest = os.path.join(target, name)
     if os.path.exists(dest):
-        raise ValueError("Скилл с такой папкой уже есть в моих скиллах")
+        raise ValueError(tr("Скилл с такой папкой уже есть в моих скиллах"))
     if os.path.commonpath([folder, dest]) == folder:
-        raise ValueError("Папка назначения находится внутри выбранного скилла")
+        raise ValueError(tr("Папка назначения находится внутри выбранного скилла"))
     os.mkdir(dest)  # exclusive: a concurrent import cannot replace an existing skill
     try:
         shutil.copytree(folder, dest, dirs_exist_ok=True)

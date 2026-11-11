@@ -1,0 +1,60 @@
+{
+  "product": {
+    "No": "105",
+    "Product Type": "Invoice & Billing Tool",
+    "Keywords": "invoice, billing, payment, receipt, freelance, estimate, quote, accounting",
+    "Primary Style Recommendation": "Minimalism & Swiss Style + Flat Design",
+    "Secondary Styles": "Swiss Modernism 2.0 , Accessible & Ethical",
+    "Landing Page Pattern": "Conversion-Optimized + Trust",
+    "Dashboard Style (if applicable)": "Financial Dashboard",
+    "Color Palette Focus": "Professional navy + paid green + overdue red + neutral grey",
+    "Key Considerations": "Invoice template with line items. Tax/discount calculation. Status badges (Draft/Sent/Paid/Overdue). PDF export + share. Payment link generation. Client address book. Recurring invoices."
+  },
+  "palette": {
+    "No": "105",
+    "Product Type": "Invoice & Billing Tool",
+    "Primary": "#1E3A5F",
+    "On Primary": "#FFFFFF",
+    "Secondary": "#2563EB",
+    "On Secondary": "#FFFFFF",
+    "Accent": "#059669",
+    "On Accent": "#000000",
+    "Background": "#F8FAFC",
+    "Foreground": "#0F172A",
+    "Card": "#FFFFFF",
+    "Card Foreground": "#0F172A",
+    "Muted": "#F1F3F5",
+    "Muted Foreground": "#475569",
+    "Border": "#E4E7EB",
+    "Destructive": "#DC2626",
+    "On Destructive": "#FFFFFF",
+    "Ring": "#1E3A5F",
+    "Notes": "Navy professional + paid green"
+  },
+  "reasoning": {
+    "No": "105",
+    "UI_Category": "Invoice & Billing Tool",
+    "Recommended_Pattern": "Conversion-Optimized + Trust",
+    "Style_Priority": "Minimalism & Swiss Style + Flat Design",
+    "Color_Mood": "Professional navy + paid green + overdue red + neutral grey",
+    "Typography_Mood": "Professional + Clean hierarchy",
+    "Key_Effects": "Color shift hover + Fast 150ms transitions + No shadows",
+    "Decision_Rules": "{\"if_conversion_focused\":[\"constraint:add-urgency-colors\"]}",
+    "Anti_Patterns": "Excessive decoration + Complex shadows + 3D effects",
+    "Severity": "HIGH",
+    "Reasoning": "",
+    "Confidence": ""
+  },
+  "landing_pattern": {
+    "No": "33",
+    "Pattern Name": "Trust & Authority + Conversion",
+    "Keywords": "trust & authority, trust, authority, conversion, credibility, enterprise, carousel accessibility, keyboard accessible carousel, pause auto rotation, reduced motion final state",
+    "Section Order": "Hero (mission/credibility) > Proof (logos, certs, stats) > Solution overview > Clear CTA path",
+    "Primary CTA Placement": "Contact Sales / Get Quote (primary) + Nav",
+    "Color Strategy": "Navy/Grey corporate. Trust blue. Accent for CTA only.",
+    "Recommended Effects": "Logo carousel, stat counters, testimonial strip",
+    "Conversion Optimization": "Security badges. Case studies. Transparent pricing. Low-friction form. Provide pause/stop and stop the logo carousel on focus, hover, and reduced motion. Previous/next controls provide the keyboard equivalent; pause offscreen/hidden and render a static logo set under reduced motion.",
+    "Pattern ID": "trust-authority-conversion",
+    "Aliases": "Conversion + Trust|Conversion-Optimized + Trust|Data + Trust|Feature-Rich Showcase + Trust|Hero-Centric + Trust|Social Proof-Focused + Trust|Storytelling + Trust|Trust & Authority|Trust & Authority + Accessible|Trust & Authority + Conversion-Optimized|Trust & Authority + Feature|Trust & Authority + Feature-Rich|Trust & Authority + Minimal|Trust & Authority + Social Proof"
+  }
+}

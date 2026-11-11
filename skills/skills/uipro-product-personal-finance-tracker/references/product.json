@@ -1,0 +1,60 @@
+{
+  "product": {
+    "No": "91",
+    "Product Type": "Personal Finance Tracker",
+    "Keywords": "budget, expense, money, finance, spending, savings, tracker, personal, wallet",
+    "Primary Style Recommendation": "Glassmorphism + Dark Mode (OLED)",
+    "Secondary Styles": "Minimalism & Swiss Style , Flat Design",
+    "Landing Page Pattern": "Interactive Product Demo",
+    "Dashboard Style (if applicable)": "Financial Dashboard",
+    "Color Palette Focus": "Calm blue + success green + alert red + chart accents",
+    "Key Considerations": "Category pie/donut charts. Monthly trend lines. Budget progress bars. Transaction list with swipe actions. Receipt camera. Currency formatting. Recurring entries."
+  },
+  "palette": {
+    "No": "91",
+    "Product Type": "Personal Finance Tracker",
+    "Primary": "#1E40AF",
+    "On Primary": "#FFFFFF",
+    "Secondary": "#3B82F6",
+    "On Secondary": "#000000",
+    "Accent": "#059669",
+    "On Accent": "#000000",
+    "Background": "#0F172A",
+    "Foreground": "#FFFFFF",
+    "Card": "#192134",
+    "Card Foreground": "#FFFFFF",
+    "Muted": "#101A34",
+    "Muted Foreground": "#94A3B8",
+    "Border": "rgba(255,255,255,0.08)",
+    "Destructive": "#DC2626",
+    "On Destructive": "#FFFFFF",
+    "Ring": "#FFFFFF",
+    "Notes": "Trust blue + profit green on dark"
+  },
+  "reasoning": {
+    "No": "91",
+    "UI_Category": "Personal Finance Tracker",
+    "Recommended_Pattern": "Interactive Product Demo",
+    "Style_Priority": "Glassmorphism + Dark Mode (OLED)",
+    "Color_Mood": "Calm blue + success green + alert red + chart accents",
+    "Typography_Mood": "Modern + Clear hierarchy",
+    "Key_Effects": "Backdrop blur (10-20px) + Translucent overlays",
+    "Decision_Rules": "{\"if_light_mode_needed\":[\"constraint:provide-theme-toggle\"],\"if_low_performance\":[\"style:flat-design\"]}",
+    "Anti_Patterns": "Pure white backgrounds",
+    "Severity": "HIGH",
+    "Reasoning": "",
+    "Confidence": ""
+  },
+  "landing_pattern": {
+    "No": "3",
+    "Pattern Name": "Product Demo + Features",
+    "Keywords": "demo, product-demo, features, showcase, interactive, interactive-product-demo, interactive product demo",
+    "Section Order": "Hero > Product video/mockup (center) > Feature breakdown per section > Comparison (optional) > CTA",
+    "Primary CTA Placement": "Video center + CTA right/bottom",
+    "Color Strategy": "Video surround: Brand color overlay. Features: Icon color #0080FF. Text: Dark #222",
+    "Recommended Effects": "Video play button pulse, feature scroll reveals, demo interaction highlights",
+    "Conversion Optimization": "Use an interactive demo only when it explains value better than static media. Provide captions, transcript, visible play/pause controls, and a non-video fallback; do not autoplay under reduced motion. Pause media when offscreen or hidden and keep the final product state available as static content.",
+    "Pattern ID": "product-demo-features",
+    "Aliases": "Conversion-Optimized + Demo|Feature-Rich Showcase + Demo|Feature-Rich Showcase + Interactive Demo|Interactive Demo + Feature-Rich|Interactive Demo + Minimal|Interactive Product Demo|Interactive Product Demo + Minimal|Interactive Product Demo + Social Proof|Interactive Product Demo + Storytelling|Minimal & Direct + Demo|Social Proof-Focused + Demo"
+  }
+}

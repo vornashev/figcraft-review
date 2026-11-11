@@ -1,0 +1,60 @@
+{
+  "product": {
+    "No": "117",
+    "Product Type": "Alarm & World Clock",
+    "Keywords": "alarm, clock, world, timezone, timer, wake, sleep, schedule, reminder, bedtime",
+    "Primary Style Recommendation": "Dark Mode (OLED) + Minimalism & Swiss Style",
+    "Secondary Styles": "Neumorphism , Flat Design",
+    "Landing Page Pattern": "Minimal & Direct",
+    "Dashboard Style (if applicable)": "N/A - Utility focused",
+    "Color Palette Focus": "Deep dark + ambient glow accent + timezone gradient",
+    "Key Considerations": "Gentle wake (gradual volume). Timezone visualizer. Sleep tracking integration. Smart alarm skip. Bedtime mode."
+  },
+  "palette": {
+    "No": "117",
+    "Product Type": "Alarm & World Clock",
+    "Primary": "#D97706",
+    "On Primary": "#000000",
+    "Secondary": "#F59E0B",
+    "On Secondary": "#0F172A",
+    "Accent": "#6366F1",
+    "On Accent": "#000000",
+    "Background": "#0F172A",
+    "Foreground": "#FFFFFF",
+    "Card": "#192134",
+    "Card Foreground": "#FFFFFF",
+    "Muted": "#1F1E27",
+    "Muted Foreground": "#94A3B8",
+    "Border": "rgba(255,255,255,0.08)",
+    "Destructive": "#DC2626",
+    "On Destructive": "#FFFFFF",
+    "Ring": "#D97706",
+    "Notes": "Time amber + night indigo on dark"
+  },
+  "reasoning": {
+    "No": "117",
+    "UI_Category": "Alarm & World Clock",
+    "Recommended_Pattern": "Minimal & Direct",
+    "Style_Priority": "Dark Mode (OLED) + Minimalism & Swiss Style",
+    "Color_Mood": "Deep dark + ambient glow accent + timezone gradient",
+    "Typography_Mood": "Professional + Clean hierarchy",
+    "Key_Effects": "Subtle glow + Neon accents + High contrast",
+    "Decision_Rules": "{\"if_light_mode_needed\":[\"constraint:provide-theme-toggle\"]}",
+    "Anti_Patterns": "Excessive decoration + Pure white backgrounds",
+    "Severity": "HIGH",
+    "Reasoning": "",
+    "Confidence": ""
+  },
+  "landing_pattern": {
+    "No": "4",
+    "Pattern Name": "Minimal Single Column",
+    "Keywords": "minimal, simple, direct, minimal & direct, minimal-direct, single-column, clean",
+    "Section Order": "Hero headline > Short description > Benefit bullets (3 max) > CTA > Footer",
+    "Primary CTA Placement": "Center, large CTA button",
+    "Color Strategy": "Minimalist: Brand + white #FFFFFF + accent. Verify CTA label text against its button fill at 4.5:1 minimum; use 7:1 only for an explicit AAA normal-text target.",
+    "Recommended Effects": "Minimal hover effects. Smooth scroll. CTA scale on hover (subtle)",
+    "Conversion Optimization": "Single CTA focus. Large typography. Lots of whitespace. No nav clutter. Mobile-first.",
+    "Pattern ID": "minimal-single-column",
+    "Aliases": "Minimal & Direct"
+  }
+}

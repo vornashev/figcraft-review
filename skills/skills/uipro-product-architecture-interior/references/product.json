@@ -1,0 +1,49 @@
+{
+  "product": {
+    "No": "84",
+    "Product Type": "Architecture / Interior",
+    "Keywords": "architecture, design, interior",
+    "Primary Style Recommendation": "Exaggerated Minimalism + 3D & Hyperrealism",
+    "Secondary Styles": "Swiss Modernism 2.0 , Parallax Storytelling",
+    "Landing Page Pattern": "Portfolio Grid + Visuals",
+    "Dashboard Style (if applicable)": "Project Management + Gallery",
+    "Color Palette Focus": "Monochrome + Gold Accent + High Imagery",
+    "Key Considerations": "High-res images. Typography. Space."
+  },
+  "palette": {
+    "No": "84",
+    "Product Type": "Architecture / Interior",
+    "Primary": "#171717",
+    "On Primary": "#FFFFFF",
+    "Secondary": "#404040",
+    "On Secondary": "#FFFFFF",
+    "Accent": "#A16207",
+    "On Accent": "#FFFFFF",
+    "Background": "#FFFFFF",
+    "Foreground": "#171717",
+    "Card": "#FFFFFF",
+    "Card Foreground": "#171717",
+    "Muted": "#E8ECF0",
+    "Muted Foreground": "#475569",
+    "Border": "#E5E5E5",
+    "Destructive": "#DC2626",
+    "On Destructive": "#FFFFFF",
+    "Ring": "#171717",
+    "Notes": "Minimal black + accent gold [Accent adjusted from #D4AF37]"
+  },
+  "reasoning": {
+    "No": "84",
+    "UI_Category": "Architecture / Interior",
+    "Recommended_Pattern": "Portfolio + Hero-Centric",
+    "Style_Priority": "Exaggerated Minimalism + 3D & Hyperrealism",
+    "Color_Mood": "Monochrome + Gold Accent + High Imagery",
+    "Typography_Mood": "Architectural + Elegant typography",
+    "Key_Effects": "Project gallery + Blueprint reveals",
+    "Decision_Rules": "{\"must_have\":[\"constraint:high-res-images\",\"constraint:project-portfolio\"]}",
+    "Anti_Patterns": "Poor imagery + Cluttered layout",
+    "Severity": "HIGH",
+    "Reasoning": "",
+    "Confidence": ""
+  },
+  "landing_pattern": null
+}

@@ -1,0 +1,49 @@
+{
+  "product": {
+    "No": "172",
+    "Product Type": "Conference / Symposium Landing Page",
+    "Keywords": "conference, symposium, summit, cfp, call-for-papers, speaker-lineup, registration, venue, proceedings, keynote, track",
+    "Primary Style Recommendation": "Swiss Modernism 2.0 + Minimalism & Swiss Style",
+    "Secondary Styles": "Editorial Grid / Magazine , Accessible & Ethical",
+    "Landing Page Pattern": "Hero + Agenda + CFP",
+    "Dashboard Style (if applicable)": "N/A - Event focused",
+    "Color Palette Focus": "Academic navy + track color chips + gold keynote + neutral white",
+    "Key Considerations": "Speaker grid. Multi-track agenda. CFP deadline countdown. Venue map. Sponsor tiers. Early-bird pricing. Proceedings download."
+  },
+  "palette": {
+    "No": "172",
+    "Product Type": "Conference / Symposium Landing Page",
+    "Primary": "#1E3A5F",
+    "On Primary": "#FFFFFF",
+    "Secondary": "#2563EB",
+    "On Secondary": "#FFFFFF",
+    "Accent": "#A16207",
+    "On Accent": "#FFFFFF",
+    "Background": "#F8FAFC",
+    "Foreground": "#0F172A",
+    "Card": "#FFFFFF",
+    "Card Foreground": "#0F172A",
+    "Muted": "#E9EEF5",
+    "Muted Foreground": "#475569",
+    "Border": "#CBD5E1",
+    "Destructive": "#DC2626",
+    "On Destructive": "#FFFFFF",
+    "Ring": "#1E3A5F",
+    "Notes": "Academic navy + gold keynote + track chips"
+  },
+  "reasoning": {
+    "No": "172",
+    "UI_Category": "Conference / Symposium Landing Page",
+    "Recommended_Pattern": "Event/Conference Landing",
+    "Style_Priority": "Swiss Modernism 2.0 + Accessible & Ethical",
+    "Color_Mood": "Academic navy + track color chips + gold keynote + neutral white",
+    "Typography_Mood": "Academic + Hierarchical typography",
+    "Key_Effects": "Speaker grid + agenda reveal",
+    "Decision_Rules": "{\"must_have\":[\"constraint:speaker-grid\",\"constraint:multi-track-agenda\",\"constraint:cfp-countdown\",\"constraint:venue-map\",\"constraint:sponsor-tiers\"],\"if_trust_needed\":[\"constraint:prioritize-clarity\"],\"if_conversion_focused\":[\"constraint:add-urgency-colors\"]}",
+    "Anti_Patterns": "Ornate design + unclear schedule + hidden speaker info",
+    "Severity": "MEDIUM",
+    "Reasoning": "event pages need strong credibility, schedule clarity, and deadline pressure",
+    "Confidence": "0.90"
+  },
+  "landing_pattern": null
+}

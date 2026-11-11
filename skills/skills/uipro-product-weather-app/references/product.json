@@ -1,0 +1,60 @@
+{
+  "product": {
+    "No": "99",
+    "Product Type": "Weather App",
+    "Keywords": "weather, forecast, temperature, climate, rain, sun, location, humidity",
+    "Primary Style Recommendation": "Glassmorphism + Aurora UI",
+    "Secondary Styles": "Motion-Driven , Minimalism & Swiss Style",
+    "Landing Page Pattern": "Hero-Centric Design",
+    "Dashboard Style (if applicable)": "N/A - Utility focused",
+    "Color Palette Focus": "Atmospheric gradients (sky blue → sunset → storm grey) + temp scale",
+    "Key Considerations": "Location auto-detect. Hourly horizontal scroll + daily/weekly list. Animated weather icons. Air quality index. UV/wind/humidity chips. Radar map overlay. Widget-friendly layout."
+  },
+  "palette": {
+    "No": "99",
+    "Product Type": "Weather App",
+    "Primary": "#0284C7",
+    "On Primary": "#000000",
+    "Secondary": "#0EA5E9",
+    "On Secondary": "#000000",
+    "Accent": "#F59E0B",
+    "On Accent": "#0F172A",
+    "Background": "#F0F9FF",
+    "Foreground": "#0F172A",
+    "Card": "#FFFFFF",
+    "Card Foreground": "#0F172A",
+    "Muted": "#EFF7FB",
+    "Muted Foreground": "#475569",
+    "Border": "#E0F0F8",
+    "Destructive": "#DC2626",
+    "On Destructive": "#FFFFFF",
+    "Ring": "#0284C7",
+    "Notes": "Sky blue + sun amber"
+  },
+  "reasoning": {
+    "No": "99",
+    "UI_Category": "Weather App",
+    "Recommended_Pattern": "Hero-Centric Design",
+    "Style_Priority": "Glassmorphism + Aurora UI",
+    "Color_Mood": "Atmospheric gradients (sky blue → sunset → storm grey) + temp scale",
+    "Typography_Mood": "Modern + Clear hierarchy",
+    "Key_Effects": "Backdrop blur (10-20px) + Translucent overlays",
+    "Decision_Rules": "{\"if_low_performance\":[\"style:flat-design\"]}",
+    "Anti_Patterns": "Inconsistent styling + Poor contrast ratios",
+    "Severity": "HIGH",
+    "Reasoning": "",
+    "Confidence": ""
+  },
+  "landing_pattern": {
+    "No": "32",
+    "Pattern Name": "Hero-Centric Design",
+    "Keywords": "hero-centric, hero-centric design, hero-first, hero above fold",
+    "Section Order": "Full-bleed Hero (headline + visual) > Single value prop strip > Key benefit or proof > Primary CTA",
+    "Primary CTA Placement": "Hero dominant (center/bottom) + Sticky nav CTA",
+    "Color Strategy": "Hero: High-impact visual. Minimal text. Verify CTA label text against the button fill at 4.5:1 minimum; use 7:1 only for an explicit AAA normal-text target.",
+    "Recommended Effects": "Hero parallax or video, CTA pulse on scroll, minimal chrome",
+    "Conversion Optimization": "One primary CTA. Let the hero dominate the initial viewport without hiding the next content cue. Use a static hero and non-pulsing CTA when reduced motion is requested; provide video controls. Pause hero media offscreen/hidden and keep the final hero message and CTA static under reduced motion.",
+    "Pattern ID": "hero-centric-design",
+    "Aliases": "Feature-Rich Showcase + Hero-Centric|Hero-Centric + Feature-Rich|Hero-Centric Design + Feature-Rich"
+  }
+}

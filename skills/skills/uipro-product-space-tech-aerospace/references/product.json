@@ -1,0 +1,49 @@
+{
+  "product": {
+    "No": "83",
+    "Product Type": "Space Tech / Aerospace",
+    "Keywords": "aerospace, space, tech",
+    "Primary Style Recommendation": "HUD / Sci-Fi FUI + Dark Mode (OLED)",
+    "Secondary Styles": "Glassmorphism , 3D & Hyperrealism",
+    "Landing Page Pattern": "Immersive Experience + Hero",
+    "Dashboard Style (if applicable)": "Real-Time Monitoring + 3D",
+    "Color Palette Focus": "Deep Space Black + Star White + Metallic",
+    "Key Considerations": "High-tech feel. Precision. Telemetry data."
+  },
+  "palette": {
+    "No": "83",
+    "Product Type": "Space Tech / Aerospace",
+    "Primary": "#F8FAFC",
+    "On Primary": "#0F172A",
+    "Secondary": "#94A3B8",
+    "On Secondary": "#0F172A",
+    "Accent": "#3B82F6",
+    "On Accent": "#000000",
+    "Background": "#0B0B10",
+    "Foreground": "#F8FAFC",
+    "Card": "#1E1E23",
+    "Card Foreground": "#F8FAFC",
+    "Muted": "#232328",
+    "Muted Foreground": "#94A3B8",
+    "Border": "#1E293B",
+    "Destructive": "#EF4444",
+    "On Destructive": "#000000",
+    "Ring": "#F8FAFC",
+    "Notes": "Star white + launch blue"
+  },
+  "reasoning": {
+    "No": "83",
+    "UI_Category": "Space Tech / Aerospace",
+    "Recommended_Pattern": "Immersive + Feature-Rich",
+    "Style_Priority": "HUD / Sci-Fi FUI + Dark Mode (OLED)",
+    "Color_Mood": "Deep Space Black + Star White + Metallic",
+    "Typography_Mood": "Futuristic + Precise typography",
+    "Key_Effects": "Telemetry animations + 3D renders",
+    "Decision_Rules": "{\"must_have\":[\"constraint:high-tech-feel\",\"constraint:precision-data\"]}",
+    "Anti_Patterns": "Generic design + No immersion",
+    "Severity": "HIGH",
+    "Reasoning": "",
+    "Confidence": ""
+  },
+  "landing_pattern": null
+}

@@ -1,0 +1,49 @@
+{
+  "product": {
+    "No": "171",
+    "Product Type": "Classifieds / Buy-Sell",
+    "Keywords": "classifieds, buy-sell, craigslist, secondhand, marketplace-listing, for-sale, trade, flea-market, thrift, resell",
+    "Primary Style Recommendation": "Flat Design + Vibrant & Block-based",
+    "Secondary Styles": "Minimalism & Swiss Style , Bento Box Grid",
+    "Landing Page Pattern": "Filter-Heavy Grid + Map",
+    "Dashboard Style (if applicable)": "N/A - Listing focused",
+    "Color Palette Focus": "Neutral bg + price green + category chips + verified seller badge",
+    "Key Considerations": "Category tree. Photo-first listing cards. Price negotiation. Location radius filter. Saved searches. Seller reputation. Flag/report."
+  },
+  "palette": {
+    "No": "171",
+    "Product Type": "Classifieds / Buy-Sell",
+    "Primary": "#2563EB",
+    "On Primary": "#FFFFFF",
+    "Secondary": "#3B82F6",
+    "On Secondary": "#000000",
+    "Accent": "#16A34A",
+    "On Accent": "#000000",
+    "Background": "#EFF6FF",
+    "Foreground": "#1E40AF",
+    "Card": "#FFFFFF",
+    "Card Foreground": "#1E40AF",
+    "Muted": "#E9EFF8",
+    "Muted Foreground": "#475569",
+    "Border": "#BFDBFE",
+    "Destructive": "#DC2626",
+    "On Destructive": "#FFFFFF",
+    "Ring": "#2563EB",
+    "Notes": "Listing blue + price green + seller badge"
+  },
+  "reasoning": {
+    "No": "171",
+    "UI_Category": "Classifieds / Buy-Sell",
+    "Recommended_Pattern": "Marketplace / Directory",
+    "Style_Priority": "Flat Design + Bento Box Grid",
+    "Color_Mood": "Neutral bg + price green + category chips + verified seller badge",
+    "Typography_Mood": "Scan-friendly + Marketplace typography",
+    "Key_Effects": "Photo-first cards + map/list toggle",
+    "Decision_Rules": "{\"must_have\":[\"constraint:photo-first-cards\",\"constraint:multi-filter-sidebar\",\"constraint:price-negotiation\",\"constraint:location-radius\",\"constraint:seller-reputation\"],\"if_discovery_focused\":[\"constraint:prioritize-clarity\"],\"if_mobile\":[\"constraint:optimize-touch-targets\"]}",
+    "Anti_Patterns": "No trust cues + text-heavy pages + hidden filters",
+    "Severity": "HIGH",
+    "Reasoning": "resale discovery depends on trust, proximity, and fast comparison of nearby inventory",
+    "Confidence": "0.93"
+  },
+  "landing_pattern": null
+}

@@ -1,0 +1,49 @@
+{
+  "product": {
+    "No": "44",
+    "Product Type": "Non-profit/Charity",
+    "Keywords": "charity, non, profit",
+    "Primary Style Recommendation": "Accessible & Ethical + Organic Biophilic",
+    "Secondary Styles": "Minimalism & Swiss Style , Editorial Grid / Magazine",
+    "Landing Page Pattern": "Storytelling-Driven + Trust",
+    "Dashboard Style (if applicable)": "Donation Analytics Dashboard",
+    "Color Palette Focus": "Cause-related colors + Trust + Warm",
+    "Key Considerations": "Impact stories. Donation flow. Transparency reports. Volunteer signup. Event calendar. Emotional connection."
+  },
+  "palette": {
+    "No": "44",
+    "Product Type": "Non-profit/Charity",
+    "Primary": "#0891B2",
+    "On Primary": "#000000",
+    "Secondary": "#22D3EE",
+    "On Secondary": "#0F172A",
+    "Accent": "#EA580C",
+    "On Accent": "#000000",
+    "Background": "#ECFEFF",
+    "Foreground": "#164E63",
+    "Card": "#FFFFFF",
+    "Card Foreground": "#164E63",
+    "Muted": "#E8F1F6",
+    "Muted Foreground": "#475569",
+    "Border": "#A5F3FC",
+    "Destructive": "#DC2626",
+    "On Destructive": "#FFFFFF",
+    "Ring": "#0891B2",
+    "Notes": "Compassion blue + action orange [Accent adjusted from #F97316]"
+  },
+  "reasoning": {
+    "No": "44",
+    "UI_Category": "Non-profit/Charity",
+    "Recommended_Pattern": "Storytelling + Trust",
+    "Style_Priority": "Accessible & Ethical + Organic Biophilic",
+    "Color_Mood": "Cause-related colors + Trust + Warm",
+    "Typography_Mood": "Heartfelt + Readable typography",
+    "Key_Effects": "Impact counter animations + Story reveals",
+    "Decision_Rules": "{\"must_have\":[\"constraint:impact-stories\",\"constraint:donation-transparency\"]}",
+    "Anti_Patterns": "No impact data + Hidden financials",
+    "Severity": "HIGH",
+    "Reasoning": "",
+    "Confidence": ""
+  },
+  "landing_pattern": null
+}

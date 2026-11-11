@@ -1,0 +1,60 @@
+{
+  "product": {
+    "No": "148",
+    "Product Type": "Anonymous Community / Confession",
+    "Keywords": "anonymous, community, confess, whisper, secret, vent, share, safe, private, social, yikyak",
+    "Primary Style Recommendation": "Dark Mode (OLED) + Minimalism & Swiss Style",
+    "Secondary Styles": "Glassmorphism , Soft UI Evolution",
+    "Landing Page Pattern": "Social Proof-Focused + Feature-Rich",
+    "Dashboard Style (if applicable)": "User Behavior Analytics",
+    "Color Palette Focus": "Dark protective + subtle gradient + upvote green + empathy warm accent",
+    "Key Considerations": "Anonymous posting with moderation. Safety reporting. Reaction system. Trending topics. Mental health resources link."
+  },
+  "palette": {
+    "No": "148",
+    "Product Type": "Anonymous Community / Confession",
+    "Primary": "#475569",
+    "On Primary": "#FFFFFF",
+    "Secondary": "#334155",
+    "On Secondary": "#FFFFFF",
+    "Accent": "#0891B2",
+    "On Accent": "#000000",
+    "Background": "#0F172A",
+    "Foreground": "#FFFFFF",
+    "Card": "#192134",
+    "Card Foreground": "#FFFFFF",
+    "Muted": "#131B2F",
+    "Muted Foreground": "#94A3B8",
+    "Border": "rgba(255,255,255,0.08)",
+    "Destructive": "#DC2626",
+    "On Destructive": "#FFFFFF",
+    "Ring": "#FFFFFF",
+    "Notes": "Protective grey + subtle teal on dark"
+  },
+  "reasoning": {
+    "No": "148",
+    "UI_Category": "Anonymous Community / Confession",
+    "Recommended_Pattern": "Social Proof-Focused + Feature-Rich",
+    "Style_Priority": "Dark Mode (OLED) + Minimalism & Swiss Style",
+    "Color_Mood": "Dark protective + subtle gradient + upvote green + empathy warm accent",
+    "Typography_Mood": "Professional + Clean hierarchy",
+    "Key_Effects": "Subtle glow + Neon accents + High contrast",
+    "Decision_Rules": "{\"if_light_mode_needed\":[\"constraint:provide-theme-toggle\"],\"if_trust_needed\":[\"constraint:add-testimonials\"]}",
+    "Anti_Patterns": "Excessive decoration + Pure white backgrounds",
+    "Severity": "HIGH",
+    "Reasoning": "",
+    "Confidence": ""
+  },
+  "landing_pattern": {
+    "No": "2",
+    "Pattern Name": "Hero + Testimonials + CTA",
+    "Keywords": "hero, testimonials, social-proof, social-proof-focused, social proof focused, trust, reviews, cta, carousel accessibility, keyboard accessible carousel, pause auto rotation, reduced motion final state",
+    "Section Order": "Hero > Problem statement > Solution overview > Testimonials carousel > CTA",
+    "Primary CTA Placement": "Hero (sticky) + Post-testimonials",
+    "Color Strategy": "Hero: Brand color. Testimonials: Light bg #F5F5F5. Quotes: Italic, muted color #666. CTA: Vibrant",
+    "Recommended Effects": "Testimonial carousel slide animations, quote marks animations, avatar fade-in",
+    "Conversion Optimization": "Social proof before CTA. Use a concise set of verified testimonials with photo, name, and role. CTA after social proof. Provide previous/next and pause controls; stop rotation on focus, hover, and reduced motion; announce slide position. Previous/next buttons and keyboard controls must expose every slide without dragging.",
+    "Pattern ID": "hero-testimonials-cta",
+    "Aliases": "Conversion-Optimized + Social Proof|Feature-Rich + Social Proof|Feature-Rich Showcase + Social Proof|Hero-Centric + Social Proof|Minimal & Direct + Social Proof|Social Proof + Conversion|Social Proof + Feature-Rich|Social Proof-Focused|Social Proof-Focused + Conversion|Social Proof-Focused + Feature-Rich|Storytelling + Social Proof|Storytelling-Driven + Social Proof"
+  }
+}

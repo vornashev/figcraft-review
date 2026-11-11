@@ -1,0 +1,49 @@
+{
+  "product": {
+    "No": "32",
+    "Product Type": "Beauty/Spa/Wellness Service",
+    "Keywords": "spa, beauty, salon, wellness, treatment, relaxation, massage, skincare, facial, aesthetic, self-care, pamper",
+    "Primary Style Recommendation": "Soft UI Evolution + Neumorphism",
+    "Secondary Styles": "Glassmorphism , Minimalism & Swiss Style",
+    "Landing Page Pattern": "Hero-Centric Design + Social Proof",
+    "Dashboard Style (if applicable)": "User Behavior Analytics",
+    "Color Palette Focus": "Soft pastels (Pink #FFB6C1 Sage #90EE90) + Cream + Gold accents",
+    "Key Considerations": "Calming aesthetic. Booking system. Service menu. Before/after gallery. Testimonials. Relaxing imagery."
+  },
+  "palette": {
+    "No": "32",
+    "Product Type": "Beauty/Spa/Wellness Service",
+    "Primary": "#EC4899",
+    "On Primary": "#000000",
+    "Secondary": "#F9A8D4",
+    "On Secondary": "#0F172A",
+    "Accent": "#8B5CF6",
+    "On Accent": "#000000",
+    "Background": "#FDF2F8",
+    "Foreground": "#831843",
+    "Card": "#FFFFFF",
+    "Card Foreground": "#831843",
+    "Muted": "#F1EEF5",
+    "Muted Foreground": "#475569",
+    "Border": "#FBCFE8",
+    "Destructive": "#DC2626",
+    "On Destructive": "#FFFFFF",
+    "Ring": "#EC4899",
+    "Notes": "Soft pink + lavender luxury"
+  },
+  "reasoning": {
+    "No": "32",
+    "UI_Category": "Beauty/Spa/Wellness Service",
+    "Recommended_Pattern": "Hero-Centric + Social Proof",
+    "Style_Priority": "Soft UI Evolution + Neumorphism",
+    "Color_Mood": "Soft pastels (Pink Sage Cream) + Gold accents",
+    "Typography_Mood": "Elegant + Calming typography",
+    "Key_Effects": "Soft shadows + Smooth transitions (200-300ms) + Gentle hover",
+    "Decision_Rules": "{\"must_have\":[\"constraint:booking-system\",\"constraint:before-after-gallery\"],\"if_luxury\":[\"constraint:add-gold-accents\"]}",
+    "Anti_Patterns": "Bright neon colors + Harsh animations + Dark mode",
+    "Severity": "HIGH",
+    "Reasoning": "",
+    "Confidence": ""
+  },
+  "landing_pattern": null
+}

@@ -1,0 +1,60 @@
+{
+  "product": {
+    "No": "50",
+    "Product Type": "Agriculture/Farm Tech",
+    "Keywords": "agriculture, farm, tech",
+    "Primary Style Recommendation": "Organic Biophilic + Flat Design",
+    "Secondary Styles": "Minimalism & Swiss Style , Accessible & Ethical",
+    "Landing Page Pattern": "Feature-Rich Showcase + Trust",
+    "Dashboard Style (if applicable)": "IoT Sensor Dashboard",
+    "Color Palette Focus": "Earth Green (#4A7C23) + Brown + Sky Blue",
+    "Key Considerations": "Crop monitoring. Weather data. IoT sensors. Yield tracking. Market prices. Sustainable imagery."
+  },
+  "palette": {
+    "No": "50",
+    "Product Type": "Agriculture/Farm Tech",
+    "Primary": "#15803D",
+    "On Primary": "#FFFFFF",
+    "Secondary": "#22C55E",
+    "On Secondary": "#0F172A",
+    "Accent": "#A16207",
+    "On Accent": "#FFFFFF",
+    "Background": "#F0FDF4",
+    "Foreground": "#14532D",
+    "Card": "#FFFFFF",
+    "Card Foreground": "#14532D",
+    "Muted": "#E8F0F1",
+    "Muted Foreground": "#475569",
+    "Border": "#BBF7D0",
+    "Destructive": "#DC2626",
+    "On Destructive": "#FFFFFF",
+    "Ring": "#15803D",
+    "Notes": "Earth green + harvest gold [Accent adjusted from #CA8A04]"
+  },
+  "reasoning": {
+    "No": "50",
+    "UI_Category": "Agriculture/Farm Tech",
+    "Recommended_Pattern": "Feature-Rich Showcase",
+    "Style_Priority": "Organic Biophilic + Flat Design",
+    "Color_Mood": "Earth Green (#4A7C23) + Brown + Sky Blue",
+    "Typography_Mood": "Clear + Informative typography",
+    "Key_Effects": "Data visualization + Weather animations",
+    "Decision_Rules": "{\"must_have\":[\"constraint:sensor-dashboard\"],\"if_crop_focused\":[\"constraint:add-health-indicators\"]}",
+    "Anti_Patterns": "Generic design + Ignored accessibility + AI purple/pink gradients",
+    "Severity": "MEDIUM",
+    "Reasoning": "",
+    "Confidence": ""
+  },
+  "landing_pattern": {
+    "No": "33",
+    "Pattern Name": "Trust & Authority + Conversion",
+    "Keywords": "trust & authority, trust, authority, conversion, credibility, enterprise, carousel accessibility, keyboard accessible carousel, pause auto rotation, reduced motion final state",
+    "Section Order": "Hero (mission/credibility) > Proof (logos, certs, stats) > Solution overview > Clear CTA path",
+    "Primary CTA Placement": "Contact Sales / Get Quote (primary) + Nav",
+    "Color Strategy": "Navy/Grey corporate. Trust blue. Accent for CTA only.",
+    "Recommended Effects": "Logo carousel, stat counters, testimonial strip",
+    "Conversion Optimization": "Security badges. Case studies. Transparent pricing. Low-friction form. Provide pause/stop and stop the logo carousel on focus, hover, and reduced motion. Previous/next controls provide the keyboard equivalent; pause offscreen/hidden and render a static logo set under reduced motion.",
+    "Pattern ID": "trust-authority-conversion",
+    "Aliases": "Conversion + Trust|Conversion-Optimized + Trust|Data + Trust|Feature-Rich Showcase + Trust|Hero-Centric + Trust|Social Proof-Focused + Trust|Storytelling + Trust|Trust & Authority|Trust & Authority + Accessible|Trust & Authority + Conversion-Optimized|Trust & Authority + Feature|Trust & Authority + Feature-Rich|Trust & Authority + Minimal|Trust & Authority + Social Proof"
+  }
+}

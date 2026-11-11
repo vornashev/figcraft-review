@@ -12,6 +12,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "agent"))
 from agents import AGENTS, changes_design, claude_accounts, layer_ids, tool_label  # noqa: E402
 import bridge  # noqa: E402
+os.environ.setdefault("FIGCRAFT_REVIEW_LANG", "ru")  # the texts below are the Russian ones
 
 
 class Parse(unittest.TestCase):
@@ -74,6 +75,26 @@ class Parse(unittest.TestCase):
             "input": 10, "output": 5, "cacheRead": 90, "cacheWrite": 0, "cost": {"total": 0.1}}}}),
             [{"kind": "usage", "input": 10, "output": 5, "cacheRead": 90, "cacheWrite": 0, "turns": 1, "context": 100}])
         self.assertEqual(p({"type": "agent_end"}), [{"kind": "done"}])
+        self.assertEqual(p({"type": "message_end", "message": {"role": "assistant", "content": [], "stopReason": "error",
+                            "errorMessage": "Upstream error from GMICloud: Upstream tool call has missing required arguments"}}),
+                         [{"kind": "done", "error": "Upstream error from GMICloud: Upstream tool call has missing required arguments"}])
+
+    def test_pi_gets_figcraft_tools_of_their_own(self):
+        import json
+        import tempfile
+        with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as f:
+            json.dump({"mcpServers": {"figcraft": {"command": "py", "args": ["bridge.py"]}}}, f)
+        try:
+            c = AGENTS["pi"].command("openrouter/m", None, f.name, "sys", "figcraft")
+            with open(f.name) as g:
+                self.assertTrue(json.load(g)["mcpServers"]["figcraft"]["directTools"])
+        finally:
+            os.unlink(f.name)
+        self.assertEqual(c[c.index("--tools") + 1], "read,grep,find,ls,mcp,figcraft_*")
+        self.assertEqual(c[c.index("--exclude-tools") + 1], "mcp__figcraft")
+        self.assertEqual(AGENTS["pi"].parse({"type": "tool_execution_start", "toolCallId": "c2", "toolName": "figcraft_set_properties",
+                                             "args": {"ids": [4], "props": {}}}),
+                         [{"kind": "step", "id": "c2", "label": "set_properties", "status": "run", "mut": True, "ids": [4]}])
 
     def test_changes(self):
         self.assertFalse(changes_design("mcp__figcraft__get_node", {"id": 3}))
@@ -119,8 +140,12 @@ class Parse(unittest.TestCase):
         self.assertEqual(y[y.index("-i") + 1], "/tmp/a.png")
 
     def test_skills_reach_every_agent_the_same_way(self):
+        import tempfile
+        mcp = os.path.join(tempfile.mkdtemp(), "m.json")
+        with open(mcp, "w") as f:
+            f.write('{"mcpServers": {"figcraft": {"command": "py", "args": []}}}')
         for a in ("claude", "pi"):
-            c = AGENTS[a].command("m", None, "/tmp/m.json", "sys", "figcraft")
+            c = AGENTS[a].command("m", None, mcp, "sys", "figcraft")
             self.assertFalse({"--plugin-dir", "--skill"} & set(c), "skills come in the prompt, not as flags")
         step = AGENTS["claude"].parse({"type": "assistant", "message": {"content": [
             {"type": "tool_use", "id": "r", "name": "Read", "input": {"file_path": "/x/skills/better-ui/SKILL.md"}}]}})[0]

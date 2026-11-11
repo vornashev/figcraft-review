@@ -1,0 +1,49 @@
+{
+  "product": {
+    "No": "34",
+    "Product Type": "Restaurant/Food Service",
+    "Keywords": "restaurant, menu, order, food, dining, reservation, delivery, cuisine, chef, table, takeaway, eatery",
+    "Primary Style Recommendation": "Vibrant & Block-based + Motion-Driven",
+    "Secondary Styles": "Claymorphism , Flat Design",
+    "Landing Page Pattern": "Hero-Centric Design + Conversion",
+    "Dashboard Style (if applicable)": "N/A - Booking focused",
+    "Color Palette Focus": "Warm colors (Orange Red Brown) + appetizing imagery",
+    "Key Considerations": "Menu display. Online ordering. Reservation system. Food photography. Location/hours prominent."
+  },
+  "palette": {
+    "No": "34",
+    "Product Type": "Restaurant/Food Service",
+    "Primary": "#DC2626",
+    "On Primary": "#FFFFFF",
+    "Secondary": "#F87171",
+    "On Secondary": "#0F172A",
+    "Accent": "#A16207",
+    "On Accent": "#FFFFFF",
+    "Background": "#FEF2F2",
+    "Foreground": "#450A0A",
+    "Card": "#FFFFFF",
+    "Card Foreground": "#450A0A",
+    "Muted": "#F0EDF1",
+    "Muted Foreground": "#475569",
+    "Border": "#FECACA",
+    "Destructive": "#DC2626",
+    "On Destructive": "#FFFFFF",
+    "Ring": "#DC2626",
+    "Notes": "Appetizing red + warm gold [Accent adjusted from #CA8A04]"
+  },
+  "reasoning": {
+    "No": "34",
+    "UI_Category": "Restaurant/Food Service",
+    "Recommended_Pattern": "Hero-Centric + Conversion",
+    "Style_Priority": "Vibrant & Block-based + Motion-Driven",
+    "Color_Mood": "Warm colors (Orange Red Brown)",
+    "Typography_Mood": "Appetizing + Clear typography",
+    "Key_Effects": "Food image reveal + Menu hover effects",
+    "Decision_Rules": "{\"must_have\":[\"constraint:high-quality-images\"],\"if_delivery\":[\"constraint:emphasize-speed\"]}",
+    "Anti_Patterns": "Low-quality imagery + Outdated hours",
+    "Severity": "HIGH",
+    "Reasoning": "",
+    "Confidence": ""
+  },
+  "landing_pattern": null
+}

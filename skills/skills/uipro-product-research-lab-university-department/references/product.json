@@ -1,0 +1,49 @@
+{
+  "product": {
+    "No": "185",
+    "Product Type": "Research Lab / University Department",
+    "Keywords": "research-lab, university-department, academic-lab, principal-investigator, lab-members, publications, research-group, pi-page",
+    "Primary Style Recommendation": "Swiss Modernism 2.0 + Minimalism & Swiss Style",
+    "Secondary Styles": "Editorial Grid / Magazine , Accessible & Ethical",
+    "Landing Page Pattern": "Overview + People + Publications",
+    "Dashboard Style (if applicable)": "N/A - Academic focused",
+    "Color Palette Focus": "Institutional navy + white + research area accent colors + serif headings",
+    "Key Considerations": "PI bio and research focus. Current members grid. Publication list with links. Open positions. Lab facilities photos. Funding acknowledgments."
+  },
+  "palette": {
+    "No": "185",
+    "Product Type": "Research Lab / University Department",
+    "Primary": "#1E3A5F",
+    "On Primary": "#FFFFFF",
+    "Secondary": "#2563EB",
+    "On Secondary": "#FFFFFF",
+    "Accent": "#A16207",
+    "On Accent": "#FFFFFF",
+    "Background": "#F8FAFC",
+    "Foreground": "#0F172A",
+    "Card": "#FFFFFF",
+    "Card Foreground": "#0F172A",
+    "Muted": "#E9EEF5",
+    "Muted Foreground": "#475569",
+    "Border": "#CBD5E1",
+    "Destructive": "#DC2626",
+    "On Destructive": "#FFFFFF",
+    "Ring": "#1E3A5F",
+    "Notes": "Institutional navy + research accent + serif headings"
+  },
+  "reasoning": {
+    "No": "185",
+    "UI_Category": "Research Lab / University Department",
+    "Recommended_Pattern": "Portfolio Grid",
+    "Style_Priority": "Swiss Modernism 2.0 + Editorial Grid / Magazine",
+    "Color_Mood": "Institutional navy + white + research-area accents + serif headings",
+    "Typography_Mood": "Academic + Clear typography",
+    "Key_Effects": "Publication cards + people grid",
+    "Decision_Rules": "{\"must_have\":[\"constraint:pi-bio\",\"constraint:member-grid\",\"constraint:publication-list\",\"constraint:open-positions\",\"constraint:funding-acknowledgments\"],\"if_content_focused\":[\"constraint:prioritize-clarity\"],\"if_trust_needed\":[\"constraint:reduce-motion\"]}",
+    "Anti_Patterns": "Low hierarchy + no publication filtering + cluttered visuals",
+    "Severity": "MEDIUM",
+    "Reasoning": "lab pages must present publications, team structure, and open opportunities with high credibility",
+    "Confidence": "0.91"
+  },
+  "landing_pattern": null
+}

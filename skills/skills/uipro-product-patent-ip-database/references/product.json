@@ -1,0 +1,49 @@
+{
+  "product": {
+    "No": "183",
+    "Product Type": "Patent / IP Database",
+    "Keywords": "patent, intellectual-property, trademark, prior-art, uspto, wipo, invention, ip-portfolio, patent-search, claims",
+    "Primary Style Recommendation": "Swiss Modernism 2.0 + Minimalism & Swiss Style",
+    "Secondary Styles": "Editorial Grid / Magazine , Data-Dense Dashboard",
+    "Landing Page Pattern": "Search-First + Results Grid",
+    "Dashboard Style (if applicable)": "N/A - Search focused",
+    "Color Palette Focus": "Formal neutral + patent type chips + status badges (granted/pending/rejected)",
+    "Key Considerations": "Full-text patent search. Classification tree. Citation graph. Prior art comparison. Patent family view. PDF download. Legal status tracker."
+  },
+  "palette": {
+    "No": "183",
+    "Product Type": "Patent / IP Database",
+    "Primary": "#475569",
+    "On Primary": "#FFFFFF",
+    "Secondary": "#64748B",
+    "On Secondary": "#FFFFFF",
+    "Accent": "#A16207",
+    "On Accent": "#FFFFFF",
+    "Background": "#F8FAFC",
+    "Foreground": "#1E293B",
+    "Card": "#FFFFFF",
+    "Card Foreground": "#1E293B",
+    "Muted": "#EAEFF3",
+    "Muted Foreground": "#475569",
+    "Border": "#E2E8F0",
+    "Destructive": "#DC2626",
+    "On Destructive": "#FFFFFF",
+    "Ring": "#475569",
+    "Notes": "Formal neutral + patent type chips + status badges"
+  },
+  "reasoning": {
+    "No": "183",
+    "UI_Category": "Patent / IP Database",
+    "Recommended_Pattern": "Marketplace / Directory",
+    "Style_Priority": "Swiss Modernism 2.0 + Data-Dense Dashboard",
+    "Color_Mood": "Formal neutral + patent type chips + status badges",
+    "Typography_Mood": "Formal + Search-friendly typography",
+    "Key_Effects": "Full-text search highlight + citation graph",
+    "Decision_Rules": "{\"must_have\":[\"constraint:full-text-search\",\"constraint:classification-tree\",\"constraint:citation-graph\",\"constraint:prior-art-comparison\",\"constraint:legal-status-tracker\"],\"if_data_heavy\":[\"constraint:virtualize-lists\"],\"if_trust_needed\":[\"constraint:prioritize-clarity\"]}",
+    "Anti_Patterns": "No search + no citation graph + visual clutter",
+    "Severity": "HIGH",
+    "Reasoning": "IP discovery depends on precise search, citation context, and legal-status visibility",
+    "Confidence": "0.89"
+  },
+  "landing_pattern": null
+}

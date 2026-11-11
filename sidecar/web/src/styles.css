@@ -213,6 +213,10 @@ button.hint:hover { color: var(--dim); }
 /* pictures and files: in a message, in the input, in the viewer */
 .thumbs { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; white-space: normal; }
 .umsg .thumbs .picture { width: 112px; height: 84px; }
+.step-shots { justify-content: flex-start; padding: 2px 8px 6px 27px; }
+.step-shots:empty { display: none; }
+.step-shots .picture { width: auto; max-width: 100%; height: 96px; }
+.step-shots .picture img { width: auto; max-width: 100%; object-fit: contain; }
 .picture { position: relative; width: 56px; height: 56px; padding: 0; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; flex: none; background: var(--inset); }
 .picture img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .picture:hover, .picture:focus-visible { border-color: var(--dim); outline: none; }

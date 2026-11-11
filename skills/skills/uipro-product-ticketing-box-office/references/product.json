@@ -1,0 +1,49 @@
+{
+  "product": {
+    "No": "192",
+    "Product Type": "Ticketing / Box Office",
+    "Keywords": "ticketing, box-office, eventbrite, ticket-sales, seat-selection, will-call, qr-ticket, venue-capacity, will-call-pickup",
+    "Primary Style Recommendation": "Vibrant & Block-based + Motion-Driven",
+    "Secondary Styles": "Dark Mode (OLED) , Glassmorphism",
+    "Landing Page Pattern": "Event Grid + Seat Map",
+    "Dashboard Style (if applicable)": "Sales Analytics Dashboard",
+    "Color Palette Focus": "Event theme colors + available green + sold-out red + seat map neutral",
+    "Key Considerations": "Event cards with date/venue. Interactive seat map. Cart with countdown. QR code ticket. Will-call pickup. Group discounts. Refund policy."
+  },
+  "palette": {
+    "No": "192",
+    "Product Type": "Ticketing / Box Office",
+    "Primary": "#0F172A",
+    "On Primary": "#FFFFFF",
+    "Secondary": "#1E293B",
+    "On Secondary": "#FFFFFF",
+    "Accent": "#16A34A",
+    "On Accent": "#0F172A",
+    "Background": "#020617",
+    "Foreground": "#F8FAFC",
+    "Card": "#0E1223",
+    "Card Foreground": "#F8FAFC",
+    "Muted": "#1A1E2F",
+    "Muted Foreground": "#94A3B8",
+    "Border": "#334155",
+    "Destructive": "#DC2626",
+    "On Destructive": "#FFFFFF",
+    "Ring": "#FFFFFF",
+    "Notes": "Event theme colors + available green + sold-out red"
+  },
+  "reasoning": {
+    "No": "192",
+    "UI_Category": "Ticketing / Box Office",
+    "Recommended_Pattern": "Event/Conference Landing",
+    "Style_Priority": "Vibrant & Block-based + Motion-Driven",
+    "Color_Mood": "Event theme colors + available green + sold-out red + seat map neutral",
+    "Typography_Mood": "Bold + Event typography",
+    "Key_Effects": "Seat-map hover states + countdown urgency",
+    "Decision_Rules": "{\"must_have\":[\"constraint:event-cards\",\"constraint:seat-map\",\"constraint:cart-countdown\",\"constraint:qr-ticket\",\"constraint:refund-policy\"],\"if_conversion_focused\":[\"constraint:add-urgency-colors\"],\"if_mobile\":[\"constraint:optimize-touch-targets\"]}",
+    "Anti_Patterns": "No seat-map feedback + hidden fees + weak mobile",
+    "Severity": "HIGH",
+    "Reasoning": "ticketing must make inventory, urgency, and purchase confidence visible at once",
+    "Confidence": "0.93"
+  },
+  "landing_pattern": null
+}

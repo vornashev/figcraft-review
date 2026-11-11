@@ -19,9 +19,11 @@ spec.loader.exec_module(collections)
 
 class Collections(unittest.TestCase):
     def test_every_import_has_originals_license_provenance_and_readable_local_previews(self):
-        expected = {"typeui": 67, "tweakcn": 42, "uipro": 79}
-        for origin, count in expected.items():
-            folders = sorted((ROOT / "skills/skills").glob(origin + "-*/SKILL.md"))
+        expected = {"typeui": 67, "tweakcn": 42, "uipro": 79, "uipro-product": 192}
+        for prefix, count in expected.items():
+            origin = prefix.split("-")[0]
+            folders = sorted(f for f in (ROOT / "skills/skills").glob(prefix + "-*/SKILL.md")
+                             if prefix != "uipro" or not f.parent.name.startswith("uipro-product-"))
             self.assertEqual(len(folders), count)
             for entry in folders:
                 with self.subTest(name=entry.parent.name):
@@ -40,7 +42,18 @@ class Collections(unittest.TestCase):
                         self.assertGreater(len(data), 1000)
                     for target in re.findall(r"\]\((references/[^)]+|references\.json)\)", entry.read_text(encoding="utf-8")):
                         self.assertTrue((folder / target).is_file(), target)
-                    if origin == "uipro":
+                    if prefix == "uipro-product":
+                        data = json.loads((folder / "references/product.json").read_text(encoding="utf-8"))
+                        kind = data["product"]["Product Type"]
+                        self.assertEqual((data["palette"]["Product Type"], data["reasoning"]["UI_Category"]), (kind, kind))
+                        self.assertEqual((skill["name"], skill["title"]), ("uipro-product-" + collections.slugify(kind), kind))
+                        self.assertEqual(skill["style"], collections.product_category(kind))
+                        self.assertEqual(len(skill["preview"]["colors"]), 5)
+                        spec = (folder / "references/product.md").read_text(encoding="utf-8")
+                        for linked in re.findall(r"\]\(\.\./([^)]+)\)", spec):
+                            self.assertTrue((folder.parent / linked).is_file(), linked)
+                        self.assertIn("--primary: ", (folder / "references/palette.css").read_text(encoding="utf-8"))
+                    elif origin == "uipro":
                         row = json.loads((folder / "references/style.json").read_text(encoding="utf-8"))
                         self.assertIn(row["Status"], ("active", "supplemental"))
                         self.assertEqual(skill["name"], "uipro-" + row["Style ID"])
@@ -50,6 +63,20 @@ class Collections(unittest.TestCase):
                     else:
                         data = json.loads((folder / "references/tokens.json").read_text(encoding="utf-8"))
                         self.assertEqual(set(data["styles"]), {"light", "dark"})
+
+    def test_products_fall_into_named_categories(self):
+        self.assertEqual(collections.product_category("SaaS (General)"), "SaaS")
+        self.assertEqual(collections.product_category("Pet Tech App"), "Pet Services")
+        self.assertEqual(collections.product_category("Academic Journal / Scholarly Publishing"), "Education")
+        self.assertEqual(collections.product_category("Diary & Journal App"), "Productivity")
+        categories = [s["style"] for s in (skills.read_skill(str(f.parent), "builtin") for f in (ROOT / "skills/skills").glob("uipro-product-*/SKILL.md"))]
+        self.assertLessEqual(categories.count("Other"), 5)
+
+    def test_surface_primary_palettes_point_actions_to_accent(self):
+        spec = (ROOT / "skills/skills/uipro-product-financial-dashboard/references/product.md").read_text(encoding="utf-8")
+        self.assertIn("use Accent for buttons", spec)
+        self.assertGreater(collections.contrast("#ffffff", "#000000"), 20)
+        self.assertLess(collections.contrast("#0F172A", "#020617"), 1.6)
 
     def test_css_function_commas_and_font_stacks_survive_parsing(self):
         parsed = collections.css_declarations("box-shadow: 1px 2px 3px rgba(0,0,0,0.1), -1px -2px 4px rgba(255,255,255,0.6), border: 1px solid rgba(255,255,255,0.3), font-family: Arial, sans-serif")

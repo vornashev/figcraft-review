@@ -6,7 +6,7 @@
 
 AI-first design remarks for [FigCraft](https://github.com/storytold/figcraft). Point at a layer and say what's wrong. One keystroke copies every open remark for a coding agent, and you watch the agent tick them off right where you left them. A chat beside FigCraft lets Claude Code, Codex or pi edit the design directly.
 
-Runs on Linux, macOS and Windows. The interface and remark labels are in Russian.
+Runs on Linux, macOS and Windows, in English or Russian: everything follows the system's language (Russian when it comes first, English otherwise), and the chat's **Settings ▸ Language** can pin one. The plugin, the tray, the CLI and the prompts the agents get follow it too.
 
 A remark is a native FigCraft annotation (Dev Mode, Shift+D):
 
@@ -15,7 +15,7 @@ A remark is a native FigCraft annotation (Dev Mode, Shift+D):
 ↳ Claude: увеличил padding до 16      replies
 ```
 
-Its category is the status: **Открыто** (open), **Вопрос** (question), **Проверь** (the agent says it's fixed: check it), **Готово** (the designer accepted it) or **Отклонено** (rejected). The categories are created on first use. Nothing is kept outside the document, so the remarks survive without this tool.
+Its category is the status: **Open** (Открыто), **Question** (Вопрос), **Check** (Проверь: the agent says it's fixed), **Done** (Готово: the designer accepted it) or **Rejected** (Отклонено). The categories are created on first use, named in the interface language; a file keeps the names it already has, and every part reads both, so a team can mix languages. Nothing is kept outside the document, so the remarks survive without this tool.
 
 ## What's inside
 
@@ -47,9 +47,9 @@ The builds aren't signed yet, so the first start needs one extra step:
 - **Windows** says «Windows protected your PC»: click **More info ▸ Run anyway**.
 - **macOS** says the app can't be opened: open **System Settings ▸ Privacy & Security** and click **Open Anyway** beside FigCraft Review.
 
-**Updates.** The app checks GitHub once a day. When there's a new version, the tray menu and the chat offer **Обновить** (Update). The app downloads the new version, checks it against the release's `SHA256SUMS`, installs it and restarts. The extra first-start step isn't needed again.
+**Updates.** The app checks GitHub once a day. When there's a new version, the tray menu and the chat offer **Update**. The app downloads the new version, checks it against the release's `SHA256SUMS`, installs it and restarts. The extra first-start step isn't needed again.
 
-FigCraft has to run with the control port: start it from FigCraft Review, not from its own icon. If it's already open without the port, the app tells you to close it and press **Запустить FigCraft** (Start FigCraft) in the tray.
+FigCraft has to run with the control port: start it from FigCraft Review, not from its own icon. If it's already open without the port, the app tells you to close it and press **Start FigCraft** in the tray.
 
 What's bundled: the app carries its own Python, so there's nothing else to install. On macOS it downloads `figcraft-cli` for your FigCraft version once.
 
@@ -109,7 +109,7 @@ Then import `figcraft-plugin.json` in FigCraft. Re-import it after every rebuild
    ```
 
    An agent with FigCraft access can also run `agent/review.py` itself (see [AGENTS.md](AGENTS.md)).
-3. **The agent fixes and reports.** `review.py done N "what changed"` moves the remark to «Проверь». `ask N "question" --option A --option B` moves it to «Вопрос». The status and the reply show on the widget, in the panel and in Dev Mode. The next export leaves both out, because they wait for you.
+3. **The agent fixes and reports.** `review.py done N "what changed"` moves the remark to Check. `ask N "question" --option A --option B` moves it to Question. The status and the reply show on the widget, in the panel and in Dev Mode. The next export leaves both out, because they wait for you.
 4. **Check.** Use the chat's **Замечания** tab: pick an answer to a question (1, 2…), compare «было/стало» (before/after), then **Принять** (Enter) or **Вернуть** with a comment. You can also run `review.py accept N` / `reopen N "…"`, or click a badge on the widget to tick a remark off or reopen it.
 
 ## CLI (`agent/review.py`)
@@ -121,7 +121,7 @@ Then import `figcraft-plugin.json` in FigCraft. Re-import it after every rebuild
 | `review.py list` | One line per remark |
 | `review.py next` / `show N` | The first open remark / one remark in full. An agent's loop is next → fix → done |
 | `review.py add [ID] TEXT` | Adds a remark on layer ID or on the selection |
-| `review.py done\|ask\|reject\|reopen\|reply\|accept N TEXT [--as NAME] [--option X…]` | Sets the status and adds a reply (default author: Claude). done → Проверь, ask → Вопрос (with options), accept → Готово, reopen → Открыто |
+| `review.py done\|ask\|reject\|reopen\|reply\|accept N TEXT [--as NAME] [--option X…]` | Sets the status and adds a reply (default author: Claude). done → Check, ask → Question (with options), accept → Done, reopen → Open |
 
 The CLI attaches to the running app through `figcraft-cli mcp --attach` (port `FIGCRAFT_PORT`, 7979 by default). Other variables:
 
@@ -158,6 +158,8 @@ Plugins have no clipboard access or hotkeys of their own. That's why copying and
 The agent edits the design through MCP. Each answer's changes are shown and undone in one click. Agents can work in several files at once: each file gets its own headless FigCraft in the app's live session, so FigCraft can stay out of sight. The chat also has a **Замечания** tab for answering and accepting remarks. See [sidecar/README.md](sidecar/README.md).
 
 More skills: **Скачать** beside OpenDesign in the chat's **Источники** popup (or `python3 skills/opendesign.py`) imports OpenDesign's 230 prompt bundles into your own skills (`~/.config/figcraft-agent/skills`). They aren't licensed for redistribution, so they don't ship here.
+
+Brand looks: **Скачать** beside UX-UI Agent Skills in the same popup (or `python3 skills/designmd.py`, `--all` to include the Thai brands) imports about 1,500 brand specs (Stripe, Linear, Airbnb…) from [plugin87/ux-ui-agent-skills](https://github.com/plugin87/ux-ui-agent-skills) as styles in the **Бренды** category. Each is the measured DESIGN.md of a site with a FigCraft adapter: tokens become the file's variables, brand faces get a named substitute, logos are never drawn.
 
 ## Development
 

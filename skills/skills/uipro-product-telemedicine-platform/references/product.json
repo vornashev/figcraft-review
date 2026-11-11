@@ -1,0 +1,60 @@
+{
+  "product": {
+    "No": "190",
+    "Product Type": "Telemedicine Platform",
+    "Keywords": "telemedicine, telehealth, virtual-visit, remote-consultation, video-doctor, remote-patient-monitoring, telehealth-app",
+    "Primary Style Recommendation": "Neumorphism + Accessible & Ethical",
+    "Secondary Styles": "Minimalism & Swiss Style , Soft UI Evolution",
+    "Landing Page Pattern": "Trust & Authority + Conversion",
+    "Dashboard Style (if applicable)": "Healthcare Analytics",
+    "Color Palette Focus": "Calm medical blue + video green + waiting amber + trust white",
+    "Key Considerations": "Video call UI with screen share. Appointment queue. Symptom intake form. Prescription e-delivery. Waiting room with ETA. Post-visit summary. Insurance verification."
+  },
+  "palette": {
+    "No": "190",
+    "Product Type": "Telemedicine Platform",
+    "Primary": "#0891B2",
+    "On Primary": "#000000",
+    "Secondary": "#22D3EE",
+    "On Secondary": "#0F172A",
+    "Accent": "#16A34A",
+    "On Accent": "#000000",
+    "Background": "#F0FDFA",
+    "Foreground": "#134E4A",
+    "Card": "#FFFFFF",
+    "Card Foreground": "#134E4A",
+    "Muted": "#E8F1F6",
+    "Muted Foreground": "#475569",
+    "Border": "#CCFBF1",
+    "Destructive": "#DC2626",
+    "On Destructive": "#FFFFFF",
+    "Ring": "#0891B2",
+    "Notes": "Medical teal + video green + waiting amber"
+  },
+  "reasoning": {
+    "No": "190",
+    "UI_Category": "Telemedicine Platform",
+    "Recommended_Pattern": "Trust & Authority + Conversion",
+    "Style_Priority": "Neumorphism + Accessible & Ethical",
+    "Color_Mood": "Calm medical blue + video green + waiting amber + trust white",
+    "Typography_Mood": "Professional + Calm typography",
+    "Key_Effects": "Video-call state transitions + waiting-room ETA",
+    "Decision_Rules": "{\"must_have\":[\"constraint:video-call-ui\",\"constraint:appointment-queue\",\"constraint:symptom-intake\",\"constraint:prescription-delivery\",\"constraint:waiting-room-eta\"],\"if_trust_needed\":[\"constraint:prioritize-clarity\"],\"if_mobile\":[\"constraint:optimize-touch-targets\"]}",
+    "Anti_Patterns": "Low trust cues + confusing waiting state + tiny controls",
+    "Severity": "HIGH",
+    "Reasoning": "telemedicine must reduce anxiety, surface wait state, and keep control sizing forgiving",
+    "Confidence": "0.88"
+  },
+  "landing_pattern": {
+    "No": "33",
+    "Pattern Name": "Trust & Authority + Conversion",
+    "Keywords": "trust & authority, trust, authority, conversion, credibility, enterprise, carousel accessibility, keyboard accessible carousel, pause auto rotation, reduced motion final state",
+    "Section Order": "Hero (mission/credibility) > Proof (logos, certs, stats) > Solution overview > Clear CTA path",
+    "Primary CTA Placement": "Contact Sales / Get Quote (primary) + Nav",
+    "Color Strategy": "Navy/Grey corporate. Trust blue. Accent for CTA only.",
+    "Recommended Effects": "Logo carousel, stat counters, testimonial strip",
+    "Conversion Optimization": "Security badges. Case studies. Transparent pricing. Low-friction form. Provide pause/stop and stop the logo carousel on focus, hover, and reduced motion. Previous/next controls provide the keyboard equivalent; pause offscreen/hidden and render a static logo set under reduced motion.",
+    "Pattern ID": "trust-authority-conversion",
+    "Aliases": "Conversion + Trust|Conversion-Optimized + Trust|Data + Trust|Feature-Rich Showcase + Trust|Hero-Centric + Trust|Social Proof-Focused + Trust|Storytelling + Trust|Trust & Authority|Trust & Authority + Accessible|Trust & Authority + Conversion-Optimized|Trust & Authority + Feature|Trust & Authority + Feature-Rich|Trust & Authority + Minimal|Trust & Authority + Social Proof"
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "product": {
+    "No": "45",
+    "Product Type": "Music Streaming",
+    "Keywords": "music, streaming",
+    "Primary Style Recommendation": "Dark Mode (OLED) + Vibrant & Block-based",
+    "Secondary Styles": "Motion-Driven , Aurora UI",
+    "Landing Page Pattern": "Feature-Rich Showcase",
+    "Dashboard Style (if applicable)": "Media/Entertainment Dashboard",
+    "Color Palette Focus": "Dark (#121212) + Vibrant accents + Album art colors",
+    "Key Considerations": "Audio player. Playlist management. Artist pages. Personalization. Social features. Waveform visualizations."
+  },
+  "palette": {
+    "No": "45",
+    "Product Type": "Music Streaming",
+    "Primary": "#1E1B4B",
+    "On Primary": "#FFFFFF",
+    "Secondary": "#4338CA",
+    "On Secondary": "#FFFFFF",
+    "Accent": "#22C55E",
+    "On Accent": "#0F172A",
+    "Background": "#0F0F23",
+    "Foreground": "#F8FAFC",
+    "Card": "#1B1B30",
+    "Card Foreground": "#F8FAFC",
+    "Muted": "#27273B",
+    "Muted Foreground": "#94A3B8",
+    "Border": "#312E81",
+    "Destructive": "#EF4444",
+    "On Destructive": "#000000",
+    "Ring": "#FFFFFF",
+    "Notes": "Dark audio + play green"
+  },
+  "reasoning": {
+    "No": "45",
+    "UI_Category": "Music Streaming",
+    "Recommended_Pattern": "Feature-Rich Showcase",
+    "Style_Priority": "Dark Mode (OLED) + Vibrant & Block-based",
+    "Color_Mood": "Dark (#121212) + Vibrant accents + Album art colors",
+    "Typography_Mood": "Modern + Bold typography",
+    "Key_Effects": "Waveform visualization + Playlist animations",
+    "Decision_Rules": "{\"must_have\":[\"constraint:audio-player-ux\"],\"if_discovery_focused\":[\"constraint:add-playlist-recommendations\"]}",
+    "Anti_Patterns": "Cluttered layout + Poor audio player UX",
+    "Severity": "HIGH",
+    "Reasoning": "",
+    "Confidence": ""
+  },
+  "landing_pattern": {
+    "No": "31",
+    "Pattern Name": "Feature-Rich Showcase",
+    "Keywords": "feature-rich, feature-rich showcase, features, showcase, product showcase",
+    "Section Order": "Hero (value prop) > Feature grid/cards (4-6) > Use cases or benefits > Social proof or logos > CTA",
+    "Primary CTA Placement": "Hero (sticky) + After features + Bottom",
+    "Color Strategy": "Brand primary + card bg #FAFAFA. Feature icons accent. CTA contrasting.",
+    "Recommended Effects": "Feature card hover lift, scroll reveal, icon micro-interactions",
+    "Conversion Optimization": "Clear feature hierarchy. One key message per card. Strong CTA repetition.",
+    "Pattern ID": "feature-rich-showcase",
+    "Aliases": "Feature-Rich + Data|Showcase + Feature-Rich"
+  }
+}

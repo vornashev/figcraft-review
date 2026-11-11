@@ -1,0 +1,19 @@
+# Senior Care/Elderly
+
+Collection: UI UX Pro Max
+Repository: https://github.com/nextlevelbuilder/ui-ux-pro-max-skill
+Revision: 28b3b8dee8c976df4fa3e94aed4e092ad43fcb03
+
+- https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/28b3b8dee8c976df4fa3e94aed4e092ad43fcb03/src/ui-ux-pro-max/data/products.csv
+- https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/28b3b8dee8c976df4fa3e94aed4e092ad43fcb03/src/ui-ux-pro-max/data/colors.csv
+- https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/28b3b8dee8c976df4fa3e94aed4e092ad43fcb03/src/ui-ux-pro-max/data/ui-reasoning.csv
+- https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/28b3b8dee8c976df4fa3e94aed4e092ad43fcb03/src/ui-ux-pro-max/data/landing.csv
+- https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/28b3b8dee8c976df4fa3e94aed4e092ad43fcb03/src/ui-ux-pro-max/data/styles.csv
+
+Changes: original data/specifications retained; FigCraft adapter and metadata added. The preview is a locally rendered specimen of the product palette with the lead style's radius and surface effects, not an upstream screenshot. The product's styles are separate uipro-* skills; open their specifications for materials, motion and effects.
+
+Original files (SHA-256):
+- references/product.json: 033b8d6ef3757f7fbfd9c53850427032b6427487d87688521ea4c02571249f7c
+- references/product.md: d99ee2232906d67cb6f5d1546f783975aa83fd7bcd6219129b4294508460eff2
+- references/palette.css: 4877f62522659fce0de8d86d5720ae03f1b3ace2e5befb764f3daf5c927ee028
+- LICENSE: 738f69dfa83db5c347c678fb9d90e560877059f0de93a327c39001bff92dc014

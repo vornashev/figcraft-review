@@ -8,6 +8,7 @@ import unittest
 from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+os.environ["FIGCRAFT_REVIEW_LANG"] = "ru"  # the texts below are the Russian ones
 import update  # noqa: E402
 
 

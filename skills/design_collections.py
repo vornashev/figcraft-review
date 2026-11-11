@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Import pinned TypeUI, tweakcn and UI UX Pro Max collections into FigCraft.
+"""Import pinned TypeUI, tweakcn and UI UX Pro Max (styles and product types) collections into FigCraft.
 
 python skills/design_collections.py --cache /tmp/figcraft-design-import --fetch
 node skills/render_collection_previews.mjs /tmp/figcraft-design-import/render-manifest.json
@@ -22,6 +22,8 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 SOURCES = json.loads((HERE / "collections.lock.json").read_text(encoding="utf-8"))
 LABELS = {"typeui": "TypeUI", "tweakcn": "tweakcn", "uipro": "UI UX Pro Max"}
+UIPRO_ROOT = "src/ui-ux-pro-max/data/"
+UIPRO_DATA = {UIPRO_ROOT + name for name in ("styles.csv", "products.csv", "colors.csv", "ui-reasoning.csv", "landing.csv")}
 
 
 def download(url):
@@ -52,7 +54,7 @@ def fetch_sources(cache):
                 or name == "typeui" and (re.fullmatch(r"skills/[a-z0-9-]+/(SKILL|DESIGN)\.md", path)
                     or path == "skills/index.json" or re.fullmatch(r"registry-examples/[a-z0-9-]+-marketing\.png", path))
                 or name == "tweakcn" and path == "utils/theme-presets.ts"
-                or name == "uipro" and path == "src/ui-ux-pro-max/data/styles.csv")
+                or name == "uipro" and path in UIPRO_DATA)
             if take:
                 jobs.append((folder, source, path))
         (folder / "source.json").write_text(json.dumps(source), encoding="utf-8")
@@ -84,7 +86,8 @@ def header(name, title, origin, summary, description, colors=(), font="", style=
         f"  {key}: {json.dumps(text(value), ensure_ascii=False)}" for key, value in metadata.items() if value) + "\n---\n\n"
 
 
-def write_bundle(out, name, title, origin, summary, description, originals, source_paths, images, links, colors=(), font="", style="", note=""):
+def write_bundle(out, name, title, origin, summary, description, originals, source_paths, images, links, colors=(), font="", style="", note="",
+                 intro="Apply this visual direction when the user chooses it or the brief explicitly asks for this style."):
     folder = out / name
     (folder / "references").mkdir(parents=True, exist_ok=True)
     (folder / "assets").mkdir(exist_ok=True)
@@ -95,7 +98,7 @@ def write_bundle(out, name, title, origin, summary, description, originals, sour
     reads = "\n".join(f"- [{Path(path).name}]({path})" for path in originals if path.startswith("references/") and not path.endswith(".html"))
     body = f"""# {title} — {LABELS[origin]}
 
-Apply this visual direction when the user chooses it or the brief explicitly asks for this style.
+{intro}
 
 Read the relevant local specification before designing:
 {reads}
@@ -291,6 +294,162 @@ def import_uipro(cache, out):
     return folders, jobs
 
 
+# The uupm.cc gallery's category names, plus a few of FigCraft's own where the site has none (Productivity,
+# Lifestyle, Social & Community, Media & Publishing, Public & Non-profit). The first match on the product type wins.
+PRODUCT_CATEGORIES = [
+    ("NFT/Web3", r"nft|web3"),
+    ("Fintech/Crypto", r"fintech|crypto|financ|bank|insurance|invoice|billing|expense|crowdfunding|auction"),
+    ("AI/Chatbot", r"\bai\b|chatbot|generative|quantum|spatial computing|autonomous|rpa"),
+    ("Legal", r"legal|patent|e-signature"),
+    ("Public & Non-profit", r"government|civic|non-profit|charity|church|religious|grant"),
+    ("Education", r"educat|course|learning|\blms\b|bootcamp|flashcard|study|academic|research|university|micro-credentials|citizen science|childcare"),
+    ("Developer Tools", r"developer|\bide\b|\bapi\b|design system|feature flag|status page|changelog|open source|coding|knowledge base|documentation|wiki|cybersecurity|password manager|vpn"),
+    ("SaaS", r"saas|b2b|crm|inventory|survey|productivity tool|remote work|analytics dashboard|logistics|digital signage|no-code|smart home|freelancer|job board|booking|resume"),
+    ("Pet Services", r"\bpet\b|veterinary"),
+    ("Healthcare", r"health|medical|clinic|pharmacy|dental|telemedicine|patient|senior care|biotech|biohacking|medication|period|sleep tracker|mood tracker|meditation|mindfulness|hydration|fasting|calorie|emergency sos"),
+    ("Fitness", r"fitness|gym|running|cycling|yoga|sports"),
+    ("Beauty/Spa", r"beauty|spa\b|wellness"),
+    ("Food & Restaurant", r"restaurant|food|bakery|cafe|brewery|recipe|grocery"),
+    ("Travel", r"travel|hotel|airline|road trip|transit|parking|ride hailing|ev/charging"),
+    ("Real Estate", r"real estate|property|architecture|interior|home decoration|construction|coworking|home services|hyperlocal|directory"),
+    ("Gaming", r"game|gaming"),
+    ("Entertainment", r"music|video|podcast|streaming|theater|cinema|wallpaper|white noise|meme"),
+    ("Media & Publishing", r"news|magazine|blog|newsletter"),
+    ("Social & Community", r"social media|dating|messaging|membership|community|forum|q&a|anonymous|creator economy"),
+    ("Creative", r"creative|portfolio|photo|drawing|\bart\b|agency|link-in-bio|museum"),
+    ("E-commerce", r"e-commerce|commerce|luxury|marketplace|subscription box|shop|store|digital products|classifieds|florist|review platform|testimonial|dealership"),
+    ("Events", r"event|wedding|conference|ticketing"),
+    ("Productivity", r"notes|calendar|timer|pomodoro|scanner|voice recorder|bookmark|translator|calculator|alarm|file manager|email|diary|journal|weather|habit"),
+    ("Lifestyle", r"wardrobe|plant care|book & reading|couple|parenting|gift"),
+]
+PALETTE = {"background": "Background", "foreground": "Foreground", "card": "Card", "card-foreground": "Card Foreground",
+           "muted": "Muted", "muted-foreground": "Muted Foreground", "border": "Border", "primary": "Primary",
+           "primary-foreground": "On Primary", "secondary": "Secondary", "secondary-foreground": "On Secondary",
+           "accent": "Accent", "accent-foreground": "On Accent", "destructive": "Destructive",
+           "destructive-foreground": "On Destructive", "ring": "Ring"}
+
+
+def contrast(a, b):
+    def luminance(color):
+        rgb = [int(color[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+        return sum(w * (v / 12.92 if v <= .04045 else ((v + .055) / 1.055) ** 2.4) for v, w in zip(rgb, (.2126, .7152, .0722)))
+    hi, lo = sorted((luminance(a), luminance(b)), reverse=True)
+    return (hi + .05) / (lo + .05)
+
+
+def product_category(product_type):
+    name = product_type.lower()
+    return next((category for category, pattern in PRODUCT_CATEGORIES if re.search(pattern, name)), "Other")
+
+
+def slugify(value):
+    return re.sub(r"[^a-z0-9]+", "-", value.lower()).strip("-")
+
+
+def import_uipro_products(cache, out):
+    """The catalog's product types: a style recipe, a palette, a landing pattern and decision rules per product."""
+    root = cache / "uipro"
+    read = lambda name: list(csv.DictReader((root / UIPRO_ROOT / name).open(encoding="utf-8")))
+    styles, products, palettes, reasoning, landing = (read(n) for n in ("styles.csv", "products.csv", "colors.csv", "ui-reasoning.csv", "landing.csv"))
+    if not len(products) == len(palettes) == len(reasoning):
+        raise ValueError("UI UX Pro Max product tables differ in length")
+    # Names in the product table are style titles or aliases; only the styles FigCraft ships get a link.
+    style_ids = {}
+    for row in styles:
+        for alias in [row["Style Category"], row["Style ID"], *row["Aliases"].split(",")]:
+            if alias.strip():
+                style_ids[alias.strip().lower()] = row
+    patterns = {}
+    for row in landing:
+        for alias in [row["Pattern Name"], row["Pattern ID"], *row["Aliases"].split("|")]:
+            if alias.strip():
+                patterns[alias.strip().lower()] = row
+    shipped = lambda row: row and row["Status"] in ("active", "supplemental")
+
+    def style_list(text_value):
+        names = [n.strip() for n in re.split(r"\s*[+,]\s*", text_value) if n.strip()]
+        return [(n, style_ids.get(n.lower())) for n in names]
+
+    source_paths = [UIPRO_ROOT + n for n in ("products.csv", "colors.csv", "ui-reasoning.csv", "landing.csv", "styles.csv")]
+    jobs, folders, seen = [], [], set()
+    for product, palette, reason in zip(products, palettes, reasoning):
+        kind = product["Product Type"]
+        if not kind == palette["Product Type"] == reason["UI_Category"]:
+            raise ValueError(f"UI UX Pro Max rows out of order: {kind}")
+        name = "uipro-product-" + slugify(kind)
+        if name in seen:
+            raise ValueError(f"Duplicate product skill: {name}")
+        seen.add(name)
+        category = product_category(kind)
+        tokens = {}
+        for key, column in PALETTE.items():
+            if not re.fullmatch(r"#[\da-fA-F]{6}|rgba\(\d{1,3},\d{1,3},\d{1,3},(?:0|1|0?\.\d+)\)", palette[column]):
+                raise ValueError(f"Unexpected color in {kind}: {palette[column]}")
+            tokens[key] = palette[column]
+        primary, secondary = style_list(product["Primary Style Recommendation"]), style_list(product["Secondary Styles"])
+        ruled = [style_ids.get(m) for m in re.findall(r'"style:([a-z0-9-]+)"', reason["Decision_Rules"])]
+        pattern = patterns.get(product["Landing Page Pattern"].strip().lower())
+
+        def skill_line(label, row):
+            if shipped(row):
+                return f"- {label}: `uipro-{row['Style ID']}` — [specification](../uipro-{row['Style ID']}/references/style.md)"
+            return f"- {label}" + (" (deprecated upstream; not shipped in FigCraft)" if row else "")
+        spec = [f"# {kind}", "", f"Category: {category}", "", f"Keywords: {product['Keywords']}", "",
+                "## Styles", "", "Primary (combine them):", *[skill_line(n, r) for n, r in primary], "",
+                "Secondary (alternatives):", *[skill_line(n, r) for n, r in secondary]]
+        conditional = [r for r in ruled if shipped(r)]
+        if conditional:
+            spec += ["", "Conditional (see the decision rules):", *[skill_line(r["Style Category"], r) for r in conditional]]
+        spec += ["", "## Palette", "", f"Focus: {product['Color Palette Focus']}", "", "| Token | Color |", "|---|---|",
+                 *[f"| {key} | {value} |" for key, value in tokens.items()], ""]
+        if palette["Notes"]:
+            spec += [f"Notes: {palette['Notes']}", ""]
+        # Some dark palettes use Primary as a brand surface tone; their actions read only in Accent.
+        surface_primary = contrast(tokens["primary"], tokens["background"]) < 1.6
+        if surface_primary:
+            spec += [f"Primary is a surface tone here ({contrast(tokens['primary'], tokens['background']):.2f}:1 against the background); "
+                     "use Accent for buttons, links, focus and chart highlights.", ""]
+        spec += ["## Layout", "", f"Landing page pattern: {product['Landing Page Pattern']}"]
+        if pattern:
+            spec += [*[f"- {k}: {pattern[k]}" for k in ("Section Order", "Primary CTA Placement", "Color Strategy", "Recommended Effects", "Conversion Optimization") if pattern[k]]]
+        spec += ["", f"Dashboard style: {product['Dashboard Style (if applicable)']}", "", "## Reasoning", ""]
+        spec += [f"- {label}: {reason[key]}" for key, label in (("Recommended_Pattern", "Recommended pattern"), ("Color_Mood", "Color mood"),
+                 ("Typography_Mood", "Typography mood"), ("Key_Effects", "Key effects"), ("Decision_Rules", "Decision rules"),
+                 ("Anti_Patterns", "Anti-patterns"), ("Severity", "Severity"), ("Reasoning", "Reasoning")) if reason[key]]
+        spec += ["", "## Key considerations", "", product["Key Considerations"]]
+        data = {"product": product, "palette": palette, "reasoning": reason, "landing_pattern": pattern}
+        css = ":root {\n" + "\n".join(f"  --{k}: {v};" for k, v in tokens.items()) + "\n}\n"
+
+        # The specimen uses the product palette with the first shipped primary style's radius and surface effects.
+        lead = next((r for _, r in primary if shipped(r)), None)
+        radius, props = "8px", {}
+        if lead:
+            style_values, props, _ = style_tokens(lead)
+            radius = style_values["radius"]
+            props = {k: v for k, v in props.items() if k not in ("background", "background-color", "font-family")}
+        mode = "dark" if ink_on(tokens["background"]) == "#ffffff" else "light"
+        lead_title = " + ".join(n for n, _ in primary)
+        folder = write_bundle(out, name, kind, "uipro", f"{lead_title} · {product['Color Palette Focus']}",
+            f"{kind} ({category}): product-type direction from UI UX Pro Max — {lead_title}; palette: {product['Color Palette Focus']}; "
+            f"landing: {product['Landing Page Pattern']}. Keywords: {product['Keywords']}",
+            {"references/product.json": json.dumps(data, ensure_ascii=False, indent=2) + "\n", "references/product.md": "\n".join(spec) + "\n",
+             "references/palette.css": css, "LICENSE": (root / "LICENSE").read_bytes()}, source_paths,
+            [{"file": "assets/preview.webp", "label": "Образец по палитре продукта"}],
+            [{"label": "Каталог UI UX Pro Max", "url": "https://www.uupm.cc/"},
+             {"label": "Исходные таблицы", "url": f"https://github.com/{SOURCES['uipro']['repo']}/tree/{SOURCES['uipro']['sha']}/{UIPRO_ROOT}"}],
+            [tokens[k] for k in ("background", "card", "foreground", "primary", "secondary")], "", category,
+            "The preview is a locally rendered specimen of the product palette with the lead style's radius and surface effects, "
+            "not an upstream screenshot. The product's styles are separate uipro-* skills; open their specifications for materials, motion and effects.",
+            intro="Apply this product-type direction when the user chooses it or the brief describes this kind of product. "
+                  "It combines styles, a palette and a page pattern; the brief and the file's own system take precedence.")
+        page = folder / "assets/preview.html"
+        shown = {**tokens, "primary": tokens["accent"], "primary-foreground": tokens["accent-foreground"]} if surface_primary else tokens
+        page.write_text(specimen(kind, "uipro", shown, mode, props), encoding="utf-8")
+        jobs.append({"html": str(page.resolve()), "image": str(page.with_suffix(".webp").resolve())})
+        folders.append(folder)
+    return folders, jobs
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--cache", type=Path, required=True)
@@ -305,8 +464,9 @@ def main():
     typeui = import_typeui(args.cache, args.out)
     tweakcn, tweak_jobs = import_tweakcn(args.cache, args.out)
     uipro, uipro_jobs = import_uipro(args.cache, args.out)
-    jobs = tweak_jobs + uipro_jobs
-    manifest = {"sources": SOURCES, "counts": {"typeui": len(typeui), "tweakcn": len(tweakcn), "uipro": len(uipro)}, "previews": jobs}
+    products, product_jobs = import_uipro_products(args.cache, args.out)
+    jobs = tweak_jobs + uipro_jobs + product_jobs
+    manifest = {"sources": SOURCES, "counts": {"typeui": len(typeui), "tweakcn": len(tweakcn), "uipro": len(uipro), "uipro-product": len(products)}, "previews": jobs}
     # A local rendering queue contains absolute paths and stays in the import cache.
     (args.cache / "render-manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(manifest["counts"]) + f"; {len(jobs)} previews to render")

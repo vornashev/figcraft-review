@@ -1,0 +1,49 @@
+{
+  "product": {
+    "No": "186",
+    "Product Type": "Resume / CV Builder",
+    "Keywords": "resume, cv, builder, job-search, curriculum-vitae, portfolio-resume, cover-letter, career-builder, ats-friendly",
+    "Primary Style Recommendation": "Minimalism & Swiss Style + Flat Design",
+    "Secondary Styles": "Swiss Modernism 2.0 , Accessible & Ethical",
+    "Landing Page Pattern": "Interactive Product Demo + CTA",
+    "Dashboard Style (if applicable)": "Template Selection Gallery",
+    "Color Palette Focus": "Professional navy + section accent + success green + clean white",
+    "Key Considerations": "Template picker. Section-by-section editor. Real-time preview. ATS score indicator. PDF export. Cover letter generator. Import from LinkedIn."
+  },
+  "palette": {
+    "No": "186",
+    "Product Type": "Resume / CV Builder",
+    "Primary": "#1E3A5F",
+    "On Primary": "#FFFFFF",
+    "Secondary": "#2563EB",
+    "On Secondary": "#FFFFFF",
+    "Accent": "#16A34A",
+    "On Accent": "#000000",
+    "Background": "#F8FAFC",
+    "Foreground": "#0F172A",
+    "Card": "#FFFFFF",
+    "Card Foreground": "#0F172A",
+    "Muted": "#E9EEF5",
+    "Muted Foreground": "#475569",
+    "Border": "#CBD5E1",
+    "Destructive": "#DC2626",
+    "On Destructive": "#FFFFFF",
+    "Ring": "#1E3A5F",
+    "Notes": "Professional navy + section accent + success green"
+  },
+  "reasoning": {
+    "No": "186",
+    "UI_Category": "Resume / CV Builder",
+    "Recommended_Pattern": "Product Demo + Features",
+    "Style_Priority": "Minimalism & Swiss Style + Accessible & Ethical",
+    "Color_Mood": "Professional navy + section accent + success green + clean white",
+    "Typography_Mood": "Professional + Resume-friendly typography",
+    "Key_Effects": "Real-time preview + ATS score indicator",
+    "Decision_Rules": "{\"must_have\":[\"constraint:template-picker\",\"constraint:section-editor\",\"constraint:real-time-preview\",\"constraint:ats-score\",\"constraint:pdf-export\"],\"if_conversion_focused\":[\"constraint:add-progress-animation\"],\"if_trust_needed\":[\"constraint:prioritize-clarity\"]}",
+    "Anti_Patterns": "No live preview + weak ATS signals + decorative clutter",
+    "Severity": "HIGH",
+    "Reasoning": "resume tools need immediate feedback, export confidence, and minimal layout noise",
+    "Confidence": "0.92"
+  },
+  "landing_pattern": null
+}

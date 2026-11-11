@@ -1,0 +1,60 @@
+{
+  "product": {
+    "No": "18",
+    "Product Type": "AI/Chatbot Platform",
+    "Keywords": "ai, artificial-intelligence, automation, chatbot, machine-learning, ml, platform",
+    "Primary Style Recommendation": "AI-Native UI + Minimalism & Swiss Style",
+    "Secondary Styles": "Zero Interface , Glassmorphism",
+    "Landing Page Pattern": "Interactive Product Demo",
+    "Dashboard Style (if applicable)": "AI/ML Analytics Dashboard",
+    "Color Palette Focus": "Neutral + AI Purple (#6366F1)",
+    "Key Considerations": "Conversational UI. Streaming text. Context awareness. Minimal chrome."
+  },
+  "palette": {
+    "No": "18",
+    "Product Type": "AI/Chatbot Platform",
+    "Primary": "#7C3AED",
+    "On Primary": "#FFFFFF",
+    "Secondary": "#A78BFA",
+    "On Secondary": "#0F172A",
+    "Accent": "#0891B2",
+    "On Accent": "#000000",
+    "Background": "#FAF5FF",
+    "Foreground": "#1E1B4B",
+    "Card": "#FFFFFF",
+    "Card Foreground": "#1E1B4B",
+    "Muted": "#ECEEF9",
+    "Muted Foreground": "#475569",
+    "Border": "#DDD6FE",
+    "Destructive": "#DC2626",
+    "On Destructive": "#FFFFFF",
+    "Ring": "#7C3AED",
+    "Notes": "AI purple + cyan interactions [Accent adjusted from #06B6D4]"
+  },
+  "reasoning": {
+    "No": "18",
+    "UI_Category": "AI/Chatbot Platform",
+    "Recommended_Pattern": "Interactive Demo + Minimal",
+    "Style_Priority": "AI-Native UI + Minimalism & Swiss Style",
+    "Color_Mood": "Neutral + AI Purple (#6366F1)",
+    "Typography_Mood": "Modern + Clear typography",
+    "Key_Effects": "Streaming text + Typing indicators + Fade-in",
+    "Decision_Rules": "{\"must_have\":[\"constraint:conversational-ui\",\"constraint:context-awareness\"]}",
+    "Anti_Patterns": "Heavy chrome + Slow response feedback",
+    "Severity": "HIGH",
+    "Reasoning": "",
+    "Confidence": ""
+  },
+  "landing_pattern": {
+    "No": "3",
+    "Pattern Name": "Product Demo + Features",
+    "Keywords": "demo, product-demo, features, showcase, interactive, interactive-product-demo, interactive product demo",
+    "Section Order": "Hero > Product video/mockup (center) > Feature breakdown per section > Comparison (optional) > CTA",
+    "Primary CTA Placement": "Video center + CTA right/bottom",
+    "Color Strategy": "Video surround: Brand color overlay. Features: Icon color #0080FF. Text: Dark #222",
+    "Recommended Effects": "Video play button pulse, feature scroll reveals, demo interaction highlights",
+    "Conversion Optimization": "Use an interactive demo only when it explains value better than static media. Provide captions, transcript, visible play/pause controls, and a non-video fallback; do not autoplay under reduced motion. Pause media when offscreen or hidden and keep the final product state available as static content.",
+    "Pattern ID": "product-demo-features",
+    "Aliases": "Conversion-Optimized + Demo|Feature-Rich Showcase + Demo|Feature-Rich Showcase + Interactive Demo|Interactive Demo + Feature-Rich|Interactive Demo + Minimal|Interactive Product Demo|Interactive Product Demo + Minimal|Interactive Product Demo + Social Proof|Interactive Product Demo + Storytelling|Minimal & Direct + Demo|Social Proof-Focused + Demo"
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "product": {
+    "No": "40",
+    "Product Type": "Legal Services",
+    "Keywords": "law, attorney, legal, case, compliance, contract, court, firm, counsel, litigation, practice-area, jurisdiction",
+    "Primary Style Recommendation": "Accessible & Ethical + Minimalism & Swiss Style",
+    "Secondary Styles": "Accessible & Ethical , Swiss Modernism 2.0",
+    "Landing Page Pattern": "Trust & Authority + Minimal",
+    "Dashboard Style (if applicable)": "Case Management Dashboard",
+    "Color Palette Focus": "Navy Blue (#1E3A5F) + Gold + White",
+    "Key Considerations": "Credibility paramount. Practice areas. Attorney profiles. Case results. Contact forms. Professional imagery."
+  },
+  "palette": {
+    "No": "40",
+    "Product Type": "Legal Services",
+    "Primary": "#1E3A8A",
+    "On Primary": "#FFFFFF",
+    "Secondary": "#1E40AF",
+    "On Secondary": "#FFFFFF",
+    "Accent": "#B45309",
+    "On Accent": "#FFFFFF",
+    "Background": "#F8FAFC",
+    "Foreground": "#0F172A",
+    "Card": "#FFFFFF",
+    "Card Foreground": "#0F172A",
+    "Muted": "#E9EEF5",
+    "Muted Foreground": "#475569",
+    "Border": "#CBD5E1",
+    "Destructive": "#DC2626",
+    "On Destructive": "#FFFFFF",
+    "Ring": "#1E3A8A",
+    "Notes": "Authority navy + trust gold"
+  },
+  "reasoning": {
+    "No": "40",
+    "UI_Category": "Legal Services",
+    "Recommended_Pattern": "Trust & Authority + Minimal",
+    "Style_Priority": "Accessible & Ethical + Minimalism & Swiss Style",
+    "Color_Mood": "Navy Blue (#1E3A5F) + Gold + White",
+    "Typography_Mood": "Professional + Authoritative typography",
+    "Key_Effects": "Practice area reveal + Attorney profile animations",
+    "Decision_Rules": "{\"must_have\":[\"constraint:case-results\",\"constraint:credential-display\"]}",
+    "Anti_Patterns": "Outdated design + Hidden credentials + AI purple/pink gradients",
+    "Severity": "HIGH",
+    "Reasoning": "",
+    "Confidence": ""
+  },
+  "landing_pattern": {
+    "No": "33",
+    "Pattern Name": "Trust & Authority + Conversion",
+    "Keywords": "trust & authority, trust, authority, conversion, credibility, enterprise, carousel accessibility, keyboard accessible carousel, pause auto rotation, reduced motion final state",
+    "Section Order": "Hero (mission/credibility) > Proof (logos, certs, stats) > Solution overview > Clear CTA path",
+    "Primary CTA Placement": "Contact Sales / Get Quote (primary) + Nav",
+    "Color Strategy": "Navy/Grey corporate. Trust blue. Accent for CTA only.",
+    "Recommended Effects": "Logo carousel, stat counters, testimonial strip",
+    "Conversion Optimization": "Security badges. Case studies. Transparent pricing. Low-friction form. Provide pause/stop and stop the logo carousel on focus, hover, and reduced motion. Previous/next controls provide the keyboard equivalent; pause offscreen/hidden and render a static logo set under reduced motion.",
+    "Pattern ID": "trust-authority-conversion",
+    "Aliases": "Conversion + Trust|Conversion-Optimized + Trust|Data + Trust|Feature-Rich Showcase + Trust|Hero-Centric + Trust|Social Proof-Focused + Trust|Storytelling + Trust|Trust & Authority|Trust & Authority + Accessible|Trust & Authority + Conversion-Optimized|Trust & Authority + Feature|Trust & Authority + Feature-Rich|Trust & Authority + Minimal|Trust & Authority + Social Proof"
+  }
+}

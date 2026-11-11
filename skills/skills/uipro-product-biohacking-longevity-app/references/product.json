@@ -1,0 +1,60 @@
+{
+  "product": {
+    "No": "86",
+    "Product Type": "Biohacking / Longevity App",
+    "Keywords": "biohacking, health, longevity, tracking, wellness, science",
+    "Primary Style Recommendation": "Biomimetic / Organic 2.0",
+    "Secondary Styles": "Minimalism & Swiss Style , Dark Mode (OLED)",
+    "Landing Page Pattern": "Data-Dense + Storytelling",
+    "Dashboard Style (if applicable)": "Real-Time Monitor + Biological Data",
+    "Color Palette Focus": "Cellular Pink/Red + DNA Blue + Clean White",
+    "Key Considerations": "Personal data privacy. Scientific credibility. Biological visualizations."
+  },
+  "palette": {
+    "No": "86",
+    "Product Type": "Biohacking / Longevity App",
+    "Primary": "#FF4D4D",
+    "On Primary": "#000000",
+    "Secondary": "#4D94FF",
+    "On Secondary": "#000000",
+    "Accent": "#059669",
+    "On Accent": "#000000",
+    "Background": "#F5F5F7",
+    "Foreground": "#1C1C1E",
+    "Card": "#FFFFFF",
+    "Card Foreground": "#1C1C1E",
+    "Muted": "#F2EEF2",
+    "Muted Foreground": "#475569",
+    "Border": "#E5E5EA",
+    "Destructive": "#DC2626",
+    "On Destructive": "#FFFFFF",
+    "Ring": "#FF4D4D",
+    "Notes": "Bio red/blue + vitality green [Accent adjusted from #00E676]"
+  },
+  "reasoning": {
+    "No": "86",
+    "UI_Category": "Biohacking / Longevity App",
+    "Recommended_Pattern": "Data-Dense + Storytelling",
+    "Style_Priority": "Biomimetic / Organic 2.0 + Minimalism & Swiss Style",
+    "Color_Mood": "Cellular Pink/Red + DNA Blue + White",
+    "Typography_Mood": "Scientific + Clear typography",
+    "Key_Effects": "Biological data viz + Progress animations",
+    "Decision_Rules": "{\"must_have\":[\"constraint:data-privacy\",\"constraint:scientific-credibility\"]}",
+    "Anti_Patterns": "Generic health app + No privacy",
+    "Severity": "HIGH",
+    "Reasoning": "",
+    "Confidence": ""
+  },
+  "landing_pattern": {
+    "No": "25",
+    "Pattern Name": "Enterprise Gateway",
+    "Keywords": "enterprise, corporate, gateway, solutions, portal, trust, authority, trust & authority, carousel accessibility, keyboard accessible carousel, pause auto rotation, reduced motion final state",
+    "Section Order": "Hero (Video/Mission) > Solutions by Industry > Solutions by Role > Client Logos > Contact Sales",
+    "Primary CTA Placement": "Contact Sales (Primary) + Login (Secondary)",
+    "Color Strategy": "Corporate: Navy/Grey. High integrity. Conservative accents.",
+    "Recommended Effects": "Slow video background, logo carousel, tab switching for industries",
+    "Conversion Optimization": "Path selection (I am a...). Mega menu navigation. Trust signals prominent. Provide pause/stop for video and rotating logos; stop on focus and reduced motion. Logo carousel controls must be keyboard operable; pause moving media offscreen/hidden and render a static final state under reduced motion.",
+    "Pattern ID": "enterprise-gateway",
+    "Aliases": "Data-Dense + Drill-Down|Data-Dense + Storytelling|Data-Dense Dashboard"
+  }
+}

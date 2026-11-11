@@ -1,0 +1,49 @@
+{
+  "product": {
+    "No": "175",
+    "Product Type": "E-signature / Document Workflow",
+    "Keywords": "esignature, e-sign, docusign, digital-signature, document-workflow, approval-chain, contract-signing, signing-ceremony",
+    "Primary Style Recommendation": "Accessible & Ethical + Minimalism & Swiss Style",
+    "Secondary Styles": "Accessible & Ethical , Flat Design",
+    "Landing Page Pattern": "Feature-Rich Showcase + Conversion",
+    "Dashboard Style (if applicable)": "Document Pipeline Dashboard",
+    "Color Palette Focus": "Trust navy + signature green + pending amber + neutral grey",
+    "Key Considerations": "Document preview with annotation. Signature placement UI. Multi-signer workflow. Audit trail. Compliance badges. Mobile signing. Expiry reminders."
+  },
+  "palette": {
+    "No": "175",
+    "Product Type": "E-signature / Document Workflow",
+    "Primary": "#1E3A5F",
+    "On Primary": "#FFFFFF",
+    "Secondary": "#2563EB",
+    "On Secondary": "#FFFFFF",
+    "Accent": "#16A34A",
+    "On Accent": "#000000",
+    "Background": "#F8FAFC",
+    "Foreground": "#0F172A",
+    "Card": "#FFFFFF",
+    "Card Foreground": "#0F172A",
+    "Muted": "#E9EEF5",
+    "Muted Foreground": "#475569",
+    "Border": "#CBD5E1",
+    "Destructive": "#DC2626",
+    "On Destructive": "#FFFFFF",
+    "Ring": "#1E3A5F",
+    "Notes": "Trust navy + signature green + audit trail"
+  },
+  "reasoning": {
+    "No": "175",
+    "UI_Category": "E-signature / Document Workflow",
+    "Recommended_Pattern": "Enterprise Gateway",
+    "Style_Priority": "Minimalism & Swiss Style + Accessible & Ethical",
+    "Color_Mood": "Trust navy + signature green + pending amber + neutral grey",
+    "Typography_Mood": "Professional + Document-readable typography",
+    "Key_Effects": "Signature placement highlights + audit trail states",
+    "Decision_Rules": "{\"must_have\":[\"constraint:document-preview\",\"constraint:signature-placement\",\"constraint:multi-signer-flow\",\"constraint:audit-trail\",\"constraint:compliance-badges\"],\"if_trust_needed\":[\"constraint:prioritize-clarity\"],\"if_mobile\":[\"constraint:optimize-touch-targets\"]}",
+    "Anti_Patterns": "Confusing signing flow + weak audit trail + hidden consent",
+    "Severity": "HIGH",
+    "Reasoning": "signing flows live on trust, legibility, and irreversible action clarity",
+    "Confidence": "0.93"
+  },
+  "landing_pattern": null
+}

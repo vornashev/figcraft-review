@@ -1,0 +1,60 @@
+{
+  "product": {
+    "No": "116",
+    "Product Type": "Calculator & Unit Converter",
+    "Keywords": "calculator, converter, unit, math, currency, measurement, scientific, formula, percentage",
+    "Primary Style Recommendation": "Neumorphism + Minimalism & Swiss Style",
+    "Secondary Styles": "Flat Design , Dark Mode (OLED)",
+    "Landing Page Pattern": "Minimal & Direct",
+    "Dashboard Style (if applicable)": "N/A - Utility focused",
+    "Color Palette Focus": "Dark functional + orange operation keys + clear button hierarchy",
+    "Key Considerations": "Scientific mode toggle. Live currency rates. Calculation history. Widget support. Gesture input."
+  },
+  "palette": {
+    "No": "116",
+    "Product Type": "Calculator & Unit Converter",
+    "Primary": "#EA580C",
+    "On Primary": "#000000",
+    "Secondary": "#F97316",
+    "On Secondary": "#000000",
+    "Accent": "#2563EB",
+    "On Accent": "#FFFFFF",
+    "Background": "#1C1917",
+    "Foreground": "#FFFFFF",
+    "Card": "#262321",
+    "Card Foreground": "#FFFFFF",
+    "Muted": "#2C1E16",
+    "Muted Foreground": "#94A3B8",
+    "Border": "rgba(255,255,255,0.08)",
+    "Destructive": "#DC2626",
+    "On Destructive": "#FFFFFF",
+    "Ring": "#EA580C",
+    "Notes": "Operation orange on dark"
+  },
+  "reasoning": {
+    "No": "116",
+    "UI_Category": "Calculator & Unit Converter",
+    "Recommended_Pattern": "Minimal & Direct",
+    "Style_Priority": "Neumorphism + Minimalism & Swiss Style",
+    "Color_Mood": "Dark functional + orange operation keys + clear button hierarchy",
+    "Typography_Mood": "Professional + Clean hierarchy",
+    "Key_Effects": "Dual shadows (light+dark) + Soft press 150ms",
+    "Decision_Rules": "{\"if_ux_focused\":[\"constraint:prioritize-clarity\"],\"if_mobile\":[\"constraint:optimize-touch-targets\"]}",
+    "Anti_Patterns": "Excessive decoration",
+    "Severity": "HIGH",
+    "Reasoning": "",
+    "Confidence": ""
+  },
+  "landing_pattern": {
+    "No": "4",
+    "Pattern Name": "Minimal Single Column",
+    "Keywords": "minimal, simple, direct, minimal & direct, minimal-direct, single-column, clean",
+    "Section Order": "Hero headline > Short description > Benefit bullets (3 max) > CTA > Footer",
+    "Primary CTA Placement": "Center, large CTA button",
+    "Color Strategy": "Minimalist: Brand + white #FFFFFF + accent. Verify CTA label text against its button fill at 4.5:1 minimum; use 7:1 only for an explicit AAA normal-text target.",
+    "Recommended Effects": "Minimal hover effects. Smooth scroll. CTA scale on hover (subtle)",
+    "Conversion Optimization": "Single CTA focus. Large typography. Lots of whitespace. No nav clutter. Mobile-first.",
+    "Pattern ID": "minimal-single-column",
+    "Aliases": "Minimal & Direct"
+  }
+}

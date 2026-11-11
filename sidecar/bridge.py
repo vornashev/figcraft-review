@@ -14,6 +14,8 @@ import sys
 import urllib.error
 import urllib.request
 
+from texts import tr  # beside this script, which is on the path
+
 
 TREES = {"get_node", "inspect_document", "inspect_ui"}  # layer trees: what they leave out is the default
 GRID = {"columnTracks", "rowTracks", "gridColumns", "gridRows"}
@@ -235,7 +237,7 @@ def commands_brief(text, flt):
         elif line.strip():
             kept.append(f"{cid} — {label}")
     if len(kept) - 1 > full:
-        kept.append("(без параметров — те, где фильтр только в описании, или их много: list_commands с filter = id команды)")
+        kept.append(tr("(без параметров — те, где фильтр только в описании, или их много: list_commands с filter = id команды)"))
     return "\n".join(kept)
 
 

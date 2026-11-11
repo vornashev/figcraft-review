@@ -1,0 +1,60 @@
+{
+  "product": {
+    "No": "72",
+    "Product Type": "Newsletter Platform",
+    "Keywords": "newsletter, platform",
+    "Primary Style Recommendation": "Minimalism & Swiss Style + Flat Design",
+    "Secondary Styles": "Swiss Modernism 2.0 , Accessible & Ethical",
+    "Landing Page Pattern": "Minimal & Direct + Conversion",
+    "Dashboard Style (if applicable)": "Email Analytics",
+    "Color Palette Focus": "Brand primary + Clean white + CTA accent",
+    "Key Considerations": "Subscribe form. Archive. About. Social proof. Sample content. Simple conversion."
+  },
+  "palette": {
+    "No": "72",
+    "Product Type": "Newsletter Platform",
+    "Primary": "#0369A1",
+    "On Primary": "#FFFFFF",
+    "Secondary": "#0EA5E9",
+    "On Secondary": "#0F172A",
+    "Accent": "#EA580C",
+    "On Accent": "#000000",
+    "Background": "#F0F9FF",
+    "Foreground": "#0C4A6E",
+    "Card": "#FFFFFF",
+    "Card Foreground": "#0C4A6E",
+    "Muted": "#E7EFF5",
+    "Muted Foreground": "#475569",
+    "Border": "#BAE6FD",
+    "Destructive": "#DC2626",
+    "On Destructive": "#FFFFFF",
+    "Ring": "#0369A1",
+    "Notes": "Trust blue + subscribe orange [Accent adjusted from #F97316]"
+  },
+  "reasoning": {
+    "No": "72",
+    "UI_Category": "Newsletter Platform",
+    "Recommended_Pattern": "Minimal + Conversion",
+    "Style_Priority": "Minimalism & Swiss Style + Flat Design",
+    "Color_Mood": "Brand primary + Clean white + CTA",
+    "Typography_Mood": "Clean + Readable typography",
+    "Key_Effects": "Subscribe form + Archive reveals",
+    "Decision_Rules": "{\"must_have\":[\"constraint:subscribe-form\",\"constraint:sample-content\"]}",
+    "Anti_Patterns": "Complex signup + No preview",
+    "Severity": "MEDIUM",
+    "Reasoning": "",
+    "Confidence": ""
+  },
+  "landing_pattern": {
+    "No": "5",
+    "Pattern Name": "Funnel (3-Step Conversion)",
+    "Keywords": "funnel, conversion, conversion-optimized, conversion optimized, steps, wizard, onboarding",
+    "Section Order": "Hero > Step 1 (problem) > Step 2 (solution) > Step 3 (action) > CTA progression",
+    "Primary CTA Placement": "Each step: mini-CTA. Final: main CTA",
+    "Color Strategy": "Step colors: 1 (Red/Problem), 2 (Orange/Process), 3 (Green/Solution). CTA: Brand color",
+    "Recommended Effects": "Step number animations, progress bar fill, step transitions smooth scroll",
+    "Conversion Optimization": "Progressive disclosure. Show only essential info per step. Use progress indicators. Multiple CTAs.",
+    "Pattern ID": "funnel-3-step-conversion",
+    "Aliases": "Conversion + Feature-Rich|Conversion-Optimized|Conversion-Optimized + Feature-Rich|Feature-Rich + Conversion|Hero-Centric + Conversion|Minimal & Direct + Conversion|Minimal + Conversion"
+  }
+}

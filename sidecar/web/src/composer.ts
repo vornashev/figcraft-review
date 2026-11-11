@@ -1,5 +1,6 @@
 // The input: text with chips inline, each chip one character for the caret. The editor is a contenteditable React
 // never re-renders; these functions edit it and bump `draft` so the rest of the composer follows.
+import {t} from "./i18n";
 import {api, type Layer, type Remark, type Seg} from "./api";
 import {CATEGORIES, EXCLUSIVE, esc, layerChip, originName, originOf, remarkChip, skillChip} from "./lib/format";
 import {iconSvg, isIcon} from "./lib/icons";
@@ -180,11 +181,11 @@ export const inMessage = () => [...ed.querySelectorAll<HTMLElement>(".chip.skill
 export const slashOrigins = () => skillOrigins((get().S.skills || []).filter((k) => k.mode !== "always"));
 export function slashCategories(sources = get().slashSources) {
   const skills = (get().S.skills || []).filter((k) => k.mode !== "always" && sourceEnabled(sources, originOf(k)));
-  return [{id: "all", label: "Все", count: skills.length},
-    {id: "recent", label: "Недавние", count: skillCollection(skills, "recent").length},
-    {id: "favorites", label: "Избранное", count: skillCollection(skills, "favorites").length},
+  return [{id: "all", label: t("Все"), count: skills.length},
+    {id: "recent", label: t("Недавние"), count: skillCollection(skills, "recent").length},
+    {id: "favorites", label: t("Избранное"), count: skillCollection(skills, "favorites").length},
     ...Object.entries(CATEGORIES).map(([id, label]) => ({id, label, count: skills.filter((k) => k.category === id).length})),
-    {id: "general", label: "Общие", count: skills.filter((k) => !k.category || !CATEGORIES[k.category]).length}].filter((c) => ["all", "recent", "favorites"].includes(c.id) || c.count > 0);
+    {id: "general", label: t("Общие"), count: skills.filter((k) => !k.category || !CATEGORIES[k.category]).length}].filter((c) => ["all", "recent", "favorites"].includes(c.id) || c.count > 0);
 }
 export const slashCategory = (category = get().slashCategory, sources = get().slashSources) => slashCategories(sources).some((c) => c.id === category) ? category : "all";
 export function filterSlash(category: string) {

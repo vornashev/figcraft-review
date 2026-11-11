@@ -1,0 +1,60 @@
+{
+  "product": {
+    "No": "23",
+    "Product Type": "Pet Tech App",
+    "Keywords": "app, pet, tech",
+    "Primary Style Recommendation": "Claymorphism + Vibrant & Block-based",
+    "Secondary Styles": "Micro-interactions , Flat Design",
+    "Landing Page Pattern": "Storytelling-Driven",
+    "Dashboard Style (if applicable)": "User Behavior Analytics",
+    "Color Palette Focus": "Playful + Warm colors",
+    "Key Considerations": "Pet profiles. Health tracking. Playful UI. Photo galleries. Vet integration."
+  },
+  "palette": {
+    "No": "23",
+    "Product Type": "Pet Tech App",
+    "Primary": "#F97316",
+    "On Primary": "#0F172A",
+    "Secondary": "#FB923C",
+    "On Secondary": "#0F172A",
+    "Accent": "#2563EB",
+    "On Accent": "#FFFFFF",
+    "Background": "#FFF7ED",
+    "Foreground": "#9A3412",
+    "Card": "#FFFFFF",
+    "Card Foreground": "#9A3412",
+    "Muted": "#F1F0F0",
+    "Muted Foreground": "#475569",
+    "Border": "#FED7AA",
+    "Destructive": "#DC2626",
+    "On Destructive": "#FFFFFF",
+    "Ring": "#000000",
+    "Notes": "Playful orange + trust blue"
+  },
+  "reasoning": {
+    "No": "23",
+    "UI_Category": "Pet Tech App",
+    "Recommended_Pattern": "Storytelling + Feature-Rich",
+    "Style_Priority": "Claymorphism + Vibrant & Block-based",
+    "Color_Mood": "Playful + Warm colors",
+    "Typography_Mood": "Friendly + Playful typography",
+    "Key_Effects": "Pet profile animations + Health tracking charts",
+    "Decision_Rules": "{\"must_have\":[\"constraint:pet-profiles\"],\"if_health\":[\"constraint:add-vet-integration\"]}",
+    "Anti_Patterns": "Generic design + No personality",
+    "Severity": "MEDIUM",
+    "Reasoning": "",
+    "Confidence": ""
+  },
+  "landing_pattern": {
+    "No": "10",
+    "Pattern Name": "Scroll-Triggered Storytelling",
+    "Keywords": "storytelling, scroll, narrative, story, immersive",
+    "Section Order": "Intro hook > Chapter 1 (problem) > Chapter 2 (journey) > Chapter 3 (solution) > Climax CTA",
+    "Primary CTA Placement": "End of each chapter (mini) + Final climax CTA",
+    "Color Strategy": "Progressive reveal. Each chapter has distinct color. Building intensity.",
+    "Recommended Effects": "ScrollTrigger animations, parallax layers, progressive disclosure, chapter transitions",
+    "Conversion Optimization": "Keep the narrative understandable without scroll-driven effects. Use progress indicator. Mobile: simplify animations. Keep DOM reading order complete; disable parallax and scroll-scrub under reduced motion. Pause scroll animation when offscreen or hidden and render each chapter in its final readable state under reduced motion.",
+    "Pattern ID": "scroll-triggered-storytelling",
+    "Aliases": "Storytelling + Data|Storytelling + Feature-Rich|Storytelling + Hero-Centric|Storytelling-Driven|Storytelling-Driven + Feature-Rich|Storytelling-Driven + Hero|Storytelling-Driven + Hero-Centric"
+  }
+}

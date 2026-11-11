@@ -1,0 +1,60 @@
+{
+  "product": {
+    "No": "103",
+    "Product Type": "Flashcard & Study Tool",
+    "Keywords": "flashcard, quiz, study, spaced-repetition, anki, learn, memory, exam",
+    "Primary Style Recommendation": "Claymorphism + Micro-interactions",
+    "Secondary Styles": "Vibrant & Block-based , Flat Design",
+    "Landing Page Pattern": "Feature-Rich Showcase + Demo",
+    "Dashboard Style (if applicable)": "Learning Analytics",
+    "Color Palette Focus": "Playful primary + correct green + incorrect red + progress blue",
+    "Key Considerations": "3D card flip animation. Spaced repetition algorithm. Deck browser. Session progress bar. Streak tracking. Timed quiz mode. Share/import decks. Rich text + image cards."
+  },
+  "palette": {
+    "No": "103",
+    "Product Type": "Flashcard & Study Tool",
+    "Primary": "#7C3AED",
+    "On Primary": "#FFFFFF",
+    "Secondary": "#8B5CF6",
+    "On Secondary": "#000000",
+    "Accent": "#059669",
+    "On Accent": "#000000",
+    "Background": "#FAF5FF",
+    "Foreground": "#0F172A",
+    "Card": "#FFFFFF",
+    "Card Foreground": "#0F172A",
+    "Muted": "#F7F3FD",
+    "Muted Foreground": "#475569",
+    "Border": "#EFE7FC",
+    "Destructive": "#DC2626",
+    "On Destructive": "#FFFFFF",
+    "Ring": "#7C3AED",
+    "Notes": "Study purple + correct green"
+  },
+  "reasoning": {
+    "No": "103",
+    "UI_Category": "Flashcard & Study Tool",
+    "Recommended_Pattern": "Feature-Rich Showcase + Demo",
+    "Style_Priority": "Claymorphism + Micro-interactions",
+    "Color_Mood": "Playful primary + correct green + incorrect red + progress blue",
+    "Typography_Mood": "Playful + Rounded + Friendly",
+    "Key_Effects": "Multi-layer shadows + Spring bounce + Soft press 200ms",
+    "Decision_Rules": "{\"if_ux_focused\":[\"constraint:prioritize-clarity\"],\"if_mobile\":[\"constraint:optimize-touch-targets\"]}",
+    "Anti_Patterns": "Inconsistent styling + Poor contrast ratios",
+    "Severity": "HIGH",
+    "Reasoning": "",
+    "Confidence": ""
+  },
+  "landing_pattern": {
+    "No": "3",
+    "Pattern Name": "Product Demo + Features",
+    "Keywords": "demo, product-demo, features, showcase, interactive, interactive-product-demo, interactive product demo",
+    "Section Order": "Hero > Product video/mockup (center) > Feature breakdown per section > Comparison (optional) > CTA",
+    "Primary CTA Placement": "Video center + CTA right/bottom",
+    "Color Strategy": "Video surround: Brand color overlay. Features: Icon color #0080FF. Text: Dark #222",
+    "Recommended Effects": "Video play button pulse, feature scroll reveals, demo interaction highlights",
+    "Conversion Optimization": "Use an interactive demo only when it explains value better than static media. Provide captions, transcript, visible play/pause controls, and a non-video fallback; do not autoplay under reduced motion. Pause media when offscreen or hidden and keep the final product state available as static content.",
+    "Pattern ID": "product-demo-features",
+    "Aliases": "Conversion-Optimized + Demo|Feature-Rich Showcase + Demo|Feature-Rich Showcase + Interactive Demo|Interactive Demo + Feature-Rich|Interactive Demo + Minimal|Interactive Product Demo|Interactive Product Demo + Minimal|Interactive Product Demo + Social Proof|Interactive Product Demo + Storytelling|Minimal & Direct + Demo|Social Proof-Focused + Demo"
+  }
+}

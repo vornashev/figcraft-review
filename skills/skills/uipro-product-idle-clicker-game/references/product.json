@@ -1,0 +1,60 @@
+{
+  "product": {
+    "No": "123",
+    "Product Type": "Idle & Clicker Game",
+    "Keywords": "idle, clicker, incremental, passive, cookie, adventure, progress, offline, collect, prestige",
+    "Primary Style Recommendation": "Vibrant & Block-based + Motion-Driven",
+    "Secondary Styles": "Claymorphism , 3D & Hyperrealism",
+    "Landing Page Pattern": "Feature-Rich Showcase",
+    "Dashboard Style (if applicable)": "N/A - Progress focused",
+    "Color Palette Focus": "Coin gold + upgrade blue + prestige purple + progress green",
+    "Key Considerations": "Offline progress calculation. Satisfying number animations. Upgrade tree clarity. Prestige system. Optional ads."
+  },
+  "palette": {
+    "No": "123",
+    "Product Type": "Idle & Clicker Game",
+    "Primary": "#D97706",
+    "On Primary": "#000000",
+    "Secondary": "#F59E0B",
+    "On Secondary": "#0F172A",
+    "Accent": "#7C3AED",
+    "On Accent": "#FFFFFF",
+    "Background": "#FFFBEB",
+    "Foreground": "#0F172A",
+    "Card": "#FFFFFF",
+    "Card Foreground": "#0F172A",
+    "Muted": "#FCF6F0",
+    "Muted Foreground": "#475569",
+    "Border": "#FAEEE1",
+    "Destructive": "#DC2626",
+    "On Destructive": "#FFFFFF",
+    "Ring": "#D97706",
+    "Notes": "Coin gold + prestige purple"
+  },
+  "reasoning": {
+    "No": "123",
+    "UI_Category": "Idle & Clicker Game",
+    "Recommended_Pattern": "Feature-Rich Showcase",
+    "Style_Priority": "Vibrant & Block-based + Motion-Driven",
+    "Color_Mood": "Coin gold + upgrade blue + prestige purple + progress green",
+    "Typography_Mood": "Energetic + Bold + Large",
+    "Key_Effects": "Scroll animations + Parallax + Page transitions",
+    "Decision_Rules": "{\"if_ux_focused\":[\"constraint:prioritize-clarity\"],\"if_mobile\":[\"constraint:optimize-touch-targets\"]}",
+    "Anti_Patterns": "Muted colors + Low energy",
+    "Severity": "HIGH",
+    "Reasoning": "",
+    "Confidence": ""
+  },
+  "landing_pattern": {
+    "No": "31",
+    "Pattern Name": "Feature-Rich Showcase",
+    "Keywords": "feature-rich, feature-rich showcase, features, showcase, product showcase",
+    "Section Order": "Hero (value prop) > Feature grid/cards (4-6) > Use cases or benefits > Social proof or logos > CTA",
+    "Primary CTA Placement": "Hero (sticky) + After features + Bottom",
+    "Color Strategy": "Brand primary + card bg #FAFAFA. Feature icons accent. CTA contrasting.",
+    "Recommended Effects": "Feature card hover lift, scroll reveal, icon micro-interactions",
+    "Conversion Optimization": "Clear feature hierarchy. One key message per card. Strong CTA repetition.",
+    "Pattern ID": "feature-rich-showcase",
+    "Aliases": "Feature-Rich + Data|Showcase + Feature-Rich"
+  }
+}

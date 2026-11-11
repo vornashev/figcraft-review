@@ -1,0 +1,49 @@
+{
+  "product": {
+    "No": "87",
+    "Product Type": "Autonomous Drone Fleet Manager",
+    "Keywords": "drone, autonomous, fleet, aerial, logistics, robotics",
+    "Primary Style Recommendation": "HUD / Sci-Fi FUI",
+    "Secondary Styles": "Real-Time Monitoring , Spatial UI (VisionOS)",
+    "Landing Page Pattern": "Real-Time Monitor",
+    "Dashboard Style (if applicable)": "Geographic + Real-Time",
+    "Color Palette Focus": "Tactical Green #00FF00 + Alert Red + Map Dark",
+    "Key Considerations": "Real-time telemetry. 3D spatial awareness. Latency indicators. Safety alerts."
+  },
+  "palette": {
+    "No": "87",
+    "Product Type": "Autonomous Drone Fleet Manager",
+    "Primary": "#00FF41",
+    "On Primary": "#0F172A",
+    "Secondary": "#008F11",
+    "On Secondary": "#000000",
+    "Accent": "#FF3333",
+    "On Accent": "#000000",
+    "Background": "#0D1117",
+    "Foreground": "#E6EDF3",
+    "Card": "#182424",
+    "Card Foreground": "#E6EDF3",
+    "Muted": "#25292F",
+    "Muted Foreground": "#94A3B8",
+    "Border": "#30363D",
+    "Destructive": "#EF4444",
+    "On Destructive": "#000000",
+    "Ring": "#00FF41",
+    "Notes": "Terminal green + alert red"
+  },
+  "reasoning": {
+    "No": "87",
+    "UI_Category": "Autonomous Drone Fleet Manager",
+    "Recommended_Pattern": "Real-Time + Feature-Rich",
+    "Style_Priority": "HUD / Sci-Fi FUI + Real-Time Monitoring",
+    "Color_Mood": "Tactical Green + Alert Red + Map Dark",
+    "Typography_Mood": "Technical + Functional typography",
+    "Key_Effects": "Telemetry animations + 3D spatial awareness",
+    "Decision_Rules": "{\"must_have\":[\"constraint:real-time-telemetry\",\"constraint:safety-alerts\"]}",
+    "Anti_Patterns": "Slow updates + Poor spatial viz",
+    "Severity": "HIGH",
+    "Reasoning": "",
+    "Confidence": ""
+  },
+  "landing_pattern": null
+}

@@ -1,0 +1,60 @@
+{
+  "product": {
+    "No": "85",
+    "Product Type": "Quantum Computing Interface",
+    "Keywords": "quantum, computing, physics, qubit, future, science",
+    "Primary Style Recommendation": "HUD / Sci-Fi FUI + Dark Mode (OLED)",
+    "Secondary Styles": "Glassmorphism , Spatial UI (VisionOS)",
+    "Landing Page Pattern": "Immersive/Interactive Experience",
+    "Dashboard Style (if applicable)": "3D Spatial Data + Real-Time Monitor",
+    "Color Palette Focus": "Quantum Blue #00FFFF + Deep Black + Interference patterns",
+    "Key Considerations": "Visualize complexity. Qubit states. Probability clouds. High-tech trust."
+  },
+  "palette": {
+    "No": "85",
+    "Product Type": "Quantum Computing Interface",
+    "Primary": "#00FFFF",
+    "On Primary": "#0F172A",
+    "Secondary": "#7B61FF",
+    "On Secondary": "#000000",
+    "Accent": "#FF00FF",
+    "On Accent": "#000000",
+    "Background": "#050510",
+    "Foreground": "#E0E0FF",
+    "Card": "#101823",
+    "Card Foreground": "#E0E0FF",
+    "Muted": "#1D1D28",
+    "Muted Foreground": "#94A3B8",
+    "Border": "#333344",
+    "Destructive": "#EF4444",
+    "On Destructive": "#000000",
+    "Ring": "#00FFFF",
+    "Notes": "Quantum cyan + interference purple"
+  },
+  "reasoning": {
+    "No": "85",
+    "UI_Category": "Quantum Computing Interface",
+    "Recommended_Pattern": "Immersive + Interactive",
+    "Style_Priority": "HUD / Sci-Fi FUI + Dark Mode (OLED)",
+    "Color_Mood": "Quantum Blue (#00FFFF) + Deep Black",
+    "Typography_Mood": "Futuristic + Scientific typography",
+    "Key_Effects": "Probability visualizations + Qubit state animations",
+    "Decision_Rules": "{\"must_have\":[\"constraint:complexity-visualization\",\"constraint:scientific-credibility\"]}",
+    "Anti_Patterns": "Generic tech design + No viz",
+    "Severity": "HIGH",
+    "Reasoning": "",
+    "Confidence": ""
+  },
+  "landing_pattern": {
+    "No": "17",
+    "Pattern Name": "Immersive/Interactive Experience",
+    "Keywords": "immersive, interactive, experience, 3d, animation, immersive/interactive experience",
+    "Section Order": "Full-screen interactive element > Guided product tour > Key benefits revealed > CTA after completion",
+    "Primary CTA Placement": "After interaction complete + Skip option for impatient users",
+    "Color Strategy": "Immersive experience colors. Dark background for focus. Highlight interactive elements.",
+    "Recommended Effects": "WebGL, 3D interactions, gamification elements, progress indicators, reward animations",
+    "Conversion Optimization": "Measure engagement for the specific audience and device mix. Performance trade-off. Provide skip option. Mobile fallback essential. Provide skip, keyboard, reduced-motion, and non-3D fallback paths. Pause animation when offscreen/hidden and preserve the completed final state when reduced motion is enabled.",
+    "Pattern ID": "immersive-interactive-experience",
+    "Aliases": "Immersive + Feature-Rich|Immersive + Interactive"
+  }
+}

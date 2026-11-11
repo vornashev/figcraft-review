@@ -1,0 +1,60 @@
+{
+  "product": {
+    "No": "93",
+    "Product Type": "Notes & Writing App",
+    "Keywords": "notes, memo, writing, editor, notebook, markdown, journal, notion, obsidian",
+    "Primary Style Recommendation": "Minimalism & Swiss Style + Flat Design",
+    "Secondary Styles": "Swiss Modernism 2.0 , Soft UI Evolution",
+    "Landing Page Pattern": "Minimal & Direct",
+    "Dashboard Style (if applicable)": "N/A - Editor focused",
+    "Color Palette Focus": "Clean white/cream + minimal accent + editor syntax colors",
+    "Key Considerations": "WYSIWYG or Markdown toggle. Folder/tag organization. Full-text search. Cloud sync. Typography-first. Distraction-free zen mode. Slash-command palette."
+  },
+  "palette": {
+    "No": "93",
+    "Product Type": "Notes & Writing App",
+    "Primary": "#78716C",
+    "On Primary": "#FFFFFF",
+    "Secondary": "#A8A29E",
+    "On Secondary": "#000000",
+    "Accent": "#D97706",
+    "On Accent": "#000000",
+    "Background": "#FFFBEB",
+    "Foreground": "#0F172A",
+    "Card": "#FFFFFF",
+    "Card Foreground": "#0F172A",
+    "Muted": "#F6F6F6",
+    "Muted Foreground": "#475569",
+    "Border": "#EEEDED",
+    "Destructive": "#DC2626",
+    "On Destructive": "#FFFFFF",
+    "Ring": "#78716C",
+    "Notes": "Warm ink + amber accent on cream"
+  },
+  "reasoning": {
+    "No": "93",
+    "UI_Category": "Notes & Writing App",
+    "Recommended_Pattern": "Minimal & Direct",
+    "Style_Priority": "Minimalism & Swiss Style + Flat Design",
+    "Color_Mood": "Clean white/cream + minimal accent + editor syntax colors",
+    "Typography_Mood": "Professional + Clean hierarchy",
+    "Key_Effects": "Color shift hover + Fast 150ms transitions + No shadows",
+    "Decision_Rules": "{\"if_ux_focused\":[\"constraint:prioritize-clarity\"],\"if_mobile\":[\"constraint:optimize-touch-targets\"]}",
+    "Anti_Patterns": "Excessive decoration + Complex shadows + 3D effects",
+    "Severity": "HIGH",
+    "Reasoning": "",
+    "Confidence": ""
+  },
+  "landing_pattern": {
+    "No": "4",
+    "Pattern Name": "Minimal Single Column",
+    "Keywords": "minimal, simple, direct, minimal & direct, minimal-direct, single-column, clean",
+    "Section Order": "Hero headline > Short description > Benefit bullets (3 max) > CTA > Footer",
+    "Primary CTA Placement": "Center, large CTA button",
+    "Color Strategy": "Minimalist: Brand + white #FFFFFF + accent. Verify CTA label text against its button fill at 4.5:1 minimum; use 7:1 only for an explicit AAA normal-text target.",
+    "Recommended Effects": "Minimal hover effects. Smooth scroll. CTA scale on hover (subtle)",
+    "Conversion Optimization": "Single CTA focus. Large typography. Lots of whitespace. No nav clutter. Mobile-first.",
+    "Pattern ID": "minimal-single-column",
+    "Aliases": "Minimal & Direct"
+  }
+}

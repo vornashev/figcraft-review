@@ -1,0 +1,60 @@
+{
+  "product": {
+    "No": "170",
+    "Product Type": "Citizen Science Platform",
+    "Keywords": "citizen-science, zooniverse, crowdsourced-research, volunteer-science, public-participation, distributed-research, citizen-researcher",
+    "Primary Style Recommendation": "Organic Biophilic + Vibrant & Block-based",
+    "Secondary Styles": "Claymorphism , Motion-Driven",
+    "Landing Page Pattern": "Storytelling-Driven + Social Proof",
+    "Dashboard Style (if applicable)": "Project Participation Dashboard",
+    "Color Palette Focus": "Earth green + discovery orange + volunteer badge blue + data neutral",
+    "Key Considerations": "Project cards with impact metrics. Contribution tracker. Beginner-friendly onboarding. Data quality feedback loop. Leaderboards. Community forums."
+  },
+  "palette": {
+    "No": "170",
+    "Product Type": "Citizen Science Platform",
+    "Primary": "#15803D",
+    "On Primary": "#FFFFFF",
+    "Secondary": "#22C55E",
+    "On Secondary": "#0F172A",
+    "Accent": "#D97706",
+    "On Accent": "#000000",
+    "Background": "#F0FDF4",
+    "Foreground": "#14532D",
+    "Card": "#FFFFFF",
+    "Card Foreground": "#14532D",
+    "Muted": "#E8F0F1",
+    "Muted Foreground": "#475569",
+    "Border": "#BBF7D0",
+    "Destructive": "#DC2626",
+    "On Destructive": "#FFFFFF",
+    "Ring": "#15803D",
+    "Notes": "Discovery green + volunteer badge + data neutral"
+  },
+  "reasoning": {
+    "No": "170",
+    "UI_Category": "Citizen Science Platform",
+    "Recommended_Pattern": "Scroll-Triggered Storytelling",
+    "Style_Priority": "Organic Biophilic + Motion-Driven",
+    "Color_Mood": "Earth green + discovery orange + volunteer badge blue + data neutral",
+    "Typography_Mood": "Readable + Community-first typography",
+    "Key_Effects": "Progress badges + contribution feedback",
+    "Decision_Rules": "{\"must_have\":[\"constraint:project-cards\",\"constraint:contribution-tracker\",\"constraint:data-quality-feedback\",\"constraint:community-forums\",\"constraint:leaderboards\"],\"if_engagement_metric\":[\"constraint:add-progress-animation\"],\"if_content_focused\":[\"constraint:increase-playfulness\"]}",
+    "Anti_Patterns": "No progress feedback + reward-less contributions",
+    "Severity": "MEDIUM",
+    "Reasoning": "participation loops need visible impact, feedback, and lightweight community momentum",
+    "Confidence": "0.89"
+  },
+  "landing_pattern": {
+    "No": "2",
+    "Pattern Name": "Hero + Testimonials + CTA",
+    "Keywords": "hero, testimonials, social-proof, social-proof-focused, social proof focused, trust, reviews, cta, carousel accessibility, keyboard accessible carousel, pause auto rotation, reduced motion final state",
+    "Section Order": "Hero > Problem statement > Solution overview > Testimonials carousel > CTA",
+    "Primary CTA Placement": "Hero (sticky) + Post-testimonials",
+    "Color Strategy": "Hero: Brand color. Testimonials: Light bg #F5F5F5. Quotes: Italic, muted color #666. CTA: Vibrant",
+    "Recommended Effects": "Testimonial carousel slide animations, quote marks animations, avatar fade-in",
+    "Conversion Optimization": "Social proof before CTA. Use a concise set of verified testimonials with photo, name, and role. CTA after social proof. Provide previous/next and pause controls; stop rotation on focus, hover, and reduced motion; announce slide position. Previous/next buttons and keyboard controls must expose every slide without dragging.",
+    "Pattern ID": "hero-testimonials-cta",
+    "Aliases": "Conversion-Optimized + Social Proof|Feature-Rich + Social Proof|Feature-Rich Showcase + Social Proof|Hero-Centric + Social Proof|Minimal & Direct + Social Proof|Social Proof + Conversion|Social Proof + Feature-Rich|Social Proof-Focused|Social Proof-Focused + Conversion|Social Proof-Focused + Feature-Rich|Storytelling + Social Proof|Storytelling-Driven + Social Proof"
+  }
+}

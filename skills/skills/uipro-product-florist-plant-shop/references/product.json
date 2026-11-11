@@ -1,0 +1,49 @@
+{
+  "product": {
+    "No": "62",
+    "Product Type": "Florist/Plant Shop",
+    "Keywords": "florist, plant, shop",
+    "Primary Style Recommendation": "Organic Biophilic + Vibrant & Block-based",
+    "Secondary Styles": "Aurora UI , Motion-Driven",
+    "Landing Page Pattern": "Hero-Centric Design + Conversion",
+    "Dashboard Style (if applicable)": "E-commerce Analytics",
+    "Color Palette Focus": "Natural Green + Floral pinks/purples + Earth tones",
+    "Key Considerations": "Product catalog. Occasion categories. Delivery scheduling. Care guides. Seasonal collections. Beautiful imagery."
+  },
+  "palette": {
+    "No": "62",
+    "Product Type": "Florist/Plant Shop",
+    "Primary": "#15803D",
+    "On Primary": "#FFFFFF",
+    "Secondary": "#22C55E",
+    "On Secondary": "#0F172A",
+    "Accent": "#EC4899",
+    "On Accent": "#000000",
+    "Background": "#F0FDF4",
+    "Foreground": "#14532D",
+    "Card": "#FFFFFF",
+    "Card Foreground": "#14532D",
+    "Muted": "#E8F0F1",
+    "Muted Foreground": "#475569",
+    "Border": "#BBF7D0",
+    "Destructive": "#DC2626",
+    "On Destructive": "#FFFFFF",
+    "Ring": "#15803D",
+    "Notes": "Natural green + floral pink"
+  },
+  "reasoning": {
+    "No": "62",
+    "UI_Category": "Florist/Plant Shop",
+    "Recommended_Pattern": "Hero-Centric + Conversion",
+    "Style_Priority": "Organic Biophilic + Vibrant & Block-based",
+    "Color_Mood": "Natural Green + Floral pinks/purples",
+    "Typography_Mood": "Elegant + Natural typography",
+    "Key_Effects": "Product reveal + Seasonal transitions",
+    "Decision_Rules": "{\"must_have\":[\"constraint:delivery-scheduling\",\"constraint:care-guides\"]}",
+    "Anti_Patterns": "Poor imagery + No seasonal content",
+    "Severity": "MEDIUM",
+    "Reasoning": "",
+    "Confidence": ""
+  },
+  "landing_pattern": null
+}

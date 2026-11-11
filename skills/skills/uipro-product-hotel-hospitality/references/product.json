@@ -1,0 +1,49 @@
+{
+  "product": {
+    "No": "38",
+    "Product Type": "Hotel/Hospitality",
+    "Keywords": "hospitality, hotel",
+    "Primary Style Recommendation": "Liquid Glass + Minimalism & Swiss Style",
+    "Secondary Styles": "Glassmorphism , Soft UI Evolution",
+    "Landing Page Pattern": "Hero-Centric Design + Social Proof",
+    "Dashboard Style (if applicable)": "Revenue Management Dashboard",
+    "Color Palette Focus": "Warm neutrals + Gold (#D4AF37) + Brand accent",
+    "Key Considerations": "Room booking. Amenities showcase. Location maps. Guest reviews. Seasonal pricing. Luxury imagery."
+  },
+  "palette": {
+    "No": "38",
+    "Product Type": "Hotel/Hospitality",
+    "Primary": "#1E3A8A",
+    "On Primary": "#FFFFFF",
+    "Secondary": "#3B82F6",
+    "On Secondary": "#000000",
+    "Accent": "#A16207",
+    "On Accent": "#FFFFFF",
+    "Background": "#F8FAFC",
+    "Foreground": "#1E40AF",
+    "Card": "#FFFFFF",
+    "Card Foreground": "#1E40AF",
+    "Muted": "#E9EEF5",
+    "Muted Foreground": "#475569",
+    "Border": "#BFDBFE",
+    "Destructive": "#DC2626",
+    "On Destructive": "#FFFFFF",
+    "Ring": "#1E3A8A",
+    "Notes": "Luxury navy + gold service [Accent adjusted from #CA8A04]"
+  },
+  "reasoning": {
+    "No": "38",
+    "UI_Category": "Hotel/Hospitality",
+    "Recommended_Pattern": "Hero-Centric + Social Proof",
+    "Style_Priority": "Liquid Glass + Minimalism & Swiss Style",
+    "Color_Mood": "Warm neutrals + Gold (#D4AF37)",
+    "Typography_Mood": "Elegant + Welcoming typography",
+    "Key_Effects": "Room gallery + Amenity reveals",
+    "Decision_Rules": "{\"must_have\":[\"constraint:room-booking\",\"constraint:virtual-tour\"]}",
+    "Anti_Patterns": "Poor photos + Complex booking",
+    "Severity": "HIGH",
+    "Reasoning": "",
+    "Confidence": ""
+  },
+  "landing_pattern": null
+}

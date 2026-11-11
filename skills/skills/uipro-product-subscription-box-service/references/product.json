@@ -1,0 +1,60 @@
+{
+  "product": {
+    "No": "26",
+    "Product Type": "Subscription Box Service",
+    "Keywords": "subscription, box, recurring, membership, unboxing, curated, plan, monthly, surprise, product-box",
+    "Primary Style Recommendation": "Vibrant & Block-based + Motion-Driven",
+    "Secondary Styles": "Claymorphism , Aurora UI",
+    "Landing Page Pattern": "Feature-Rich Showcase",
+    "Dashboard Style (if applicable)": "E-commerce Analytics",
+    "Color Palette Focus": "Brand + Excitement colors",
+    "Key Considerations": "Unboxing experience. Personalization quiz. Subscription management. Product reveals."
+  },
+  "palette": {
+    "No": "26",
+    "Product Type": "Subscription Box Service",
+    "Primary": "#D946EF",
+    "On Primary": "#000000",
+    "Secondary": "#E879F9",
+    "On Secondary": "#0F172A",
+    "Accent": "#EA580C",
+    "On Accent": "#000000",
+    "Background": "#FDF4FF",
+    "Foreground": "#86198F",
+    "Card": "#FFFFFF",
+    "Card Foreground": "#86198F",
+    "Muted": "#F0EEF9",
+    "Muted Foreground": "#475569",
+    "Border": "#F5D0FE",
+    "Destructive": "#DC2626",
+    "On Destructive": "#FFFFFF",
+    "Ring": "#D946EF",
+    "Notes": "Excitement purple + urgency orange [Accent adjusted from #F97316]"
+  },
+  "reasoning": {
+    "No": "26",
+    "UI_Category": "Subscription Box Service",
+    "Recommended_Pattern": "Feature-Rich + Conversion",
+    "Style_Priority": "Vibrant & Block-based + Motion-Driven",
+    "Color_Mood": "Brand + Excitement colors",
+    "Typography_Mood": "Engaging + Clear typography",
+    "Key_Effects": "Unboxing reveal animations + Product carousel",
+    "Decision_Rules": "{\"must_have\":[\"constraint:personalization-quiz\",\"constraint:subscription-management\"]}",
+    "Anti_Patterns": "Confusing pricing + No unboxing preview",
+    "Severity": "HIGH",
+    "Reasoning": "",
+    "Confidence": ""
+  },
+  "landing_pattern": {
+    "No": "31",
+    "Pattern Name": "Feature-Rich Showcase",
+    "Keywords": "feature-rich, feature-rich showcase, features, showcase, product showcase",
+    "Section Order": "Hero (value prop) > Feature grid/cards (4-6) > Use cases or benefits > Social proof or logos > CTA",
+    "Primary CTA Placement": "Hero (sticky) + After features + Bottom",
+    "Color Strategy": "Brand primary + card bg #FAFAFA. Feature icons accent. CTA contrasting.",
+    "Recommended Effects": "Feature card hover lift, scroll reveal, icon micro-interactions",
+    "Conversion Optimization": "Clear feature hierarchy. One key message per card. Strong CTA repetition.",
+    "Pattern ID": "feature-rich-showcase",
+    "Aliases": "Feature-Rich + Data|Showcase + Feature-Rich"
+  }
+}

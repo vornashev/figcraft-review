@@ -1,0 +1,60 @@
+{
+  "product": {
+    "No": "97",
+    "Product Type": "Recipe & Cooking App",
+    "Keywords": "recipe, cooking, food, kitchen, cookbook, meal, ingredient, chef",
+    "Primary Style Recommendation": "Claymorphism + Vibrant & Block-based",
+    "Secondary Styles": "Soft UI Evolution , Organic Biophilic",
+    "Landing Page Pattern": "Hero-Centric Design + Feature-Rich",
+    "Dashboard Style (if applicable)": "N/A - Content focused",
+    "Color Palette Focus": "Warm food tones (terracotta/sage/cream) + appetizing imagery",
+    "Key Considerations": "Step-by-step with checkable instructions. Ingredient list with serving adjuster. Built-in timer per step. Cooking mode (screen-awake + large text). Save/bookmark. Share."
+  },
+  "palette": {
+    "No": "97",
+    "Product Type": "Recipe & Cooking App",
+    "Primary": "#9A3412",
+    "On Primary": "#FFFFFF",
+    "Secondary": "#C2410C",
+    "On Secondary": "#FFFFFF",
+    "Accent": "#059669",
+    "On Accent": "#000000",
+    "Background": "#FFFBEB",
+    "Foreground": "#0F172A",
+    "Card": "#FFFFFF",
+    "Card Foreground": "#0F172A",
+    "Muted": "#F8F2F0",
+    "Muted Foreground": "#475569",
+    "Border": "#F2E6E2",
+    "Destructive": "#DC2626",
+    "On Destructive": "#FFFFFF",
+    "Ring": "#9A3412",
+    "Notes": "Warm terracotta + fresh green"
+  },
+  "reasoning": {
+    "No": "97",
+    "UI_Category": "Recipe & Cooking App",
+    "Recommended_Pattern": "Hero-Centric Design + Feature-Rich",
+    "Style_Priority": "Claymorphism + Vibrant & Block-based",
+    "Color_Mood": "Warm food tones (terracotta/sage/cream) + appetizing imagery",
+    "Typography_Mood": "Playful + Rounded + Friendly",
+    "Key_Effects": "Multi-layer shadows + Spring bounce + Soft press 200ms",
+    "Decision_Rules": "{\"if_ux_focused\":[\"constraint:prioritize-clarity\"],\"if_mobile\":[\"constraint:optimize-touch-targets\"]}",
+    "Anti_Patterns": "Muted colors + Low energy",
+    "Severity": "HIGH",
+    "Reasoning": "",
+    "Confidence": ""
+  },
+  "landing_pattern": {
+    "No": "32",
+    "Pattern Name": "Hero-Centric Design",
+    "Keywords": "hero-centric, hero-centric design, hero-first, hero above fold",
+    "Section Order": "Full-bleed Hero (headline + visual) > Single value prop strip > Key benefit or proof > Primary CTA",
+    "Primary CTA Placement": "Hero dominant (center/bottom) + Sticky nav CTA",
+    "Color Strategy": "Hero: High-impact visual. Minimal text. Verify CTA label text against the button fill at 4.5:1 minimum; use 7:1 only for an explicit AAA normal-text target.",
+    "Recommended Effects": "Hero parallax or video, CTA pulse on scroll, minimal chrome",
+    "Conversion Optimization": "One primary CTA. Let the hero dominate the initial viewport without hiding the next content cue. Use a static hero and non-pulsing CTA when reduced motion is requested; provide video controls. Pause hero media offscreen/hidden and keep the final hero message and CTA static under reduced motion.",
+    "Pattern ID": "hero-centric-design",
+    "Aliases": "Feature-Rich Showcase + Hero-Centric|Hero-Centric + Feature-Rich|Hero-Centric Design + Feature-Rich"
+  }
+}

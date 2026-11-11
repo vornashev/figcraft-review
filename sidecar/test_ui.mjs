@@ -90,6 +90,7 @@ check("its button asks the server to update", await js("__api.map(c => c[0]).fil
 await js(`__emit({type: "state", state: ${JSON.stringify(STATE)}}); true`); await sleep(30);
 check("without an update there's no banner", await js("!!document.querySelector('[data-update]')"), false);
 
+
 // Check the font Chromium actually uses for the text (the bundled Golos, not a system fallback); icons are SVG.
 await js("document.fonts.ready.then(() => true)");
 await send("DOM.enable"); await send("CSS.enable");
@@ -577,6 +578,26 @@ check("arrow key selects next image", await js("[document.getElementById('viewer
 if (shot) { const r = await send("Page.captureScreenshot", {format: "png"}); fs.writeFileSync(shot + ".viewer.png", Buffer.from(r.data, "base64")); }
 await key("Escape", "Escape", 27);
 check("Escape closes the image viewer", await js("document.getElementById('viewer').open"), false);
+
+// Tool screenshots survive live updates and history folding, and share a gallery across one answer.
+const SHOTS = [{kind: "step", id: "s1", label: "screenshot · Desktop", status: "ok", shots: ["/state/shots/agent/desktop.png"]},
+  {kind: "text", text: "Сравниваю экраны"},
+  {kind: "step", id: "s2", label: "screenshot · Mobile", status: "run"}];
+await js(`__emit({type: "chat", chat: ${JSON.stringify(reply(SHOTS, {running: true}))}}); true`);
+await js("document.querySelector('.agent .fold summary').click(); true"); await sleep(150);
+check("agent screenshots render below their tool call without overflow", await js("[document.querySelectorAll('.step-shots .picture').length, document.querySelector('.step-shots .picture').offsetHeight, document.querySelector('.step-shots img').naturalWidth, document.querySelector('.step-shots img').src.endsWith(encodeURIComponent('/state/shots/agent/desktop.png')), document.documentElement.scrollWidth <= innerWidth]"), [1, 96, 536, true, true]);
+SHOTS[2] = {...SHOTS[2], status: "ok", shots: ["/state/shots/agent/mobile.png"]};
+await js(`__emit({type: "chat", chat: ${JSON.stringify(reply(SHOTS, {running: false}))}}); true`); await sleep(150);
+check("a completed tool adds its screenshot to the live chat", await js("document.querySelectorAll('.step-shots .picture').length"), 2);
+if (shot) { const r = await send("Page.captureScreenshot", {format: "png"}); fs.writeFileSync(shot + ".agent-shots.png", Buffer.from(r.data, "base64")); }
+await js("document.querySelectorAll('.step-shots .picture')[1].click(); true"); await sleep(150);
+check("tool screenshots open a gallery across folded history and the latest steps", await js("[document.getElementById('viewer').open, document.getElementById('viewerTitle').textContent, document.getElementById('viewerMeta').textContent, document.getElementById('viewerDownload').download]"), [true, "screenshot · Mobile", "536×418 · 2 из 2", "mobile.png"]);
+await key("ArrowLeft", "ArrowLeft", 37); await sleep(100);
+check("the gallery navigates to earlier tool screenshots", await js("document.getElementById('viewerTitle').textContent"), "screenshot · Desktop");
+await key("Escape", "Escape", 27);
+await js("document.querySelector('.step-shots img').dispatchEvent(new Event('error')); true"); await sleep(30);
+check("expired screenshots leave no broken preview", await js("[document.querySelectorAll('.step-shots .picture').length, getComputedStyle(document.querySelector('.step-shots')).display]"), [1, "none"]);
+
 await js(`ed.innerHTML = ''; insertChips(${JSON.stringify(IMAGES)}); true`);
 check("draft images have 56×56 previews", await js("[document.querySelectorAll('#attachments .picture').length, document.querySelector('#attachments .picture').offsetWidth]"), [2, 56]);
 await js("document.querySelector('[data-remove]').click(); true");
@@ -855,15 +876,16 @@ check("the source filter is compact when closed",await js("[!!document.querySele
 await openSources('slash');
 check("source popup lists installed origins as checkboxes",await js("[...document.querySelectorAll('[data-source-options=slash] input[data-origin]')].map(b=>b.dataset.origin)"),['opendesign','hallmark','builtin','project','mine','pen.dev']);
 check("opening the source popup leaves the skill menu open",await js("menu?.dataset.kind"),'slash');
-await js("window.__skillsBefore=__t.get().S.skills;__api.length=0;document.querySelector('[data-source-options=slash] [data-opendesign]').click();true");await sleep(30);
-check("OpenDesign's update button downloads without toggling the source",await js("[__api.map(c=>c[0]),__t.get().slash.sources===undefined?__t.get().slashSources:__t.get().slash.sources,document.querySelector('[data-source-options=slash] [data-opendesign]').textContent]"),[['/api/opendesign'],null,'Обновить']);
-await js("__emit({type:'state',state:{...__t.get().S,opendesign:{running:true,done:5,total:230,error:null}}});true");await sleep(30);
-check("the download shows its progress",await js("[document.querySelector('[data-opendesign]').textContent,document.querySelector('[data-opendesign]').disabled]"),['5/230',true]);
+await js("window.__skillsBefore=__t.get().S.skills;__api.length=0;document.querySelector('[data-source-options=slash] [data-download=opendesign]').click();true");await sleep(30);
+check("OpenDesign's update button downloads without toggling the source",await js("[__api.map(c=>[c[0],c[1]?.source]),__t.get().slash.sources===undefined?__t.get().slashSources:__t.get().slash.sources,document.querySelector('[data-source-options=slash] [data-download=opendesign]').textContent]"),[[['/api/skills-download','opendesign']],null,'Обновить']);
+check("a collection that isn't installed is offered for download",await js("[...document.querySelectorAll('[data-origin-missing]')].map(r=>[r.dataset.originMissing,r.querySelector('[data-download]').textContent])"),[['uxui','Скачать']]);
+await js("__emit({type:'state',state:{...__t.get().S,downloads:{opendesign:{running:true,done:5,total:230,error:null}}}});true");await sleep(30);
+check("the download shows its progress",await js("[document.querySelector('[data-download=opendesign]').textContent,document.querySelector('[data-download=opendesign]').disabled]"),['5/230',true]);
 if (shot) { const r = await send("Page.captureScreenshot", {format: "png"}); fs.writeFileSync(shot + ".od-progress.png", Buffer.from(r.data, "base64")); }
-await js("__emit({type:'state',state:{...__t.get().S,skills:__t.get().S.skills.filter(k=>k.origin!=='opendesign'),opendesign:{running:false,done:0,total:230,error:'нет сети'}}});true");await sleep(30);
-check("without OpenDesign the popup offers to download it and says why the last try failed",await js("[!!document.querySelector('[data-origin-missing=opendesign]'),document.querySelector('[data-origin-missing] [data-opendesign]').textContent,document.querySelector('.source-popover-note').textContent]"),[true,'Повторить','OpenDesign: нет сети']);
+await js("__emit({type:'state',state:{...__t.get().S,skills:__t.get().S.skills.filter(k=>k.origin!=='opendesign'),downloads:{opendesign:{running:false,done:0,total:230,error:'нет сети'}}}});true");await sleep(30);
+check("without OpenDesign the popup offers to download it and says why the last try failed",await js("[!!document.querySelector('[data-origin-missing=opendesign]'),document.querySelector('[data-origin-missing=opendesign] [data-download]').textContent,document.querySelector('.source-popover-note').textContent]"),[true,'Повторить','OpenDesign: нет сети']);
 if (shot) { const r = await send("Page.captureScreenshot", {format: "png"}); fs.writeFileSync(shot + ".od-missing.png", Buffer.from(r.data, "base64")); }
-await js("__emit({type:'state',state:{...__t.get().S,skills:__skillsBefore,opendesign:undefined}});true");await sleep(30);
+await js("__emit({type:'state',state:{...__t.get().S,skills:__skillsBefore,downloads:undefined}});true");await sleep(30);
 const sourceOutside = await js("(()=>{const r=menu.querySelector('[data-skill-view=preview]').getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2}})()");
 await send('Input.dispatchMouseEvent',{type:'mousePressed',button:'left',clickCount:1,...sourceOutside});
 await send('Input.dispatchMouseEvent',{type:'mouseReleased',button:'left',clickCount:1,...sourceOutside});

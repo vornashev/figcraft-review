@@ -1,0 +1,60 @@
+{
+  "product": {
+    "No": "35",
+    "Product Type": "Fitness/Gym App",
+    "Keywords": "app, exercise, fitness, gym, health, workout",
+    "Primary Style Recommendation": "Vibrant & Block-based + Dark Mode (OLED)",
+    "Secondary Styles": "Motion-Driven , Neumorphism",
+    "Landing Page Pattern": "Feature-Rich Showcase",
+    "Dashboard Style (if applicable)": "User Behavior Analytics",
+    "Color Palette Focus": "Energetic (Orange #FF6B35 Electric Blue) + Dark bg",
+    "Key Considerations": "Progress tracking. Workout plans. Community features. Achievements. Motivational design."
+  },
+  "palette": {
+    "No": "35",
+    "Product Type": "Fitness/Gym App",
+    "Primary": "#F97316",
+    "On Primary": "#0F172A",
+    "Secondary": "#FB923C",
+    "On Secondary": "#0F172A",
+    "Accent": "#22C55E",
+    "On Accent": "#0F172A",
+    "Background": "#1F2937",
+    "Foreground": "#F8FAFC",
+    "Card": "#313742",
+    "Card Foreground": "#F8FAFC",
+    "Muted": "#37414F",
+    "Muted Foreground": "#CBD5E1",
+    "Border": "#374151",
+    "Destructive": "#EF4444",
+    "On Destructive": "#000000",
+    "Ring": "#F97316",
+    "Notes": "Energy orange + success green"
+  },
+  "reasoning": {
+    "No": "35",
+    "UI_Category": "Fitness/Gym App",
+    "Recommended_Pattern": "Feature-Rich + Data",
+    "Style_Priority": "Vibrant & Block-based + Dark Mode (OLED)",
+    "Color_Mood": "Energetic (Orange #FF6B35) + Dark bg",
+    "Typography_Mood": "Bold + Motivational typography",
+    "Key_Effects": "Progress ring animations + Achievement unlocks",
+    "Decision_Rules": "{\"must_have\":[\"constraint:progress-tracking\",\"constraint:workout-plans\"]}",
+    "Anti_Patterns": "Static design + No gamification",
+    "Severity": "HIGH",
+    "Reasoning": "",
+    "Confidence": ""
+  },
+  "landing_pattern": {
+    "No": "31",
+    "Pattern Name": "Feature-Rich Showcase",
+    "Keywords": "feature-rich, feature-rich showcase, features, showcase, product showcase",
+    "Section Order": "Hero (value prop) > Feature grid/cards (4-6) > Use cases or benefits > Social proof or logos > CTA",
+    "Primary CTA Placement": "Hero (sticky) + After features + Bottom",
+    "Color Strategy": "Brand primary + card bg #FAFAFA. Feature icons accent. CTA contrasting.",
+    "Recommended Effects": "Feature card hover lift, scroll reveal, icon micro-interactions",
+    "Conversion Optimization": "Clear feature hierarchy. One key message per card. Strong CTA repetition.",
+    "Pattern ID": "feature-rich-showcase",
+    "Aliases": "Feature-Rich + Data|Showcase + Feature-Rich"
+  }
+}

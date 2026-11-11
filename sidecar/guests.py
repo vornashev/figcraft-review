@@ -14,6 +14,7 @@ import time
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "agent"))
 from desktop import NO_WINDOW  # noqa: E402
 from fc import FC, _cli  # noqa: E402
+from texts import tr  # noqa: E402
 
 
 def host_link(fc, path):
@@ -29,7 +30,7 @@ def host_link(fc, path):
     if mine and mine.get("role") == "host" and mine.get("status") == "live" and mine.get("link"):
         link = mine["link"]
     elif mine and mine.get("status") in ("live", "connecting"):
-        raise ValueError("файл уже в другой live-сессии: агенту нужна своя, локальная")
+        raise ValueError(tr("файл уже в другой live-сессии: агенту нужна своя, локальная"))
     else:
         moved = moved or idx != back
         fc.cmd("doc.switch", index=idx)
@@ -42,8 +43,8 @@ def host_link(fc, path):
 class Guest(FC):
     """A headless FigCraft in the live session of one file; FC's helpers act on that file."""
 
-    def __init__(self, path, link, name="Агент"):
-        self.path, self.link, self.name = path, link, name
+    def __init__(self, path, link, name=None):
+        self.path, self.link, self.name = path, link, name or tr("Агент")
         self.lock = threading.Lock()
         self.used = time.time()
         self.p = subprocess.Popen(_cli() + ["mcp"], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
@@ -67,7 +68,7 @@ class Guest(FC):
                 break
             time.sleep(0.25)
         self.close()
-        raise RuntimeError(f"не подключился к файлу: {peers.get('reason') or peers.get('status')}")
+        raise RuntimeError(tr("не подключился к файлу: {why}", why=peers.get("reason") or peers.get("status")))
 
     def live(self):
         if self.p.poll() is not None:
@@ -92,7 +93,7 @@ class Guest(FC):
             while True:
                 line = self.p.stdout.readline()
                 if not line:
-                    raise RuntimeError("FigCraft агента закрылся")
+                    raise RuntimeError(tr("FigCraft агента закрылся"))
                 try:
                     out = json.loads(line)
                 except ValueError:
@@ -130,7 +131,7 @@ class Guests:
                 return g
             if g:
                 g.close()
-            g = Guest(path, self.app_call(lambda fc: host_link(fc, path)), name or "Агент")
+            g = Guest(path, self.app_call(lambda fc: host_link(fc, path)), name or tr("Агент"))
             self.by_path[(path, slot)] = g
             return g
 
