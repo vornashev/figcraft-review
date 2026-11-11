@@ -56,11 +56,7 @@ def hand_over(command="open"):
 
 
 def control_up():
-    try:
-        socket.create_connection(("127.0.0.1", CONTROL), timeout=1).close()
-        return True
-    except OSError:
-        return False
+    return desktop.port_open(CONTROL)
 
 
 def stale_plugins(plugins, mine, path):
@@ -107,20 +103,17 @@ class App:
 
     def ensure_figcraft(self):
         """FigCraft with its control port, which the CLI and the chat attach to."""
-        if control_up():
+        state = desktop.figcraft_state(CONTROL)
+        if state == "up":
             return True
-        app = desktop.figcraft_app()
-        if not app:
+        if state == "missing":
             self.say(tr("FigCraft не установлен"), tr("Установите его: ") + FIGCRAFT_RELEASES)
             return False
-        if desktop.process_running("figcraft"):
-            self.say(tr("FigCraft запущен без канала управления"), tr("Закройте FigCraft и нажмите «Запустить FigCraft» в меню FigCraft Review"))
+        if state == "nocontrol":
+            self.say(tr("FigCraft запущен без канала управления"), tr("Перезапустите его кнопкой в чате или закройте и нажмите «Запустить FigCraft» в меню FigCraft Review"))
             return False
-        desktop.detach(app[0] + ["--control", str(CONTROL)])
-        for _ in range(60):
-            if control_up():
-                return True
-            time.sleep(0.5)
+        if desktop.start_figcraft(CONTROL):
+            return True
         self.say(tr("FigCraft не открыл канал управления"), tr("Порт {port} не отвечает", port=CONTROL))
         return False
 

@@ -60,6 +60,8 @@ CHATS_DIR, IMAGES, SHOTS = (os.path.join(STATE, d) for d in ("chats", "images", 
 OLD_CHATS, SETTINGS = os.path.join(STATE, "chats.json"), os.path.join(STATE, "settings.json")
 BRIDGE = os.path.join(HERE, "bridge.py")
 APP_PORT = int(os.environ.get("FIGCRAFT_APP_PORT", "7981"))  # sidecar/app.py, the tray app that installs updates
+FIGCRAFT_PORT = int(os.environ.get("FIGCRAFT_PORT", "7979"))
+FIGCRAFT_RELEASES = "https://github.com/storytold/figcraft/releases/latest"
 # Skill collections that aren't shipped: their importers fetch them into the designer's own skills
 IMPORTERS = {"opendesign": os.path.join(os.path.dirname(HERE), "skills", "opendesign.py"),
              "uxui": os.path.join(os.path.dirname(HERE), "skills", "designmd.py")}
@@ -354,6 +356,8 @@ class App:
         self.port = 7980
         self.agents = None
         self.last_ok, self.stale = 0.0, False
+        self.figcraft = None  # while FigCraft doesn't answer, why: quiet, nocontrol, closed, missing (desktop.figcraft_state)
+        self.starting = threading.Lock()
         self.dirty, self.flushing = set(), False
         self.shots_swept = 0.0
         self.index = {"key": None, "at": 0, "layers": [], "building": False}
@@ -417,7 +421,8 @@ class App:
             here = [self.summary(c) for c in self.chats.values() if c["file"] == self.doc["path"]]
         return {"doc": self.doc, "selection": self.selection, "agents": self.agent_list(), "settings": self.settings,
                 "lang": i18n.lang(),
-                "modes": MODES, "stale": self.stale, "chats": sorted(here, key=lambda c: -c["updated"]),
+                "modes": MODES, "stale": self.stale, "figcraft": self.figcraft,
+                "figcraftAsks": self.figcraft == "nocontrol" and desktop.figcraft_close_asks(), "chats": sorted(here, key=lambda c: -c["updated"]),
                 "running": self.running(), "designMd": self.design_md_state(), "skills": self.skill_list(),
                 "downloads": self.downloads, "update": self.update,
                 "skillDefaults": self.settings.get("fileSkills", {}).get(self.doc.get("path") or "", [])}
@@ -504,6 +509,25 @@ class App:
             self.update = found
             self.push({"type": "state", "state": self.state()})
 
+    def figcraft_act(self, body):
+        """The banner's button: start FigCraft with its control port, or close the one running without it first."""
+        action = body.get("action")
+        if action == "download":
+            desktop.open_path(FIGCRAFT_RELEASES)
+            return {"ok": True}
+        if action not in ("start", "restart"):
+            raise ValueError(tr("Неизвестное действие"))
+        if not self.starting.acquire(blocking=False):
+            raise ValueError(tr("FigCraft уже запускается"))
+        try:
+            if action == "restart" and not desktop.quit_figcraft():
+                raise ValueError(tr("FigCraft не закрылся: ответьте на его вопрос о сохранении или закройте его сами и нажмите «Запустить»"))
+            if not desktop.start_figcraft(FIGCRAFT_PORT):
+                raise ValueError(tr("FigCraft не открыл канал управления") + ": " + tr("Порт {port} не отвечает", port=FIGCRAFT_PORT))
+            return {"ok": True}
+        finally:
+            self.starting.release()
+
     def install_update(self, body):
         """The tray app downloads and installs it (it restarts this server); otherwise the release page opens."""
         if not self.update:
@@ -549,6 +573,7 @@ class App:
             try:
                 return fn(self.fc)
             except (RuntimeError, OSError, BrokenPipeError):
+                self.fc.close()
                 self.fc = None
                 raise
             finally:
@@ -597,8 +622,14 @@ class App:
         while True:
             time.sleep(1)
             stale = time.time() - self.last_ok > 4
-            if stale != self.stale:
-                self.stale = stale
+            why = self.figcraft
+            if not (stale or self.doc.get("error")):
+                why = None
+            elif n % 2 == 0 or why is None:  # the window minimised, or the app closed or started without the port
+                why = desktop.figcraft_state(FIGCRAFT_PORT)
+                why = "quiet" if why == "up" else why
+            if stale != self.stale or why != self.figcraft:
+                self.stale, self.figcraft = stale, why
                 self.push({"type": "state", "state": self.state()})
             n += 1
             if n % 3 == 0:
@@ -856,7 +887,7 @@ class App:
         """A command run as the designer, on the displayed file: the control channel names no agent, while MCP
         calls are an agent's (its comments marked as such, even with an author)."""
         if self.ctl is None:
-            self.ctl = Control(int(os.environ.get("FIGCRAFT_PORT", "7979")))
+            self.ctl = Control(FIGCRAFT_PORT)
         doc = self.doc.get("id")
         return self.ctl.call("engine.execute", command=command, params=params, **({"document": doc} if doc else {}))
 
@@ -883,7 +914,7 @@ class App:
 
     def comment_events(self):
         """Comment events from the app (events.poll long-polls without the UI thread): the windows reload remarks."""
-        ctl, after = Control(int(os.environ.get("FIGCRAFT_PORT", "7979"))), None
+        ctl, after = Control(FIGCRAFT_PORT), None
         while True:
             try:
                 got = ctl.call("events.poll", timeoutMs=20000, **({"after": after} if after is not None else {}))
@@ -2000,7 +2031,7 @@ class Handler(BaseHTTPRequestHandler):
                   "/api/remark": APP.remark_act, "/api/comment": APP.comment_act, "/api/upload": APP.upload, "/api/skills": APP.set_skills,
                   "/api/skill-defaults": APP.skill_defaults, "/api/skill-mode": APP.set_skill_mode,
                   "/api/skill-folder": APP.skill_folder, "/api/skill-import": APP.import_skill, "/api/skills-download": APP.import_skills,
-                  "/api/update": APP.install_update,
+                  "/api/update": APP.install_update, "/api/figcraft": APP.figcraft_act,
                   "/api/lane": APP.lane_act, "/api/pick": APP.pick_variant, "/api/compare": APP.compare_again}
         try:
             if self.path in routes:

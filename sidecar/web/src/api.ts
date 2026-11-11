@@ -56,6 +56,8 @@ export type ServerState = {
   skills?: Skill[]; skillDefaults?: string[]; designMd?: {exists: boolean};
   downloads?: Record<string, Download>;
   update?: {version: string; url: string; auto: boolean} | null;  // a newer release; auto: the app installs it
+  figcraft?: "quiet" | "nocontrol" | "closed" | "missing" | null;  // while FigCraft doesn't answer: why
+  figcraftAsks?: boolean;  // restarting closes FigCraft as its close button does: it asks about unsaved changes
 };
 // A collection's import (OpenDesign, UX-UI Agent Skills: not shipped): progress of its importer run by the server.
 export type Download = {running: boolean; done: number; total: number; error: string | null};

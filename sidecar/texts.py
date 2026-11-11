@@ -160,12 +160,16 @@ EN = {
     "чужой origin": "foreign origin",
     "нет ключа агента": "no agent key",
     "пустое название": "empty title",
+    "Неизвестное действие": "Unknown action",
+    "FigCraft уже запускается": "FigCraft is already starting",
+    "FigCraft не закрылся: ответьте на его вопрос о сохранении или закройте его сами и нажмите «Запустить»":
+        "FigCraft didn't close: answer its question about saving, or close it yourself and press «Start»",
     # app.py: the tray
     "FigCraft не установлен": "FigCraft isn't installed",
     "Установите его: ": "Install it: ",
     "FigCraft запущен без канала управления": "FigCraft is running without its control port",
-    "Закройте FigCraft и нажмите «Запустить FigCraft» в меню FigCraft Review":
-        "Close FigCraft and choose «Start FigCraft» in the FigCraft Review menu",
+    "Перезапустите его кнопкой в чате или закройте и нажмите «Запустить FigCraft» в меню FigCraft Review":
+        "Restart it with the button in the chat, or close it and choose «Start FigCraft» in the FigCraft Review menu",
     "FigCraft не открыл канал управления": "FigCraft didn't open its control port",
     "Порт {port} не отвечает": "Port {port} doesn't answer",
     "Скачиваю figcraft-cli": "Downloading figcraft-cli",

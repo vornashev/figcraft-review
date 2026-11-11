@@ -6,11 +6,15 @@ import base64
 import glob
 import os
 import plistlib
+import re
+import signal
 import shutil
 import subprocess
 import sys
+import socket
 import tempfile
 import threading
+import time
 
 MAC, WINDOWS = sys.platform == "darwin", sys.platform == "win32"
 # Popen flags for a console program run from a windowless app (pythonw): no console window pops up on Windows
@@ -171,10 +175,15 @@ def figcraft_app():
             dirs.insert(0, os.path.dirname(os.environ["FIGCRAFT_CLI"]))
         exe = next((os.path.join(d, "figcraft.exe") for d in dirs if os.path.isfile(os.path.join(d, "figcraft.exe"))), None)
         return ([exe], None) if exe else None
-    images = sorted(glob.glob(os.path.expanduser("~/Applications/figcraft-*.AppImage")))
+    images = sorted(glob.glob(os.path.expanduser("~/Applications/figcraft-*.AppImage")), key=_version_key)
     if images:
         return [images[-1]], None
     return ([shutil.which("figcraft")], None) if shutil.which("figcraft") else None
+
+
+def _version_key(path):
+    """figcraft-0.16.0-….AppImage sorts after figcraft-0.9.0-…: by the numbers in the name, not its letters."""
+    return [int(n) if n.isdigit() else n for n in re.split(r"(\d+)", os.path.basename(path))]
 
 
 def process_running(name):
@@ -184,3 +193,97 @@ def process_running(name):
         return bool(done) and f"{name}.exe".lower() in done.stdout.lower()
     done = _run(["pgrep", "-if", f"{name}[^/]*\\.app/Contents/MacOS/"] if MAC else ["pgrep", "-x", name])
     return bool(done) and not done.returncode
+
+
+# ---- FigCraft with its control port ----
+
+def port_open(port):
+    try:
+        socket.create_connection(("127.0.0.1", port), timeout=1).close()
+        return True
+    except OSError:
+        return False
+
+
+def figcraft_without_control():
+    """Pids of FigCraft windows started without --control: agents can't reach them, and while one runs a new
+    start only brings its window up. Copies with a control port (test instances on other ports) are left out."""
+    if WINDOWS:
+        done = _run(["powershell", "-NoProfile", "-Command",
+                     "Get-CimInstance Win32_Process -Filter \"Name='figcraft.exe'\" | ForEach-Object { \"$($_.ProcessId) $($_.CommandLine)\" }"])
+    else:
+        done = _run(["ps", "-axo", "pid=,args="])
+    out = []
+    for line in (done.stdout.splitlines() if done and not done.returncode else []):
+        pid, _, args = line.strip().partition(" ")
+        exe = args.split(" --", 1)[0]  # Windows lists only figcraft.exe already
+        if pid.isdigit() and "--control" not in args and (WINDOWS or exe == "figcraft" or exe.endswith("/figcraft")
+                                                          or re.search(r"(?i)figcraft[^/]*\.app/Contents/MacOS/", exe)):
+            out.append(int(pid))
+    return out
+
+
+def figcraft_state(port):
+    """"up" (the port answers), "nocontrol" (FigCraft runs without it), "closed" or "missing" (not installed)."""
+    if port_open(port):
+        return "up"
+    if figcraft_without_control():
+        return "nocontrol"
+    return "closed" if figcraft_app() else "missing"
+
+
+def start_figcraft(port, wait=30):
+    """Start FigCraft with its control port; True once the port answers."""
+    if port_open(port):
+        return True
+    app = figcraft_app()
+    if not app:
+        return False
+    env = os.environ | {"FIGCRAFT_NO_DESKTOP_INTEGRATION": "1"}  # an AppImage would rewrite the menu entry to itself
+    detach(app[0] + ["--control", str(port)], env=env)
+    end = time.time() + wait
+    while time.time() < end:
+        if port_open(port):
+            return True
+        time.sleep(0.5)
+    return False
+
+
+def figcraft_close_asks():
+    """Whether quit_figcraft() closes FigCraft as its close button does, so FigCraft asks about unsaved changes. On a
+    Linux desktop other than Hyprland it can only send SIGTERM, which drops them."""
+    return MAC or WINDOWS or bool(os.environ.get("HYPRLAND_INSTANCE_SIGNATURE") and shutil.which("hyprctl"))
+
+
+def _hypr_close(pid):
+    """Close a window on Hyprland as its close button would: the Lua dispatcher (Hyprland with a Lua config), else
+    the classic one."""
+    done = _run(["hyprctl", "dispatch", f'hl.dsp.window.close({{ window = "pid:{pid}" }})'])
+    if not (done and done.stdout.strip() == "ok"):
+        _run(["hyprctl", "dispatch", "closewindow", f"pid:{pid}"])
+
+
+def quit_figcraft(wait=None):
+    """Close the FigCraft windows started without a control port; True once they're gone. Where it can, as the close
+    button would: FigCraft asks about unsaved changes, so it waits two minutes for an answer."""
+    pids, asks = figcraft_without_control(), figcraft_close_asks()
+    if MAC:
+        _run(["osascript", "-e", f'tell application id {_quote(FIGCRAFT_BUNDLE)} to quit'])
+    for pid in pids:
+        if WINDOWS:
+            _run(["taskkill", "/PID", str(pid)])  # without /F: a close message, not a kill
+        elif MAC:
+            pass
+        elif asks:
+            _hypr_close(pid)
+        else:
+            try:
+                os.kill(pid, signal.SIGTERM)
+            except OSError:
+                pass
+    end = time.time() + (wait if wait is not None else 120 if asks else 20)
+    while time.time() < end:
+        if not figcraft_without_control():
+            return True
+        time.sleep(0.5)
+    return False

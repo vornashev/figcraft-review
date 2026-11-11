@@ -1,6 +1,6 @@
 // The window: the top bar, then the chat, the remarks, the settings or the skill library.
 import {t} from "./i18n";
-import {useEffect} from "react";
+import {useEffect, useState} from "react";
 import {closeMenu, handoff, newChat, onKey, remarkOrder, toast} from "./actions";
 import {api} from "./api";
 import {plural} from "./lib/format";
@@ -72,12 +72,41 @@ function TopBar({s}: {s: State}) {
   );
 }
 
+// FigCraft doesn't answer: why, as the server sees it, and the button that fixes it (it starts FigCraft with its
+// control port, closing first the one started without it).
+function FigcraftDown({why, asks}: {why?: string | null; asks: boolean}) {
+  const [busy, setBusy] = useState(false);
+  const [asking, setAsking] = useState(false);
+  const act = (action: string) => {
+    setAsking(false);
+    setBusy(action !== "download");
+    api("/api/figcraft", {action}).catch((e) => toast(e.message, {tone: "danger"})).finally(() => setBusy(false));
+  };
+  const [title, text, button, action] = (({
+    closed: [t("FigCraft не запущен"), t("Агентам нужен FigCraft с каналом управления — он откроется сам."), t("Запустить FigCraft"), "start"],
+    nocontrol: [t("FigCraft запущен без канала управления"), t("Агенты не могут к нему подключиться. Перезапустите его с каналом."), t("Перезапустить"), "restart"],
+    missing: [t("FigCraft не установлен"), t("Установите его, затем запустите отсюда."), t("Скачать FigCraft"), "download"],
+  } as Record<string, string[]>)[why || ""]) || [t("FigCraft не отвечает"), t("Он занят или его окно скрыто: FigCraft до 0.17 отвечает, только пока окно видно.")];
+  return (
+    <div className="banner danger" data-figcraft={why || "quiet"}><i /><div><b>{title}</b>
+      <span>{asking ? (asks ? t("FigCraft закроется. Если есть несохранённые изменения, он спросит, сохранить ли их.")
+        : t("FigCraft закроется, несохранённые изменения пропадут. Сохраните файлы перед перезапуском.")) : text}</span>
+      {button && <div className="row">
+        {asking && <button className="btn" onClick={() => setAsking(false)}>{t("Отмена")}</button>}
+        <button className="btn line" data-figcraft-act={action} disabled={busy}
+          onClick={() => action === "restart" && !asking ? setAsking(true) : act(action)}>
+          {busy ? (action === "restart" ? t("Перезапускаю…") : t("Запускаю…")) : asking ? t("Закрыть и перезапустить") : button}</button>
+      </div>}
+    </div></div>
+  );
+}
+
 // What stays until it changes: under the bar, with the reason and what to do.
 function Banner({s}: {s: State}) {
   if (s.settingsOpen) return null;
   const elsewhere = new Set(s.S.running.filter((r) => r.file && r.file !== s.S.doc.path).map((r) => r.file)).size;
   const b = (tone: string, title: string, text: string) => <div className={`banner ${tone}`}><i /><div><b>{title}</b><span>{text}</span></div></div>;
-  if (s.S.stale || s.S.doc.error) return b("danger", t("FigCraft не отвечает"), t("Окно свёрнуто, на другом рабочем столе или запущено без --control 7979. Агенты ждут, пока окно видно."));
+  if (s.S.stale || s.S.doc.error) return <FigcraftDown why={s.S.figcraft} asks={!!s.S.figcraftAsks} />;
   if (s.S.doc.name && !s.S.doc.path) return b("warn", t("Сохраните файл"), t("Чаты хранятся рядом с файлом — у несохранённого их негде держать."));
   if (elsewhere) return b("info", t("Агенты работают ещё в {0}", {0: plural(elsewhere, ["файле", "файлах", "файлах"])}), t("Откройте файл в FigCraft, чтобы увидеть чат. Когда закончат — придёт уведомление."));
   const up = s.S.update;

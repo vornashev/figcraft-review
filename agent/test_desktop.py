@@ -81,5 +81,60 @@ class Desktop(unittest.TestCase):
         p.terminate.assert_called_once()
 
 
+class Figcraft(unittest.TestCase):
+    PS = ("  101 /tmp/.mount_figcraX/usr/bin/figcraft\n  102 /tmp/.mount_figcraX/usr/bin/figcraft --control 7979\n"
+          "  103 /tmp/.mount_figcraX/usr/bin/figcraft-cli mcp --attach 7979\n  104 /Applications/FigCraft.app/Contents/MacOS/figcraft /d/x.figcraft\n"
+          "  105 vim figcraft\n")
+
+    def test_only_windows_without_the_control_port_are_found(self):
+        with mock.patch.object(desktop, "WINDOWS", False), mock.patch.object(desktop, "_run", return_value=done(self.PS)):
+            self.assertEqual(desktop.figcraft_without_control(), [101, 104])
+
+    def test_state(self):
+        with mock.patch.object(desktop, "port_open", return_value=True):
+            self.assertEqual(desktop.figcraft_state(7979), "up")
+        with mock.patch.object(desktop, "port_open", return_value=False), mock.patch.object(desktop, "figcraft_without_control", return_value=[1]):
+            self.assertEqual(desktop.figcraft_state(7979), "nocontrol")
+        with mock.patch.object(desktop, "port_open", return_value=False), mock.patch.object(desktop, "figcraft_without_control", return_value=[]):
+            with mock.patch.object(desktop, "figcraft_app", return_value=(["figcraft"], None)):
+                self.assertEqual(desktop.figcraft_state(7979), "closed")
+            with mock.patch.object(desktop, "figcraft_app", return_value=None):
+                self.assertEqual(desktop.figcraft_state(7979), "missing")
+
+    def test_start_passes_the_port_and_waits_for_it(self):
+        opened = iter([False, False, True])
+        with mock.patch.object(desktop, "port_open", lambda port: next(opened)), mock.patch.object(desktop, "detach") as detach, \
+                mock.patch.object(desktop, "figcraft_app", return_value=(["/a/figcraft.AppImage"], None)), mock.patch.object(desktop.time, "sleep"):
+            self.assertTrue(desktop.start_figcraft(7979))
+        self.assertEqual(detach.call_args[0][0], ["/a/figcraft.AppImage", "--control", "7979"])
+        self.assertEqual(detach.call_args[1]["env"]["FIGCRAFT_NO_DESKTOP_INTEGRATION"], "1")
+
+    def test_quit_on_hyprland_closes_the_window_and_waits_for_the_answer(self):
+        left = iter([[7], [7], []])
+        with mock.patch.object(desktop, "MAC", False), mock.patch.object(desktop, "WINDOWS", False), \
+                mock.patch.dict(os.environ, {"HYPRLAND_INSTANCE_SIGNATURE": "x"}), mock.patch.object(desktop.shutil, "which", return_value="/usr/bin/hyprctl"), \
+                mock.patch.object(desktop, "figcraft_without_control", lambda: next(left)), mock.patch.object(desktop.time, "sleep"), \
+                mock.patch.object(desktop, "_run", return_value=done("ok\n")) as run, mock.patch.object(desktop.os, "kill") as kill:
+            self.assertTrue(desktop.quit_figcraft())
+        self.assertIn('pid:7', run.call_args_list[0][0][0][2])
+        kill.assert_not_called()
+
+    def test_quit_elsewhere_on_linux_sends_sigterm(self):
+        left = iter([[7], []])
+        with mock.patch.object(desktop, "MAC", False), mock.patch.object(desktop, "WINDOWS", False), \
+                mock.patch.dict(os.environ, {"HYPRLAND_INSTANCE_SIGNATURE": ""}), \
+                mock.patch.object(desktop, "figcraft_without_control", lambda: next(left)), mock.patch.object(desktop.time, "sleep"), \
+                mock.patch.object(desktop.os, "kill") as kill:
+            self.assertFalse(desktop.figcraft_close_asks())
+            self.assertTrue(desktop.quit_figcraft())
+        kill.assert_called_once_with(7, desktop.signal.SIGTERM)
+
+    def test_the_newest_appimage_by_version(self):
+        images = ["/h/Applications/figcraft-0.9.0-linux-x86_64.AppImage", "/h/Applications/figcraft-0.16.0-linux-x86_64.AppImage"]
+        with mock.patch.object(desktop, "MAC", False), mock.patch.object(desktop, "WINDOWS", False), \
+                mock.patch.object(desktop.glob, "glob", return_value=images):
+            self.assertEqual(desktop.figcraft_app(), ([images[1]], None))
+
+
 if __name__ == "__main__":
     unittest.main()

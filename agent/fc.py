@@ -55,11 +55,26 @@ class FC:
                                   **NO_WINDOW)
         self.n = 0
         self.document = None if file else document or os.environ.get("FIGCRAFT_DOCUMENT") or None
-        self.rpc("initialize", {"protocolVersion": "2025-06-18", "capabilities": {},
-                                "clientInfo": {"name": os.environ.get("FIGCRAFT_AGENT") or name, "version": "1"}})
-        self._send({"jsonrpc": "2.0", "method": "notifications/initialized"})
-        if file:
-            self.tool("open_file", {"path": os.path.abspath(file)})
+        try:
+            self.rpc("initialize", {"protocolVersion": "2025-06-18", "capabilities": {},
+                                    "clientInfo": {"name": os.environ.get("FIGCRAFT_AGENT") or name, "version": "1"}})
+            self._send({"jsonrpc": "2.0", "method": "notifications/initialized"})
+            if file:
+                self.tool("open_file", {"path": os.path.abspath(file)})
+        except (RuntimeError, OSError, ValueError):
+            self.close()
+            raise
+
+    def close(self):
+        """Stop the bridge: figcraft-cli outlives the app it attached to, so a dropped connection would leave it running."""
+        try:
+            self.p.stdin.close()
+        except OSError:
+            pass
+        try:
+            self.p.wait(2)
+        except subprocess.TimeoutExpired:
+            self.p.kill()
 
     def _send(self, msg):
         self.p.stdin.write(json.dumps(msg) + "\n")

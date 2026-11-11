@@ -69,16 +69,18 @@ class Start(unittest.TestCase):
 
     def test_figcraft_missing_or_running_without_its_port_is_said_not_started(self):
         a = app.App()
-        with mock.patch.object(app, "control_up", return_value=False), mock.patch.object(a, "say") as say, \
-                mock.patch.object(app.desktop, "detach") as detach:
-            with mock.patch.object(app.desktop, "figcraft_app", return_value=None):
+        with mock.patch.object(a, "say") as say, mock.patch.object(app.desktop, "start_figcraft") as start:
+            with mock.patch.object(app.desktop, "figcraft_state", return_value="missing"):
                 self.assertFalse(a.ensure_figcraft())
             self.assertIn("не установлен", say.call_args[0][0])
-            with mock.patch.object(app.desktop, "figcraft_app", return_value=(["figcraft"], None)), \
-                    mock.patch.object(app.desktop, "process_running", return_value=True):
+            with mock.patch.object(app.desktop, "figcraft_state", return_value="nocontrol"):
                 self.assertFalse(a.ensure_figcraft())
             self.assertIn("без канала управления", say.call_args[0][0])
-            detach.assert_not_called()
+            start.assert_not_called()
+            with mock.patch.object(app.desktop, "figcraft_state", return_value="closed"):
+                start.return_value = True
+                self.assertTrue(a.ensure_figcraft())
+            start.assert_called_once_with(app.CONTROL)
 
 if __name__ == "__main__":
     unittest.main()

@@ -90,6 +90,21 @@ check("its button asks the server to update", await js("__api.map(c => c[0]).fil
 await js(`__emit({type: "state", state: ${JSON.stringify(STATE)}}); true`); await sleep(30);
 check("without an update there's no banner", await js("!!document.querySelector('[data-update]')"), false);
 
+await js(`__api.length = 0; __emit({type: "state", state: {...${JSON.stringify(STATE)}, stale: true, figcraft: "closed"}}); true`); await sleep(30);
+check("FigCraft closed: the banner starts it", await js("document.querySelector('[data-figcraft-act]')?.dataset.figcraftAct"), "start");
+await js("document.querySelector('[data-figcraft-act]').click(); true"); await sleep(30);
+check("its button asks the server to start FigCraft", await js("JSON.stringify(__api.find(c => c[0] === '/api/figcraft')?.[1])"), '{"action":"start"}');
+await js(`__api.length = 0; __emit({type: "state", state: {...${JSON.stringify(STATE)}, stale: true, figcraft: "nocontrol"}}); true`); await sleep(30);
+await js("document.querySelector('[data-figcraft-act]').click(); true"); await sleep(30);
+check("restarting asks first: unsaved changes would go", await js("[__api.some(c => c[0] === '/api/figcraft'), document.getElementById('banner').textContent.includes('Сохраните файлы')]"), [false, true]);
+await js("document.querySelector('[data-figcraft-act]').click(); true"); await sleep(30);
+check("then the server restarts it", await js("JSON.stringify(__api.find(c => c[0] === '/api/figcraft')?.[1])"), '{"action":"restart"}');
+await js(`__emit({type: "state", state: {...${JSON.stringify(STATE)}, stale: true, figcraft: "nocontrol", figcraftAsks: true}}); true`); await sleep(30);
+await js("document.querySelector('[data-figcraft-act]').click(); true"); await sleep(30);
+check("where FigCraft asks about saving itself, the warning says so", await js("document.getElementById('banner').textContent.includes('он спросит')"), true);
+await js(`__emit({type: "state", state: {...${JSON.stringify(STATE)}, stale: true, figcraft: "quiet"}}); true`); await sleep(30);
+check("a quiet window has nothing to press", await js("!!document.querySelector('[data-figcraft-act]')"), false);
+await js(`__emit({type: "state", state: ${JSON.stringify(STATE)}}); true`); await sleep(30);
 
 // Check the font Chromium actually uses for the text (the bundled Golos, not a system fallback); icons are SVG.
 await js("document.fonts.ready.then(() => true)");
