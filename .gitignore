@@ -6,3 +6,5 @@ sidecar/web/dist/
 .ruff_cache/
 .DS_Store
 /dist/
+/design/.pi/
+*.figcraft
