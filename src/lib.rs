@@ -161,7 +161,7 @@ fn on_widget(cx: &Ctx, w: Widget) -> Result<Value> {
 fn selected_note(rs: &[Remark], lang: Lang) -> String {
     let ids = selection();
     let Some(first) = ids.first() else { return tr(lang, "Выделите слой на холсте").into() };
-    let n = call("node.get", &json!({"id": first, "depth": 0, "fields": ["name", "type"]})).unwrap_or(Value::Null);
+    let n = call("node.get", &json!({"id": first, "fields": ["name", "type"]})).unwrap_or(Value::Null);
     let more = if ids.len() > 1 { fill(tr(lang, " и ещё {}"), &[&(ids.len() - 1)]) } else { String::new() };
     let on: Vec<String> =
         rs.iter().filter(|r| ids.contains(&r.layer)).map(|r| format!("#{}", r.note.num.unwrap_or(0))).collect();

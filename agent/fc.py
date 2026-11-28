@@ -51,6 +51,8 @@ class FC:
     """`name` is who FigCraft says acts (comments are signed "<name> (agent)"); FIGCRAFT_AGENT overrides it.
     `document` (an open file's id or path; FIGCRAFT_DOCUMENT) pins every call to that file, whatever tab is in front."""
 
+    supports_read_batch = True
+
     def __init__(self, port=None, file=None, name="figcraft-review", document=None):
         file = file or os.environ.get("FIGCRAFT_FILE")
         port = str(port or os.environ.get("FIGCRAFT_PORT", "7979"))

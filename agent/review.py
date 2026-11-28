@@ -91,7 +91,7 @@ def remarks(fc, doc):
     """Every remark on every page; unnumbered annotations get the next numbers (and «Открыто»/Open)."""
     pages = doc["pages"]
     lists = None
-    if len(pages) > 1 and getattr(fc, "supports_read_batch", isinstance(fc, FC)):
+    if len(pages) > 1 and getattr(fc, "supports_read_batch", False):
         try:
             got = fc.batch(
                 [{"command": "annotation.list", "params": {"page": page["id"]}} for page in pages],

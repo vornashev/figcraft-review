@@ -9,6 +9,7 @@ import shutil
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 os.environ["FIGCRAFT_REVIEW_LANG"] = "ru"  # the texts below are the Russian ones
@@ -75,7 +76,7 @@ class Loop(unittest.TestCase):
         path = os.path.join(self.dir, "copy.figcraft")
         shutil.copy(os.environ["FIGCRAFT_TEST_FILE"], path)
         self.fc = FC(file=path)
-        review.FC = lambda: self.fc  # one headless session for every call
+        self.enterContext(patch.object(review, "FC", return_value=self.fc))  # one headless session for every call
         review.SHOTS = os.path.join(self.dir, "shots")
 
     def tearDown(self):

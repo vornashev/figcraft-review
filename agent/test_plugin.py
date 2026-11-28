@@ -8,6 +8,7 @@ import shutil
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 os.environ["FIGCRAFT_REVIEW_LANG"] = "ru"  # the texts below are the Russian ones
@@ -125,7 +126,7 @@ class Plugin(unittest.TestCase):
         self.run_command("widget.click", id=w["id"], target=f"o.{a}.{self.fc.doc(0)['currentPage']}")
         self.assertEqual(self.fc.doc(0)["selection"], [a])
 
-        review.FC = lambda: self.fc  # the agent's side: a question, then the widget follows
+        self.enterContext(patch.object(review, "FC", return_value=self.fc))  # the agent's side: a question, then the widget follows
         review.main(["ask", "1", "Насколько?"])
         self.assertEqual(self.notes()[1][1], "Вопрос")
         self.assertEqual(self.run_command("widget.list")["widgets"][0]["plugin"], review.PLUGIN)

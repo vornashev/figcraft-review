@@ -1058,7 +1058,7 @@ class App:
             try:
                 got = fc.batch(
                     [
-                        {"command": "node.get", "params": {"id": i, "depth": 0, "fields": ["name", "type", "width", "height"]}}
+                        {"command": "node.get", "params": {"id": i, "fields": ["name", "type", "width", "height"]}}
                         for i in pick
                     ],
                     label="Selection",
@@ -1140,7 +1140,7 @@ class App:
                         out.append(tr("Страница пуста (старт x=0, y=0)."))
             except Exception:
                 pass
-            read_batch = getattr(fc, "supports_read_batch", isinstance(fc, FC))
+            read_batch = getattr(fc, "supports_read_batch", False)
             v = styles = raw_comps = None
             if read_batch:
                 try:
@@ -1281,7 +1281,7 @@ class App:
                 out = []
                 tops = fc.tops(page=key[1])
                 trees = None
-                if len(tops) > 1 and getattr(fc, "supports_read_batch", isinstance(fc, FC)):
+                if len(tops) > 1 and getattr(fc, "supports_read_batch", False):
                     try:
                         trees = []
                         for i in range(0, len(tops), 20):
