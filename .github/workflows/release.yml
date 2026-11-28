@@ -36,6 +36,31 @@ jobs:
           fi
           echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
+      - name: Fetch and verify the pinned FigCraft release assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PYTHONPATH: scripts
+        run: |
+          python3 - <<'PYTHON'
+          import hashlib, pathlib, subprocess
+          from figcraft_runtime import ASSETS, VERSION
+          cache = pathlib.Path("dist/cache")
+          cache.mkdir(parents=True, exist_ok=True)
+          patterns = [arg for _, name, _ in ASSETS.values() for arg in ("--pattern", name)]
+          subprocess.run(["gh", "release", "download", f"v{VERSION}", "--repo", "storytold/figcraft",
+                          "--dir", str(cache), *patterns], check=True)
+          for _, name, expected in ASSETS.values():
+              with (cache / name).open("rb") as stream:
+                  if hashlib.file_digest(stream, "sha256").hexdigest() != expected:
+                      raise SystemExit(f"Unexpected checksum for {name}")
+          PYTHON
+      - uses: actions/upload-artifact@v7
+        with:
+          name: upstream-assets
+          path: dist/cache/
+          compression-level: 0
+          if-no-files-found: error
+
   native-cli:
     needs: source
     strategy:
@@ -88,6 +113,10 @@ jobs:
       - uses: actions/checkout@v7
         with:
           ref: ${{ needs.source.outputs.sha }}
+      - uses: actions/download-artifact@v8
+        with:
+          name: upstream-assets
+          path: dist/cache
       - uses: actions/download-artifact@v8
         with:
           name: cli-linux
@@ -144,6 +173,10 @@ jobs:
           ref: ${{ needs.source.outputs.sha }}
       - uses: actions/download-artifact@v8
         with:
+          name: upstream-assets
+          path: dist/cache
+      - uses: actions/download-artifact@v8
+        with:
           name: cli-windows
           path: dist/native/windows
       - uses: actions/setup-python@v7
@@ -187,6 +220,10 @@ jobs:
       - uses: actions/checkout@v7
         with:
           ref: ${{ needs.source.outputs.sha }}
+      - uses: actions/download-artifact@v8
+        with:
+          name: upstream-assets
+          path: dist/cache
       - uses: actions/download-artifact@v8
         with:
           name: cli-macos
