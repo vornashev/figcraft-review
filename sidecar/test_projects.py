@@ -17,7 +17,7 @@ class LiveProject(unittest.TestCase):
     def setUp(self):
         import server
         self.server = server
-        folder = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        folder = Path(os.path.normcase(os.path.realpath(self.enterContext(tempfile.TemporaryDirectory()))))
         self.first, self.second = (str(folder / filename) for filename in ("first.figcraft", "second.figcraft"))
         for path in (self.first, self.second):
             shutil.copyfile(os.environ["FIGCRAFT_TEST_FILE"], path)

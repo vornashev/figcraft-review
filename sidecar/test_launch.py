@@ -21,7 +21,7 @@ class OrcaCli(unittest.TestCase):
             for path in (root / "orca-ide", wrapper):
                 path.touch(mode=0o755)
             with mock.patch.dict(os.environ, {"PATH": folder, "ORCA_CLI_COMMAND": ""}), mock.patch.object(sys, "platform", "linux"):
-                self.assertEqual(launch.orca_cli(), str(wrapper))
+                self.assertTrue(wrapper.samefile(launch.orca_cli()))
                 os.environ["ORCA_CLI_COMMAND"] = "/session/orca"
                 self.assertEqual(launch.orca_cli(), "/session/orca")
 
