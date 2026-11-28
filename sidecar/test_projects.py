@@ -174,7 +174,7 @@ class LiveProject(unittest.TestCase):
         self.assertEqual(reply["effort"], "high")
         self.assertTrue(chat["messages"][0]["draft"])
         self.assertIn("Дашборд", chat["messages"][0]["text"])
-        self.assertEqual(chat["messages"][0]["segments"][-1]["path"], ref["path"])
+        self.assertTrue(os.path.samefile(chat["messages"][0]["segments"][-1]["path"], ref["path"]))
         self.assertTrue(first["url"].endswith("?chat=" + chat["id"]))
         self.assertEqual(len(list((folder / "output").glob("*.figcraft"))), 1)
         self.assertTrue(server.projects.thumbnail(first["path"]).startswith(b"\x89PNG"))

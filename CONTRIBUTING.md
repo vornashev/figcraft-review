@@ -46,4 +46,6 @@ The version lives in `Cargo.toml`, `figcraft-plugin.json` and `sidecar/web/packa
 
 To try the installers without a release, run the **Release** workflow by hand (Actions ▸ Release ▸ Run workflow): it builds and tests every asset and keeps them as workflow artifacts, without publishing.
 
+If a release test needs a correction after tagging, land the test on `main`. Run **Release** from `main` with the existing tag in `retry_tag`. The workflow pins every package to the tagged commit, exercises the native binaries with the updated integration test, then runs the installer checks and publishes to the original tag.
+
 Versions follow SemVer while still 0.x. A new feature or a change to the CLI, label or export format bumps the minor version; a fix bumps the patch.

@@ -3,7 +3,12 @@ name: Release
 on:
   push:
     tags: ["v*"]
-  workflow_dispatch:  # builds and tests every asset without publishing: try the installers before a tag
+  workflow_dispatch:
+    inputs:
+      retry_tag:
+        description: "Existing release tag to build and publish using the current integration tests (leave empty for a dry run)"
+        type: string
+        required: false
 
 permissions:
   contents: read
@@ -12,8 +17,29 @@ jobs:
   ci:
     uses: ./.github/workflows/ci.yml
 
+  source:
+    runs-on: ubuntu-latest
+    outputs:
+      sha: ${{ steps.pin.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.retry_tag && format('refs/tags/{0}', inputs.retry_tag) || github.sha }}
+      - id: pin
+        env:
+          RETRY_TAG: ${{ inputs.retry_tag }}
+        run: |
+          if [ -n "$RETRY_TAG" ]; then
+            test "$GITHUB_REF" = "refs/heads/main"
+            test "$RETRY_TAG" = "v${RETRY_TAG#v}"
+            python3 scripts/release.py --check "${RETRY_TAG#v}"
+          fi
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
   native-cli:
+    needs: source
     strategy:
+      fail-fast: false
       matrix:
         include:
           - {os: ubuntu-22.04, system: linux}
@@ -22,11 +48,21 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.source.outputs.sha }}
       - uses: dtolnay/rust-toolchain@stable
       - uses: actions/setup-python@v7
         with:
           python-version: "3.13"
       - run: python scripts/build_figcraft_cli.py
+      - name: Load the corrected integration test when retrying a tag
+        if: inputs.retry_tag != ''
+        shell: bash
+        env:
+          TEST_COMMIT: ${{ github.sha }}
+        run: |
+          git fetch --depth=1 origin "$TEST_COMMIT"
+          git restore --source="$TEST_COMMIT" -- sidecar/test_projects.py
       - name: Exercise the packaged CLI on copies of a real project
         shell: bash
         run: |
@@ -44,12 +80,14 @@ jobs:
           if-no-files-found: error
 
   build:
-    needs: [ci, native-cli]
+    needs: [source, ci, native-cli]
     runs-on: ubuntu-latest
     outputs:
       version: ${{ steps.version.outputs.version }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.source.outputs.sha }}
       - uses: actions/download-artifact@v8
         with:
           name: cli-linux
@@ -98,10 +136,12 @@ jobs:
             dist/web-engine/
 
   windows-app:
-    needs: build
+    needs: [source, build]
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.source.outputs.sha }}
       - uses: actions/download-artifact@v8
         with:
           name: cli-windows
@@ -137,7 +177,7 @@ jobs:
           path: dist/FigCraftReview-Setup-*.exe
 
   macos-app:
-    needs: build
+    needs: [source, build]
     strategy:
       fail-fast: false
       matrix:
@@ -145,6 +185,8 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.source.outputs.sha }}
       - uses: actions/download-artifact@v8
         with:
           name: cli-macos
@@ -218,8 +260,8 @@ jobs:
           if (-not ((Invoke-WebRequest http://127.0.0.1:7990/).Content -match "<html")) { exit 1 }
 
   publish:
-    if: github.ref_type == 'tag'
-    needs: [build, smoke, windows-app, macos-app]
+    if: github.ref_type == 'tag' || (inputs.retry_tag != '' && github.ref == 'refs/heads/main')
+    needs: [source, build, smoke, windows-app, macos-app]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -227,6 +269,8 @@ jobs:
       attestations: write
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.source.outputs.sha }}
       - uses: actions/download-artifact@v8
         with:
           name: dist
@@ -248,4 +292,6 @@ jobs:
         run: |
           v="${{ needs.build.outputs.version }}"
           pre=""; case "$v" in *-*) pre="--prerelease";; esac
+          git fetch --quiet --depth=1 origin "refs/tags/v$v"
+          test "$(git rev-parse 'FETCH_HEAD^{commit}')" = "$(git rev-parse HEAD)"
           gh release create "v$v" dist/* --title "FigCraft Review $v" --notes-file notes.md --verify-tag $pre
