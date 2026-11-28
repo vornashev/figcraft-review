@@ -4,6 +4,8 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-11-29
+
 ### Added
 
 - Open a local `.figcraft` file directly in Review, edit its canvas, and save it with Ctrl+S. The project picker remembers recent files, and the optional Orca editor opens a file from the workspace tree.
@@ -83,5 +85,6 @@ First public release.
 - Windows: agents, figcraft-cli and the MCP bridge no longer open console windows.
 - Windows: the chat's agents got no FigCraft tools ("No such tool available") because the MCP bridge wrote in the system code page and crashed on the first non-ASCII tool description (in 0.5.0-rc.1).
 
-[Unreleased]: https://github.com/vornashev/figcraft-review/compare/v0.5.0...HEAD
+[Unreleased]: https://github.com/vornashev/figcraft-review/compare/v0.6.0...HEAD
+[0.6.0]: https://github.com/vornashev/figcraft-review/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/vornashev/figcraft-review/releases/tag/v0.5.0
