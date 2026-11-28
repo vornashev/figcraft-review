@@ -8,3 +8,5 @@ sidecar/web/dist/
 /dist/
 /design/.pi/
 *.figcraft
+/engine/
+/orca-plugin/.orca/

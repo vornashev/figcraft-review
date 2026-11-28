@@ -2,6 +2,7 @@ import os
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import skills  # noqa: E402
@@ -130,6 +131,42 @@ class Catalog(unittest.TestCase):
         self.assertEqual(skills.named("Skill", {"skill": "figcraft-design:better-ui"}), "better-ui")
         self.assertIsNone(skills.named("Read", {"file_path": "/a/b.md"}))
 
+    def test_large_auto_collection_collapses_and_task_search_works(self):
+        for i in range(15):
+            write(self.builtin, f"od-{i}", f"name: od-{i}\ndescription: onboarding screen {i}\nmetadata:\n  group: task\n  origin: opendesign\n  mode: auto")
+        skills._cache.clear()
+        cat = skills.catalog()
+        idx = skills.auto_index([s for s in cat if s["mode"] == "auto"])
+        self.assertIn("opendesign (15", idx)
+        self.assertNotIn("od-14", idx, "large auto collections aren't dumped into every prompt")
+        found, total = skills.styles_index(cat, "onboarding", group="task")
+        self.assertEqual(total, 15)
+        self.assertEqual(found[0]["group"], "task")
+
+    def test_extract_tokens_from_json_and_css(self):
+        tdir = os.path.join(self.builtin, "my-theme")
+        write(self.builtin, "my-theme", "name: my-theme\nmetadata:\n  group: style\n  title: MyTheme\n  mode: manual")
+        os.makedirs(os.path.join(tdir, "references"))
+        with open(os.path.join(tdir, "references", "tokens.json"), "w", encoding="utf-8") as f:
+            f.write('{"styles":{"light":{"background":"oklch(1 0 0)","primary":"#c96442","radius":"0.5rem"},'
+                    '"dark":{"background":"oklch(0.145 0 0)","primary":"#d97757"}}}')
+        skills._cache.clear()
+        sk = next(s for s in skills.catalog() if s["name"] == "my-theme")
+        ext = skills.extract_tokens(sk)
+        self.assertEqual(ext["modes"], ["Light", "Dark"])
+        self.assertEqual(ext["colors"]["background"]["Light"], "#FFFFFF")
+        self.assertEqual(ext["colors"]["primary"], {"Light": "#C96442", "Dark": "#D97757"})
+        self.assertEqual(ext["numbers"]["radius"], 8)
+        # CSS fallback (Hallmark-like)
+        write(self.builtin, "css-theme", "name: css-theme\nmetadata:\n  group: style\n  title: CssTheme\n  mode: manual",
+              body=":root { --color-paper: #F8FBFE; --color-ink: #111825; --radius-card: 8px; --font-body: \"IBM Plex Sans\", sans-serif; }")
+        skills._cache.clear()
+        sk2 = next(s for s in skills.catalog() if s["name"] == "css-theme")
+        ext2 = skills.extract_tokens(sk2)
+        self.assertEqual(ext2["colors"], {"paper": "#F8FBFE", "ink": "#111825"})
+        self.assertEqual(ext2["numbers"], {"radius/card": 8})
+        self.assertEqual(ext2["fonts"], {"body": "IBM Plex Sans"})
+
 
 class Hallmark(unittest.TestCase):
     """skills/hallmark.py: a Hallmark theme as a style skill the catalog reads."""
@@ -181,6 +218,37 @@ Exact.
         self.assertNotIn("Stamp:", text)
         self.assertNotIn("<link", text)
         self.assertNotIn("oklch", text)
+
+    def test_references_cache_and_image_etag(self):
+        with tempfile.TemporaryDirectory() as t:
+            write(t, "cached-ref", "name: cached-ref\ntitle: Cached", "body")
+            d = os.path.join(t, "cached-ref")
+            with open(os.path.join(d, "shot.webp"), "wb") as f:
+                f.write(b"RIFF\x00\x00\x00\x00WEBPVP8 ")
+            refs_file = os.path.join(d, "references.json")
+            with open(refs_file, "w", encoding="utf-8") as f:
+                f.write('{"images":[{"file":"shot.webp","label":"One"}]}')
+            s = {"name": "cached-ref", "dir": d}
+            first = skills.references(s)
+            second = skills.references(s)
+            self.assertIs(first, second, "unchanged references.json should hit cache")
+            self.assertEqual(first["images"][0]["label"], "One")
+            with open(refs_file, "w", encoding="utf-8") as f:
+                f.write('{"images":[{"file":"shot.webp","label":"Updated label"}]}')
+            third = skills.references(s)
+            self.assertIsNot(first, third)
+            self.assertEqual(third["images"][0]["label"], "Updated label")
+            path, ctype, etag = skills.reference_image_info(s, "shot.webp")
+            self.assertEqual((path, ctype), (os.path.join(d, "shot.webp"), "image/webp"))
+            self.assertTrue(etag.startswith('"') and etag.endswith('"'))
+            self.assertEqual(len(skills.roots_stamp()), len(skills.sources()))
+            before = skills.roots_stamp()
+            with mock.patch.object(skills, "sources", return_value=[("user", t)]):
+                s1 = skills.roots_stamp()
+                os.mkdir(os.path.join(t, "new-skill"))
+                s2 = skills.roots_stamp()
+            self.assertNotEqual(s1, s2, "adding a skill folder changes roots_stamp")
+            self.assertEqual(before, skills.roots_stamp())
 
 
 if __name__ == "__main__":

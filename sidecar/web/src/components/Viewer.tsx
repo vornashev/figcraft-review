@@ -8,7 +8,7 @@ import {Icon} from "./bits";
 export let zoomNow = 1;  // for the UI test
 
 export function Viewer() {
-  const {gallery} = useApp(), dialog = useRef<HTMLDialogElement>(null), img = useRef<HTMLImageElement>(null), canvas = useRef<HTMLDivElement>(null);
+  const {gallery} = useApp(s => [s.gallery]), dialog = useRef<HTMLDialogElement>(null), img = useRef<HTMLImageElement>(null), canvas = useRef<HTMLDivElement>(null);
   const [zoom, setZoomState] = useState(1), [size, setSize] = useState<[number, number] | null>(null), [error, setError] = useState(false);
   const fitting = useRef(true);
   const s = gallery?.pics[gallery.index], index = gallery?.index ?? 0, count = gallery?.pics.length ?? 0;

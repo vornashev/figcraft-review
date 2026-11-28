@@ -4,7 +4,9 @@
 [![Release](https://img.shields.io/github/v/release/vornashev/figcraft-review?include_prereleases)](https://github.com/vornashev/figcraft-review/releases)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-AI-first design remarks for [FigCraft](https://github.com/storytold/figcraft). Point at a layer and say what's wrong. One keystroke copies every open remark for a coding agent, and you watch the agent tick them off right where you left them. A chat beside FigCraft lets Claude Code, Codex or pi edit the design directly.
+AI-first design remarks for [FigCraft](https://github.com/storytold/figcraft). Point at a layer and say what's wrong. One keystroke copies every open remark for a coding agent, and you watch the agent tick them off right where you left them. A chat beside FigCraft lets Claude Code, Codex, Antigravity or pi edit the design directly.
+
+![The agent chat beside a FigCraft file: Claude builds a Button component on the tokens and swaps the old buttons for it, listing every change on the canvas](docs/img/chat.png)
 
 Runs on Linux, macOS and Windows, in English or Russian: everything follows the system's language (Russian when it comes first, English otherwise), and the chat's **Settings ▸ Language** can pin one. The plugin, the tray, the CLI and the prompts the agents get follow it too.
 
@@ -15,7 +17,9 @@ A remark is a native FigCraft annotation (Dev Mode, Shift+D):
 ↳ Claude: увеличил padding до 16      replies
 ```
 
-Its category is the status: **Open** (Открыто), **Question** (Вопрос), **Check** (Проверь: the agent says it's fixed), **Done** (Готово: the designer accepted it) or **Rejected** (Отклонено). The categories are created on first use, named in the interface language; a file keeps the names it already has, and every part reads both, so a team can mix languages. Nothing is kept outside the document, so the remarks survive without this tool.
+Its category is the status: **Open** (Открыто), **Question** (Вопрос), **Check** (Проверь: the agent says it's fixed), **Done** (Готово: the designer accepted it), **Rejected** (Отклонено) or **Suggestion** (Предложение: the agent's own finding from a design review, waiting for the designer's yes or no). The categories are created on first use, named in the interface language; a file keeps the names it already has, and every part reads both, so a team can mix languages. Nothing is kept outside the document, so the remarks survive without this tool.
+
+**Design review** turns the loop around: the agent looks at the screens first and leaves suggestions, you answer them (yes, no, or your own answer) whenever you like, then **Continue** has the agent do what you approved.
 
 ## What's inside
 
@@ -23,25 +27,21 @@ Its category is the status: **Open** (Открыто), **Question** (Вопро�
 |---|---|
 | **Plugin** (`src/`, Rust → wasm) | A **Review** widget on the canvas that lists the open remarks, and a **Remark…** panel for adding them |
 | **CLI** (`agent/review.py`) | Exports remarks as Markdown for an agent; the agent's side of the loop (`next`, `done`, `ask`…) |
-| **Agent chat** (`sidecar/`) | A chat window with Claude Code, Codex or pi that edits the open file over MCP: context from the selection, undo per answer, variants, a remarks tab |
+| **Agent chat** (`sidecar/`) | A chat window with Claude Code, Codex, Antigravity or pi that edits the open file over MCP: context from the selection, undo per answer, variants, a remarks tab |
 | **Design skills** (`skills/`) | About 250 style, design-system and quality skills the chat's agents use (see [THIRD_PARTY.md](THIRD_PARTY.md)) |
 
 ## Install
 
 ### Windows and macOS: the app
 
-1. Install [FigCraft](https://github.com/storytold/figcraft/releases) **0.13** or newer, and at least one agent CLI: [Claude Code](https://docs.anthropic.com/en/docs/claude-code), [Codex](https://github.com/openai/codex) or pi.
+1. Install at least one agent CLI to edit designs from chat — [Claude Code](https://docs.anthropic.com/en/docs/claude-code), [Codex](https://github.com/openai/codex), [Antigravity](https://antigravity.google/docs/getting-started) (`agy`) or pi.
 2. From [Releases](https://github.com/vornashev/figcraft-review/releases), download:
    - Windows: `FigCraftReview-Setup-vX.Y.Z.exe`
    - macOS: `FigCraftReview-vX.Y.Z-macos-arm64.dmg` (Apple silicon) or `-x64.dmg` (Intel)
 3. Run it:
    - Windows: run the setup. It installs for you alone, without admin rights.
    - macOS: drag **FigCraft Review** to Applications.
-4. Open **FigCraft Review**. It does the rest:
-   - starts FigCraft with its control port
-   - imports the plugin, and updates it later
-   - starts the chat
-   - adds an icon to the tray (menu bar on macOS) with the quick actions: open the chat, copy the remarks, add a remark
+4. Open **FigCraft Review**, choose a local `.figcraft` project, and select a layer to attach it to the chat. The project opens in an embedded FigCraft canvas.
 
 The builds aren't signed yet, so the first start needs one extra step:
 - **Windows** says «Windows protected your PC»: click **More info ▸ Run anyway**.
@@ -49,16 +49,13 @@ The builds aren't signed yet, so the first start needs one extra step:
 
 **Updates.** The app checks GitHub once a day. When there's a new version, the tray menu and the chat offer **Update**. The app downloads the new version, checks it against the release's `SHA256SUMS`, installs it and restarts. The extra first-start step isn't needed again.
 
-FigCraft has to run with the control port: start it from FigCraft Review, not from its own icon. If it's already open without the port, the app tells you to close it and press **Start FigCraft** in the tray.
-
-What's bundled: the app carries its own Python, so there's nothing else to install. On macOS it downloads `figcraft-cli` for your FigCraft version once.
+Builds from this revision ship the FigCraft 0.18.1 CLI and web canvas. The Windows and macOS app installers also include Python. The desktop plugin workflow uses a separate [FigCraft installation](https://github.com/storytold/figcraft/releases) with its control channel enabled.
 
 ### Requirements for the other ways
 
-- [FigCraft](https://github.com/storytold/figcraft/releases) **0.13** or newer, started with the control channel: `figcraft --control 7979`
-- `figcraft-cli` on `PATH`, or set `FIGCRAFT_CLI`. It comes with the Linux and Windows packages; on macOS download `figcraft-cli-<v>-macos-universal.zip`
+- The Linux release bundle includes the x86_64 CLI. Source checkouts can stage the engines with `python3 scripts/figcraft_runtime.py`. The first run builds the native CLI with Git, Rust and Cargo. Review adds a conditional save command to FigCraft 0.18.1 so the host writes the verified snapshot in one encoding pass. The browser engine uses the same revision with cached layer and pan previews. A browser worker renders the full-resolution view after scrolling. Views that need locally installed fonts use the in-page renderer. The staging script installs the Wasm target and matching wasm-bindgen CLI if needed. Set `FIGCRAFT_CLI` to select a compatible CLI explicitly.
 - Python **3.11+** (standard library only; `pystray` and `Pillow` add the tray icon)
-- For the chat: at least one agent CLI ([Claude Code](https://docs.anthropic.com/en/docs/claude-code), [Codex](https://github.com/openai/codex) or pi) and a Chromium-family browser (Chrome, Edge, Chromium or Brave) for the app window. Without one, the chat opens in the default browser
+- For the chat: at least one agent CLI ([Claude Code](https://docs.anthropic.com/en/docs/claude-code), [Codex](https://github.com/openai/codex), [Antigravity](https://antigravity.google/docs/getting-started) or pi) and a Chromium-family browser (Chrome, Edge, Chromium or Brave) for the app window. Without one, the chat opens in the default browser
 - Node.js 20+ only when building from source
 
 ### Linux, or from a terminal
@@ -89,7 +86,9 @@ cargo build --release --target wasm32-unknown-unknown   # the plugin
 npm --prefix sidecar/web ci && npm --prefix sidecar/web run build   # the chat page
 ```
 
-Then import `figcraft-plugin.json` in FigCraft. Re-import it after every rebuild.
+For cross-platform packaging, run `python scripts/build_figcraft_cli.py` on each OS and copy its `dist/native/<os>/` directory to the packaging machine. The macOS build produces a universal binary.
+
+For standalone Review run `python3 scripts/figcraft_runtime.py` once, then `sidecar/figcraft-agent`. To use the desktop plugin, import `figcraft-plugin.json` in FigCraft and re-import it after rebuilding the plugin.
 
 ## Loop
 
@@ -110,7 +109,9 @@ Then import `figcraft-plugin.json` in FigCraft. Re-import it after every rebuild
 
    An agent with FigCraft access can also run `agent/review.py` itself (see [AGENTS.md](AGENTS.md)).
 3. **The agent fixes and reports.** `review.py done N "what changed"` moves the remark to Check. `ask N "question" --option A --option B` moves it to Question. The status and the reply show on the widget, in the panel and in Dev Mode. The next export leaves both out, because they wait for you.
-4. **Check.** Use the chat's **Замечания** tab: pick an answer to a question (1, 2…), compare «было/стало» (before/after), then **Принять** (Enter) or **Вернуть** with a comment. You can also run `review.py accept N` / `reopen N "…"`, or click a badge on the widget to tick a remark off or reopen it.
+4. **Check.** Use the chat's **Remarks** (Замечания) tab: pick an answer to a question (1, 2…), compare before/after, then **Accept** (Enter or A) or **Send back…** (R) with a comment. You can also run `review.py accept N` / `reopen N "…"`, or click a badge on the widget to tick a remark off or reopen it.
+
+![Remarks on a billing screen: numbered pins in the status colours on the canvas, and the chat's Remarks tab with a fixed remark waiting to be accepted or sent back](docs/img/remarks.png)
 
 ## CLI (`agent/review.py`)
 
@@ -133,11 +134,15 @@ Clipboard, dialogs and notifications use the system's own tools: `pbcopy`/`osasc
 
 ## Plugin
 
-A FigCraft plugin built on the same annotations (Rust → `wasm32-unknown-unknown`, plugin API 3).
+A FigCraft plugin built on the same annotations (Rust → `wasm32-unknown-unknown`, plugin API 4, checked with FigCraft 0.17; an older FigCraft refuses to import it).
 
-- **Review** widget (Plugins menu): a card on the canvas with a row per open remark. Each row shows the number badge in the status colour, the layer, the text and the last reply (a question in yellow).
+- **Review** widget (Plugins menu): a card on the canvas with a row per remark. Each row shows the number badge in the status colour, the status, the layer, the text and the last reply (a question in yellow).
+  - Filters: **Active** (open, questions and to check), **Check**, **Questions**; **+ done N** adds the closed ones. ↻ redraws.
   - Clicking a badge switches the remark between done and open; clicking a row goes to its layer.
-  - **Готовые N** shows the closed remarks; ↻ redraws.
+  - Double-clicking a remark's text edits it on the canvas; the label is saved as you leave the field.
+  - A remark to check has **✓ Accept** (done) and **↩ Send back** (open again).
+  - The property menu (while the widget is selected): **Refresh**, **Show done**, **Compact** (one line per remark, no editing) and the dark or light **Theme**.
+  - It draws as many rows as fit in a widget's 256 layers and says how many more there are.
   - `review.py` clicks ↻ on every Review widget after a change, so the agent's ticks appear there.
 - **Remark…** panel:
   - shows the selected layer, the text and **Добавить #N**
@@ -150,12 +155,16 @@ Plugins have no clipboard access or hotkeys of their own. That's why copying and
 
 ## Agent chat (`sidecar/`)
 
-`figcraft-agent` (`figcraft-agent.cmd` on Windows) starts the chat's server if needed and opens the chat window. You can talk to Claude Code, Codex or pi with this context:
+`figcraft-agent` opens the recent projects and file picker. `figcraft-agent path/to/design.figcraft` opens the file directly. With Orca, `figcraft-agent --orca path/to/design.figcraft` opens or focuses its browser tab. The optional `orca-plugin/` custom editor adds the same action to local worktrees' file trees. `figcraft-agent --chat` opens the desktop-connected chat. You can talk to Claude Code, Codex, Antigravity or pi with this context:
 
 - the selection, @-mentioned layers and remarks, pasted images
 - one history per file
 
-The agent edits the design through MCP. Each answer's changes are shown and undone in one click. Agents can work in several files at once: each file gets its own headless FigCraft in the app's live session, so FigCraft can stay out of sight. The chat also has a **Замечания** tab for answering and accepting remarks. See [sidecar/README.md](sidecar/README.md).
+The agent edits the design through MCP. Each answer's changes are shown and undone in one click. Agents can work in several files at once: each file gets its own headless FigCraft in the app's live session, so FigCraft can stay out of sight. The chat also has a **Remarks** (Замечания) tab for answering and accepting remarks. See [sidecar/README.md](sidecar/README.md).
+
+**Variants.** Ask for ×2 or more and an orchestrator picks different directions; each lane draws one in its own frame, with its own agent, cursor and undo.
+
+![Three variants of a portfolio home page drawn in parallel: the orchestrator's plan and three lanes in the chat, their frames and cursors on the canvas](docs/img/variants.png)
 
 More skills: **Скачать** beside OpenDesign in the chat's **Источники** popup (or `python3 skills/opendesign.py`) imports OpenDesign's 230 prompt bundles into your own skills (`~/.config/figcraft-agent/skills`). They aren't licensed for redistribution, so they don't ship here.
 

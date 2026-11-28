@@ -19,7 +19,8 @@ SETTINGS = os.path.join(desktop.state_dir(), "settings.json")  # the chat's (sid
 
 STATUS_NAMES = {"open": {"ru": "Открыто", "en": "Open"}, "question": {"ru": "Вопрос", "en": "Question"},
                 "review": {"ru": "Проверь", "en": "Check"}, "done": {"ru": "Готово", "en": "Done"},
-                "rejected": {"ru": "Отклонено", "en": "Rejected"}}
+                "rejected": {"ru": "Отклонено", "en": "Rejected"},
+                "proposal": {"ru": "Предложение", "en": "Suggestion"}}
 BY_NAME = {name: key for key, names in STATUS_NAMES.items() for name in names.values()}
 # ask's answers to pick, after the question: "question · варианты: 1) A; 2) B"
 OPTIONS = {"ru": " · варианты: ", "en": " · options: "}
@@ -49,6 +50,7 @@ CATALOG = {
         "copied": "Скопировано: {count}",
         "no_answer": "FigCraft не ответил",
         "designer": "Дизайнер",
+        "pin.hint": "👍 — да · 👎 — нет · ответ в треде — да, с ним",
         "update.no_installer": "в релизе нет установщика для этой системы",
         "update.no_sum": "{name} нет в SHA256SUMS",
         "update.bad_sum": "контрольная сумма {name} не совпала",
@@ -72,6 +74,7 @@ CATALOG = {
         "copied": "Copied: {count}",
         "no_answer": "FigCraft didn't answer",
         "designer": "Designer",
+        "pin.hint": "👍 yes · 👎 no · a reply in the thread: yes, with it",
         "update.no_installer": "the release has no installer for this system",
         "update.no_sum": "{name} isn't in SHA256SUMS",
         "update.bad_sum": "the checksum of {name} didn't match",

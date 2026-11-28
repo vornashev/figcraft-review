@@ -443,7 +443,9 @@ def import_uipro_products(cache, out):
             intro="Apply this product-type direction when the user chooses it or the brief describes this kind of product. "
                   "It combines styles, a palette and a page pattern; the brief and the file's own system take precedence.")
         page = folder / "assets/preview.html"
-        shown = {**tokens, "primary": tokens["accent"], "primary-foreground": tokens["accent-foreground"]} if surface_primary else tokens
+        shown = {**tokens, "radius": radius}
+        if surface_primary:
+            shown.update({"primary": tokens["accent"], "primary-foreground": tokens["accent-foreground"]})
         page.write_text(specimen(kind, "uipro", shown, mode, props), encoding="utf-8")
         jobs.append({"html": str(page.resolve()), "image": str(page.with_suffix(".webp").resolve())})
         folders.append(folder)

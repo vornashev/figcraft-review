@@ -55,15 +55,29 @@ pub fn tr(lang: Lang, text: &'static str) -> &'static str {
         " · {} готово" => " · {} done",
         " · {} с вопросом" => " · {} with a question",
         " · {} проверить" => " · {} to check",
-        "Скрыть готовые" => "Hide done",
-        "Готовые {}" => "Done {}",
+        " · {} предложено" => " · {} suggested",
+        "Предложения {}" => "Suggestions {}",
         "и ещё {}" => "and {} more",
         "Выделите слой и нажмите SUPER+ALT+N или откройте «Замечание…»" => {
             "Select a layer and press SUPER+ALT+N, or open «Remark…»"
         }
         "Все замечания закрыты" => "All remarks are closed",
-        "SUPER+ALT+A — скопировать для агента · клик по номеру — готово" => {
-            "SUPER+ALT+A — copy for the agent · click a number — done"
+        "Обновить" => "Refresh",
+        "Показывать готовые" => "Show done",
+        "Компактно" => "Compact",
+        "Тема" => "Theme",
+        "✓ Принять" => "✓ Accept",
+        "↩ Вернуть" => "↩ Send back",
+        "Активные {}" => "Active {}",
+        "Проверь {}" => "Check {}",
+        "Вопросы {}" => "Questions {}",
+        "+ готовые {}" => "+ done {}",
+        "Здесь пусто" => "Nothing here",
+        "Клик по номеру — готово · по строке — к слою · SUPER+ALT+A — агенту" => {
+            "Click a number — done · a row — go to the layer · SUPER+ALT+A — for the agent"
+        }
+        "Двойной клик по тексту — правка · по номеру — готово · SUPER+ALT+A — агенту" => {
+            "Double-click a text — edit · a number — done · SUPER+ALT+A — for the agent"
         }
         other => other,
     }

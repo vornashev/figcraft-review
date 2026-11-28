@@ -19,6 +19,10 @@ from desktop import NO_WINDOW
 def _cli():
     if os.environ.get("FIGCRAFT_CLI"):
         return [os.environ["FIGCRAFT_CLI"]]
+    bundled = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "engine",
+                           "figcraft-cli.exe" if desktop.WINDOWS else "figcraft-cli")
+    if os.path.isfile(bundled):
+        return [bundled]
     if shutil.which("figcraft-cli"):
         return ["figcraft-cli"]
     images = sorted(glob.glob(os.path.expanduser("~/Applications/figcraft-*.AppImage")))
@@ -75,6 +79,8 @@ class FC:
             self.p.wait(2)
         except subprocess.TimeoutExpired:
             self.p.kill()
+            self.p.wait()
+        self.p.stdout.close()
 
     def _send(self, msg):
         self.p.stdin.write(json.dumps(msg) + "\n")

@@ -16,6 +16,7 @@ A task skill with a reference image (OpenDesign's) is used as the chat's referen
 and structure (the default), an inspiration for hierarchy and rhythm, or a replica of the picture.
 """
 import json
+import math
 import os
 import re
 import shutil
@@ -146,6 +147,7 @@ def read_skill(folder, source):
 
 _cache = {}
 _read = {}  # (folder, source) → (mtimes of SKILL.md and references.json, skill): a rescan re-reads only what changed
+_refs_cache = {}  # (folder, name) → (references.json stat stamp, references dict)
 
 
 def _mtime(path):
@@ -153,6 +155,19 @@ def _mtime(path):
         return os.stat(path).st_mtime_ns
     except OSError:
         return None
+
+
+def _file_stamp(path):
+    try:
+        st = os.stat(path)
+        return (st.st_mtime_ns, st.st_size, st.st_ino)
+    except OSError:
+        return None
+
+
+def roots_stamp(file=None):
+    """Cheap directory-level mtime signature of the skill roots (4 stat calls instead of thousands)."""
+    return tuple((source, root, _mtime(root)) for source, root in sources(file))
 
 
 def read_cached(folder, source):
@@ -174,10 +189,12 @@ def catalog(file=None, ttl=3.0):
         return hit[1]
     seen = {}
     for source, root in sources(file):
-        if not os.path.isdir(root):
+        try:
+            with os.scandir(root) as it:
+                entries = sorted((e.name, e.path) for e in it if e.is_dir())
+        except OSError:
             continue
-        for d in sorted(os.listdir(root)):
-            folder = os.path.join(root, d)
+        for _, folder in entries:
             if os.path.isfile(os.path.join(folder, "SKILL.md")):
                 s = read_cached(folder, source)
                 if s and s["name"] not in seen:
@@ -250,9 +267,13 @@ def prompt(cat, picked, sent, auto=True, reference="checklist"):
     return "\n\n".join(parts)
 
 
+AUTO_COLLECTION_LIMIT = 12  # larger collections stay out of the every-request index; search them via styles(group="task")
+
+
 def auto_index(rest):
     """The skills an agent may open itself, short: it goes into every request of the session, so each folder's path
-    is given once, and a collection (OpenDesign's 230 task bundles…) is its names only: they say what they are."""
+    is given once; small collections list their names, while big ones (OpenDesign's 230 task bundles…) collapse to
+    one line pointing at styles(query=…, group="task")."""
     out, folders = [], {}
     for s in rest:
         folders.setdefault(os.path.dirname(os.path.dirname(s["path"])), []).append(s)
@@ -263,7 +284,12 @@ def auto_index(rest):
         for s in items:
             if s.get("origin"):
                 kits.setdefault(s["origin"], []).append(s["name"])
-        out += [f"- {origin}: {', '.join(names)}" for origin, names in kits.items()]
+        for origin, names in kits.items():
+            if len(names) > AUTO_COLLECTION_LIMIT:
+                out.append(tr("- {origin} ({n} скиллов): найди через styles с query и group=\"task\"",
+                              origin=origin, n=len(names)))
+            else:
+                out.append(f"- {origin}: {', '.join(names)}")
     return "\n".join(out)
 
 
@@ -278,32 +304,191 @@ def named(raw, args):
     return m.group(1) if m else None
 
 
-STYLE_GROUPS = ("system", "library", "style")  # what `styles` offers: design systems, component libraries, styles
+STYLE_GROUPS = ("system", "library", "style")  # what `styles` offers by default: design systems, libraries, styles
+SEARCH_GROUPS = STYLE_GROUPS + ("task",)
 
 
 def styles_index(cat, query="", group=None, limit=40):
-    """The style library as the agent's `styles` tool lists it: design systems and styles of every source, those
-    with all words of `query` in their name, summary, description, origin or category. ([shown], total)."""
+    """The style library as the agent's `styles` tool lists it: design systems, libraries and styles of every source
+    (or task bundles when group="task"), those with all words of `query` in their metadata. ([shown], total)."""
     words = str(query or "").lower().split()
+    allowed = (group,) if group in SEARCH_GROUPS else STYLE_GROUPS
     found = []
     for s in cat:
-        if s["group"] not in STYLE_GROUPS or (group and s["group"] != group):
+        if s["group"] not in allowed:
             continue
         hay = " ".join(str(s.get(k) or "") for k in ("name", "title", "summary", "description", "origin", "category", "style"))
         if all(w in hay.lower() for w in words):
             found.append(s)
     # a match in the name first: «stripe» finds Stripe before the brands that merely have stripes
-    found.sort(key=lambda s: (not all(w in f"{s['name']} {s['title']}".lower() for w in words), STYLE_GROUPS.index(s["group"])))
+    found.sort(key=lambda s: (not all(w in f"{s['name']} {s['title']}".lower() for w in words), SEARCH_GROUPS.index(s["group"])))
     return found[:limit], len(found)
 
 
 def style_line(s):
     """One entry of the list: name — title · group · origin · platform · summary · colours · font."""
     p = s.get("preview") or {}
-    kind = {"system": tr("дизайн-система"), "library": tr("библиотека компонентов")}.get(s["group"], tr("стиль"))
+    kind = {"system": tr("дизайн-система"), "library": tr("библиотека компонентов"), "task": tr("задача")}.get(
+        s["group"], tr("стиль")
+    )
     bits = [s["title"], kind, s.get("origin") or s["source"],
             s.get("style"), s["summary"], " ".join(p.get("colors") or []), p.get("font")]
     return f"- {s['name']} — " + " · ".join(str(b) for b in bits if b)
+
+
+_OKLCH = re.compile(r"oklch\(\s*([\d.]+)(%?)\s+([\d.]+)\s+([\d.]+)(?:deg)?\s*(?:/\s*([\d.]+)(%?))?\s*\)", re.I)
+_HEX = re.compile(r"^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$")
+_RGB = re.compile(r"rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)(?:\s*[,/]\s*([\d.]+)(%?))?\s*\)", re.I)
+_CSS_VAR = re.compile(r"--([a-zA-Z0-9_-]+)\s*:\s*([^;}\n]+)")
+
+
+def _oklch_hex(L, C, H, alpha=None):
+    a, b = C * math.cos(math.radians(H)), C * math.sin(math.radians(H))
+    l_ = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3
+    m_ = (L - 0.1055613458 * a - 0.0638541728 * b) ** 3
+    s_ = (L - 0.0894841775 * a - 1.2914855480 * b) ** 3
+    rgb = (4.0767416621 * l_ - 3.3077115913 * m_ + 0.2309699292 * s_,
+           -1.2684380046 * l_ + 2.6097574011 * m_ - 0.3413193965 * s_,
+           -0.0041960863 * l_ - 0.7034186147 * m_ + 1.7076147010 * s_)
+    out = "#"
+    for x in rgb:
+        x = 12.92 * x if x <= 0.0031308 else 1.055 * max(x, 0) ** (1 / 2.4) - 0.055
+        out += f"{round(min(max(x, 0), 1) * 255):02X}"
+    if alpha is not None and alpha < 1:
+        out += f"{round(min(max(alpha, 0), 1) * 255):02X}"
+    return out
+
+
+def parse_color(val):
+    """Turn a CSS hex / oklch() / rgb() colour into #RRGGBB or #RRGGBBAA, or None."""
+    if not isinstance(val, str):
+        return None
+    s = val.strip()
+    m = _HEX.match(s)
+    if m:
+        h = m.group(1).upper()
+        return "#" + ("".join(c * 2 for c in h) if len(h) == 3 else h)
+    m = _OKLCH.fullmatch(s)
+    if m:
+        L = float(m[1]) / (100 if m[2] else 1)
+        alpha = None if m[5] is None else float(m[5]) / (100 if m[6] else 1)
+        return _oklch_hex(L, float(m[3]), float(m[4]), alpha)
+    m = _RGB.fullmatch(s)
+    if m:
+        rgb = [max(0, min(255, round(float(m[i])))) for i in (1, 2, 3)]
+        out = "#" + "".join(f"{c:02X}" for c in rgb)
+        if m[4] is not None:
+            a = float(m[4]) / (100 if m[5] else 1)
+            if a < 1:
+                out += f"{round(min(max(a, 0), 1) * 255):02X}"
+        return out
+    return None
+
+
+def parse_number(val, base_px=16.0):
+    """Turn a px / rem / bare number token into a float/int, or None."""
+    if isinstance(val, (int, float)) and not isinstance(val, bool):
+        return int(val) if float(val).is_integer() else round(float(val), 2)
+    if not isinstance(val, str):
+        return None
+    s = val.strip().lower()
+    m = re.fullmatch(r"(-?[\d.]+)\s*(px|rem)?", s)
+    if not m:
+        return None
+    n = float(m[1]) * (base_px if m[2] == "rem" else 1.0)
+    return int(n) if n.is_integer() else round(n, 2)
+
+
+def _first_font(val):
+    if not isinstance(val, str):
+        return None
+    part = val.split(",", 1)[0].strip().strip("\"'")
+    if not part or part.lower() in ("sans-serif", "serif", "monospace", "system-ui", "ui-sans-serif", "ui-monospace"):
+        return None
+    return part
+
+
+def extract_tokens(skill):
+    """Extract FigCraft-ready variables (colours, numbers, fonts) from a style/system skill's tokens.json or CSS."""
+    colors, numbers, fonts, modes = {}, {}, {}, []
+    folder = skill.get("dir") or ""
+    tokens_json = os.path.join(folder, "references", "tokens.json")
+    if os.path.isfile(tokens_json):
+        try:
+            with open(tokens_json, encoding="utf-8") as f:
+                data = json.load(f)
+        except (OSError, ValueError):
+            data = None
+        if isinstance(data, dict):
+            base_px = float(data.get("baseFontPx") or 16)
+            maps = data.get("styles") or data.get("themes")
+            if isinstance(maps, dict) and any(isinstance(v, dict) for v in maps.values()):
+                modes = [k.title() for k, v in maps.items() if isinstance(v, dict)]
+                for raw_mode, entries in maps.items():
+                    if not isinstance(entries, dict):
+                        continue
+                    mode = raw_mode.title()
+                    for k, v in entries.items():
+                        col = parse_color(v)
+                        if col:
+                            colors.setdefault(k, {})[mode] = col
+                        elif k.startswith(("radius", "space", "spacing", "gap")):
+                            num = parse_number(v, base_px)
+                            if num is not None:
+                                numbers.setdefault(k, {})[mode] = num
+                        elif "font" in k.lower():
+                            fn = _first_font(v)
+                            if fn:
+                                fonts.setdefault(k, fn)
+                # Fill missing mode values from the first mode (e.g. tweakcn dark inherits radius/unspecified)
+                if len(modes) > 1:
+                    first = modes[0]
+                    for group in (colors, numbers):
+                        for k, mvals in group.items():
+                            if first in mvals:
+                                for m in modes[1:]:
+                                    mvals.setdefault(m, mvals[first])
+                    for k in list(numbers):
+                        if len(set(numbers[k].values())) == 1:
+                            numbers[k] = next(iter(numbers[k].values()))
+    if not colors:
+        sources_css = []
+        theme_css = os.path.join(folder, "references", "theme.css")
+        if os.path.isfile(theme_css):
+            try:
+                with open(theme_css, encoding="utf-8") as f:
+                    sources_css.append(f.read(65536))
+            except OSError:
+                pass
+        sources_css.append(body(skill))
+        for text in sources_css:
+            for k, v in _CSS_VAR.findall(text):
+                col = parse_color(v)
+                if col:
+                    name = k[6:] if k.startswith("color-") else k
+                    colors.setdefault(name, col)
+                elif k.startswith(("radius-", "space-", "spacing-")) or k == "radius":
+                    num = parse_number(v)
+                    if num is not None:
+                        numbers.setdefault(k.replace("-", "/", 1) if "-" in k else k, num)
+                elif k.startswith("font-"):
+                    fn = _first_font(v)
+                    if fn:
+                        fonts.setdefault(k[5:], fn)
+            if colors:
+                break
+    if not colors and (skill.get("preview") or {}).get("colors"):
+        for idx, hx in enumerate(skill["preview"]["colors"], 1):
+            colors[f"color-{idx}"] = hx
+        if skill["preview"].get("font") and not fonts:
+            fonts["body"] = _first_font(skill["preview"]["font"]) or skill["preview"]["font"]
+    return {
+        "collection": skill.get("title") or skill.get("name") or "Tokens",
+        "modes": modes or ["Default"],
+        "colors": colors,
+        "numbers": numbers,
+        "fonts": fonts,
+    }
 
 
 def style_text(s):
@@ -343,13 +528,27 @@ def image_path(skill, file):
 
 def references(skill):
     """Optional references.json: local preview images and links to the examples they show."""
+    ref_path = os.path.join(skill["dir"], "references.json")
+    stamp = _file_stamp(ref_path)
+    cache_key = (skill["dir"], skill["name"])
+    hit = _refs_cache.get(cache_key)
+    if hit and hit[0] == stamp:
+        return hit[1]
+    if stamp is None:
+        empty = {"images": [], "links": []}
+        _refs_cache[cache_key] = (None, empty)
+        return empty
     try:
-        with open(os.path.join(skill["dir"], "references.json"), encoding="utf-8") as f:
+        with open(ref_path, encoding="utf-8") as f:
             data = json.loads(f.read(65536))
     except (OSError, ValueError):
-        return {"images": [], "links": []}
+        empty = {"images": [], "links": []}
+        _refs_cache[cache_key] = (stamp, empty)
+        return empty
     if not isinstance(data, dict):
-        return {"images": [], "links": []}
+        empty = {"images": [], "links": []}
+        _refs_cache[cache_key] = (stamp, empty)
+        return empty
     images, links = [], []
     for entry in (data["images"][:16] if isinstance(data.get("images"), list) else []):
         if not isinstance(entry, dict) or not isinstance(entry.get("file"), str):
@@ -370,15 +569,24 @@ def references(skill):
         except ValueError:
             continue
         links.append({"url": entry["url"], "label": str(entry.get("label") or u.netloc)[:120]})
-    return {"images": images, "links": links}
+    result = {"images": images, "links": links}
+    _refs_cache[cache_key] = (stamp, result)
+    return result
 
 
-def reference_image(skill, file):
+def reference_image_info(skill, file):
+    """Validate and resolve a listed reference image to (path, mime, etag) without reading its bytes yet."""
     if file not in {i["file"] for i in references(skill)["images"]}:
         raise ValueError(tr("Картинка навыка не найдена"))
     path = image_path(skill, file)
+    st = os.stat(path)
+    return path, IMAGE_TYPES[os.path.splitext(path)[1].lower()], f'"{st.st_mtime_ns:x}-{st.st_size:x}"'
+
+
+def reference_image(skill, file):
+    path, ctype, _ = reference_image_info(skill, file)
     with open(path, "rb") as f:
-        return f.read(), IMAGE_TYPES[os.path.splitext(path)[1].lower()]
+        return f.read(), ctype
 
 
 def import_folder(folder):
@@ -414,4 +622,5 @@ def import_folder(folder):
         shutil.rmtree(dest, ignore_errors=True)
         raise
     _cache.clear()
+    _refs_cache.clear()
     return read_skill(dest, "mine")

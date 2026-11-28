@@ -13,11 +13,5 @@ if (($path -split ";") -notcontains $bin) {
   Write-Host "Added $bin to your PATH (open a new terminal)."
 }
 Write-Host "Installed figcraft-review and figcraft-agent in $bin"
-if (-not (Get-Command figcraft-cli -ErrorAction SilentlyContinue)) {
-  $cli = Join-Path ${env:ProgramFiles} "ArtCraft\FigCraft\figcraft-cli.exe"
-  if (-not (Test-Path $cli)) { Write-Host "figcraft-cli not found: install FigCraft or set FIGCRAFT_CLI." }
-}
-Write-Host ""
-Write-Host "Plugin: in FigCraft, Plugins > Development > Import plugin from manifest... and pick"
-Write-Host "  $here\plugin\figcraft-plugin.json"
-Write-Host "Start FigCraft with its control channel: figcraft.exe --control 7979"
+Write-Host "Open a project with figcraft-agent C:\path\to\project.figcraft"
+Write-Host "Desktop plugin: import $here\plugin\figcraft-plugin.json into FigCraft."

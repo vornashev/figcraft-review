@@ -20,7 +20,7 @@ export function SourceFilter({options, value, onChange, scope, back}: {options: 
   const ids = options.map((o) => o.id), enabled = options.filter((o) => sourceEnabled(value, o.id));
   const all = value === null || options.length > 0 && enabled.length === options.length;
   const summary = all ? t("Все {length}", {length: options.length}) : `${enabled.length}/${options.length}`;
-  const downloads = useApp().S.downloads, [failed, setFailed] = useState<{id: string; message: string} | null>(null);
+  const downloads = useApp(s => [s.S.downloads]).S.downloads, [failed, setFailed] = useState<{id: string; message: string} | null>(null);
   const missing = Object.keys(DOWNLOADS).filter((id) => !ids.includes(id));
   const errors = Object.keys(DOWNLOADS).map((id) => failed?.id === id ? failed.message : downloads?.[id]?.error ? downloads[id].error : "")
     .map((message, i) => message && `${ORIGINS[Object.keys(DOWNLOADS)[i]]}: ${message}`).filter(Boolean);

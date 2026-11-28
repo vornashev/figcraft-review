@@ -10,6 +10,10 @@
   review.py next                the first open remark (an agent's loop: next → fix → done)
   review.py show N              one remark in full
   review.py add [ID] TEXT       a remark on layer ID (default: the selection)
+  review.py propose ID TEXT [--why WHY]   the agent's suggestion on layer ID (status «Предложение»/Suggestion): the
+                                designer approves it (→ open), declines it or answers it
+  review.py approve N [TEXT]    the designer takes a suggestion (→ «Открыто»/Open, TEXT as the answer)
+  review.py decline N [TEXT]    the designer turns a suggestion down (→ «Отклонено»/Rejected)
   review.py done N [TEXT]       the agent's fix: #N goes to «Проверь»/Check for the designer, TEXT as the reply
   review.py ask N TEXT [--option A --option B…]   a question back (status «Вопрос»/Question), with answers to pick
   review.py accept N            the designer takes the fix (status «Готово»/Done)
@@ -34,9 +38,12 @@ from paths import facts
 HERE = os.path.dirname(os.path.abspath(__file__))
 PLUGIN = "vornashev.figcraft-review"
 SHOTS = os.path.join(desktop.runtime_dir(), "figcraft-review")
-STATUSES = {"open": "#F7768E", "question": "#E0AF68", "review": "#7DCFFF", "done": "#9ECE6A", "rejected": "#737AA2"}
+STATUSES = {"open": "#F7768E", "question": "#E0AF68", "review": "#7DCFFF", "done": "#9ECE6A", "rejected": "#737AA2",
+            "proposal": "#BB9AF7"}
 BY_NAME = i18n.BY_NAME  # a category name in either language → status
-ACTIVE = ("open", "question", "review")  # not closed; the agent gets only "open" ones
+ACTIVE = ("open", "question", "review", "proposal")  # not closed; the agent gets only "open" ones
+VERBS = {"done": "review", "ask": "question", "reject": "rejected", "reopen": "open", "accept": "done",
+         "approve": "open", "decline": "rejected"}  # a verb → the status it sets
 HEAD = re.compile(r"^#(\d+)\s*·\s*(.*)$", re.S)
 REPLY = re.compile(r"^↳\s*([^:]{1,40}):\s*(.*)$")
 
@@ -82,9 +89,23 @@ def ensure_statuses(fc):
 
 def remarks(fc, doc):
     """Every remark on every page; unnumbered annotations get the next numbers (and «Открыто»/Open)."""
+    pages = doc["pages"]
+    lists = None
+    if len(pages) > 1 and getattr(fc, "supports_read_batch", isinstance(fc, FC)):
+        try:
+            got = fc.batch(
+                [{"command": "annotation.list", "params": {"page": page["id"]}} for page in pages],
+                label="Remarks",
+            )
+            if isinstance(got, list) and len(got) == len(pages) and all(isinstance(x, dict) for x in got):
+                lists = [x.get("annotations") or [] for x in got]
+        except Exception:
+            lists = None
+    if lists is None:
+        lists = [fc.cmd("annotation.list", page=page["id"])["annotations"] for page in pages]
     out = []
-    for page in doc["pages"]:
-        for a in fc.cmd("annotation.list", page=page["id"])["annotations"]:
+    for page, anns in zip(pages, lists):
+        for a in anns:
             cat = (a.get("category") or {}).get("name")
             out.append(dict(parse(a.get("label")), page=page, layer=a["id"], name=a.get("name"), index=a["index"],
                             status=BY_NAME.get(cat)))
@@ -113,6 +134,107 @@ def add(fc, rs, ids, text):
         num += 1
     refresh_widgets(fc)
     return nums
+
+
+def propose(fc, rs, layer, text, why="", who="Claude"):
+    """The agent's suggestion #N on layer `layer`, with why as its first reply; its number. The designer decides:
+    approve (→ open, for the agent to do), decline, or answer — in the chat's panel or on the canvas, where a
+    comment pin (`pin`) mirrors it."""
+    num = max([r["num"] for r in rs] or [0]) + 1
+    r = {"num": num, "text": text.strip(), "replies": [(who, why.strip())] if why and why.strip() else []}
+    fc.cmd("annotation.add", id=layer, label=build(r), category=ensure_statuses(fc)["proposal"])
+    pin(fc, layer, r)
+    refresh_widgets(fc)
+    return num
+
+
+# A suggestion shows on the canvas as a comment thread pinned to its layer: «#N · text», why, how to answer. Annotations
+# show only in Dev Mode; the pin shows in Design. The annotation keeps the status: the pin is how the designer sees
+# the suggestion on the design and answers it there (sync_pins reads the answer back and closes the thread).
+YES, NO = ("👍", "+1", "thumbsup", "✅", "👌"), ("👎", "-1", "thumbsdown", "❌", "🚫")
+
+
+def pin(fc, layer, r):
+    """The suggestion's comment thread, pinned near the top right of its layer; its id, or None without comments."""
+    try:
+        b = fc.node(layer, 0, fields=["absoluteBounds"]).get("absoluteBounds") or {}
+        why = r["replies"][0][1] if r.get("replies") else ""
+        text = "\n\n".join(x for x in (f"#{r['num']} · {r['text']}", why, i18n.t("pin.hint")) if x)
+        x, y = b.get("x", 0) + max(b.get("width", 0) - 12, 0), b.get("y", 0) + min(12, b.get("height", 0) / 2)
+        return fc.cmd("comment.add", x=x, y=y, text=text, anchor=layer).get("id")
+    except (RuntimeError, AttributeError, TypeError):  # an app without comments: the panel and Dev Mode still have it
+        return None
+
+
+def pin_num(thread):
+    """The suggestion a comment thread is the pin of (an agent's thread «#N · …»), else None."""
+    m = HEAD.match(thread.get("text") or "") if thread.get("agent") else None
+    return int(m[1]) if m else None
+
+
+def _emojis(reactions):
+    out = set()
+    for x in reactions or []:
+        e = (x.get("emoji") or x.get("name")) if isinstance(x, dict) else x
+        if isinstance(x, dict) and x.get("agent") is True:
+            continue
+        if e:
+            out.add(str(e).strip(":"))
+    return out
+
+
+def pin_answer(thread):
+    """The designer's answer on the canvas: ("approve" | "decline", text, who) or None. A reply of their own approves
+    with it; otherwise 👍 approves and 👎 declines."""
+    said = [x for x in thread.get("replies") or [] if not x.get("agent") and (x.get("text") or "").strip()]
+    if said:
+        return "approve", "\n".join(x["text"].strip() for x in said), said[-1].get("author") or i18n.t("designer")
+    got = _emojis(thread.get("reactions"))
+    if got & set(YES):
+        return "approve", "", None
+    if got & set(NO):
+        return "decline", "", None
+    return None
+
+
+def sync_pins(fc, rs, threads=None):
+    """Answers given on the canvas move their suggestions on; a decided suggestion's pin is resolved, and one without
+    a pin yet (made before pins, or when comments failed) gets it. Whether a status changed. Without comments in the
+    app: nothing to do."""
+    if not rs:
+        return False
+    if threads is None:
+        try:
+            threads = fc.cmd("comment.list", page="all", filter="all").get("comments") or []
+        except RuntimeError:
+            return False
+    by = {r["num"]: r for r in rs}
+    changed = False
+    for t in threads:
+        r = by.get(pin_num(t))
+        if r is None or t.get("resolved"):
+            continue
+        if r["status"] == "proposal":
+            got = pin_answer(t)
+            if not got:
+                continue
+            verb, text, who = got
+            if text:
+                r["replies"].append((who, text))
+            r["status"] = VERBS[verb]
+            save(fc, r)
+            changed = True
+        try:
+            fc.cmd("comment.resolve", id=t["id"])
+        except RuntimeError:
+            pass
+    pinned = {pin_num(t) for t in threads}
+    for r in rs:
+        if r["status"] == "proposal" and r["num"] not in pinned:
+            pin(fc, r["layer"], r)
+    if changed:
+        refresh_widgets(fc)
+    return changed
 
 
 def push_language(fc, lang=None):
@@ -173,7 +295,7 @@ def remark_md(fc, doc, r, tops, shots=False):
 
 def markdown(fc, doc, rs, everything=False, shots=False):
     shown = [r for r in rs if everything or r["status"] == "open"]
-    waiting = sum(r["status"] in ("question", "review") for r in rs)
+    waiting = sum(r["status"] in ("question", "review", "proposal") for r in rs)
     me = f"python3 {HERE}/review.py"
     lines = [i18n.t("md.title", name=doc.get("name"), count=plural(len(shown), "remark")), i18n.t("md.intro", me=me), "---"]
     if waiting and not everything:
@@ -247,6 +369,8 @@ def main(args):
     push_language(fc)
     ensure_statuses(fc)
     rs = remarks(fc, doc)
+    if sync_pins(fc, rs):  # answers given on the canvas
+        rs = remarks(fc, doc)
     verb = args[0] if args else None
 
     if verb == "annotate":
@@ -275,7 +399,16 @@ def main(args):
         for i, num in zip(ids, add(fc, rs, ids, " ".join(rest))):
             print(f"#{num} on #{i}")
         return
-    if verb in ("done", "ask", "reject", "reopen", "reply", "accept"):
+    if verb == "propose":
+        why = ""
+        if "--why" in args:
+            i = args.index("--why")
+            why, args = " ".join(args[i + 1:i + 2]), args[:i] + args[i + 2:]
+        if len(args) < 3 or not args[1].lstrip("#").isdigit():
+            sys.exit("usage: review.py propose ID TEXT [--why WHY]")
+        print(f"#{propose(fc, rs, int(args[1].lstrip('#')), ' '.join(args[2:]), why, author)} → {i18n.status_name('proposal')}")
+        return
+    if verb in VERBS or verb == "reply":
         if len(args) < 2 or not args[1].lstrip("#").isdigit():
             sys.exit(f"usage: review.py {verb} N TEXT")
         r = find(rs, int(args[1].lstrip("#")))
@@ -286,8 +419,9 @@ def main(args):
             text += i18n.options_marker() + "; ".join(f"{i}) {o}" for i, o in enumerate(options, 1))
         if text:
             r["replies"].append((author, text))
-        r["status"] = {"done": "review", "ask": "question", "reject": "rejected", "reopen": "open", "accept": "done"}.get(verb, r["status"])
+        r["status"] = VERBS.get(verb, r["status"])
         save(fc, r)
+        sync_pins(fc, rs)  # a suggestion decided here: its pin on the canvas closes
         refresh_widgets(fc)
         print(f"#{r['num']} → {i18n.status_name(r['status'])}")
         return

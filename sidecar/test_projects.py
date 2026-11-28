@@ -1,0 +1,213 @@
+"""Save barriers, project isolation and the agent's MCP path to an autonomous document."""
+import base64
+import os
+import shutil
+import sys
+import tempfile
+import threading
+import unittest
+from pathlib import Path
+from unittest import mock
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+
+@unittest.skipUnless(os.environ.get("FIGCRAFT_TEST_FILE"), "set FIGCRAFT_TEST_FILE to run the live integration")
+class LiveProject(unittest.TestCase):
+    def setUp(self):
+        import server
+        self.server = server
+        folder = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.first, self.second = (str(folder / filename) for filename in ("first.figcraft", "second.figcraft"))
+        for path in (self.first, self.second):
+            shutil.copyfile(os.environ["FIGCRAFT_TEST_FILE"], path)
+        self.enterContext(mock.patch.object(server, "RECENTS", str(folder / "recent.json")))
+        self.hosts = self.enterContext(mock.patch.dict(server.PROJECTS, clear=True))
+        self.addCleanup(self.close_hosts)
+
+    def close_hosts(self):
+        for app in self.hosts.values():
+            for guest in app.guests.by_path.values():
+                guest.close()
+            with app.fc_lock:
+                app.fc.close()
+
+    def test_guest_edits_save_and_reopen_in_the_right_file(self):
+        from fc import FC
+        server = self.server
+        first = server.open_project(self.first)
+        second = server.open_project(self.second)
+        self.assertNotEqual(first["url"], second["url"])
+        with tempfile.TemporaryDirectory(dir=os.path.dirname(self.first)) as sub:
+            alias = os.path.join(sub, "..", "first.figcraft")
+            self.assertEqual(first, server.open_project(alias))
+        self.assertEqual(len(self.hosts), 2)
+        key = server.key_of(self.first)
+        app = self.hosts[key]
+        guest = app.guests.get(self.first, name="Review test")
+        reply = app.mcp({"doc": [key]}, {"id": 5, "method": "tools/call", "params": {"name": "create_node",
+                        "arguments": {"type": "RECTANGLE", "name": "Independent Review test", "width": 70, "height": 55}}})
+        self.assertFalse(reply["result"].get("isError"))
+        snapshot = guest.run(lambda fc: fc.cmd("file.saveAs", data=True))["data"]
+        self.assertTrue(app.save_project({"snapshot": snapshot})["saved"])
+        reopened = FC(file=self.first)
+        self.addCleanup(reopened.close)
+        self.assertIn("Independent Review test", [node["name"] for node in reopened.tops()])
+        other = self.hosts[server.key_of(self.second)]
+        self.assertNotIn("Independent Review test", other.call(lambda fc: [n["name"] for n in fc.tops()]))
+        # A second writer's change on disk must survive a retry by the still-open host.
+        external = reopened.tool("create_node", {"type": "RECTANGLE", "name": "External"})
+        reopened.cmd("file.save")
+        with self.assertRaisesRegex(RuntimeError, "changed on disk"):
+            app.save_project({"snapshot": snapshot})
+        self.assertEqual(reopened.node(external["id"])["name"], "External")
+
+    def test_prepared_save_commits_exact_bytes_and_refuses_a_changed_revision(self):
+        from fc import FC
+        fc = FC(file=self.first)
+        self.addCleanup(fc.close)
+        path = Path(self.first)
+        original = path.read_bytes()
+        fc.cmd("node.create", type="rectangle", name="First edit")
+        try:
+            snapshot = fc.cmd("file.saveAs", data=True, prepare=True)
+        except RuntimeError as error:
+            if "unknown parameter `prepare`" in str(error):
+                self.skipTest("stock CLI without the Review extension")
+            raise
+        fc.cmd("node.create", type="rectangle", name="Concurrent edit")
+        self.assertFalse(fc.cmd("file.save", preparedRevision=snapshot["revision"])["saved"])
+        self.assertEqual(path.read_bytes(), original)
+        snapshot = fc.cmd("file.saveAs", data=True, prepare=True)
+        self.assertTrue(fc.cmd("file.save", preparedRevision=snapshot["revision"])["saved"])
+        self.assertEqual(path.read_bytes(), base64.b64decode(snapshot["data"]))
+        self.assertFalse(fc.cmd("file.save", preparedRevision=snapshot["revision"])["saved"])
+
+    def test_matching_guest_save_refuses_a_stale_design(self):
+        from fc import FC
+        from projects import create_blank
+        path = Path(create_blank(Path(self.first).parent, "Save comparison"))
+        fc = FC(file=str(path))
+        self.addCleanup(fc.close)
+        original = path.read_bytes()
+        stale = fc.cmd("file.saveAs", data=True)["data"]
+        fc.cmd("node.create", type="rectangle", name="Current edit")
+        try:
+            result = fc.cmd("file.save", matchingSnapshot=stale)
+        except RuntimeError as error:
+            if "unknown parameter `matchingSnapshot`" in str(error):
+                self.skipTest("stock CLI without the Review extension")
+            raise
+        self.assertFalse(result["saved"])
+        self.assertEqual(path.read_bytes(), original)
+        current = fc.cmd("file.saveAs", data=True)["data"]
+        self.assertTrue(fc.cmd("file.save", matchingSnapshot=current)["saved"])
+        reopened = FC(file=str(path))
+        self.addCleanup(reopened.close)
+        self.assertIn("Current edit", [node["name"] for node in reopened.tops()])
+
+    def test_concurrent_opens_share_one_live_host(self):
+        threads = [threading.Thread(target=self.server.open_project, args=(self.first,)) for _ in range(3)]
+        for thread in threads:
+            thread.start()
+        for thread in threads:
+            thread.join(10)
+            self.assertFalse(thread.is_alive())
+        self.assertEqual(len(self.hosts), 1)
+
+    def test_idle_host_waits_for_requests_agents_peers_and_unsaved_edits(self):
+        server = self.server
+        with mock.patch.object(server.ProjectApp, "watch"):
+            opened = server.open_project(self.first)
+        key = server.key_of(self.first)
+        app = self.hosts[key]
+        with mock.patch.object(server, "PROJECT_IDLE_SECONDS", 0):
+            idle = {"peers": []}
+            app.requests = 2
+            self.assertFalse(app.retire_if_idle(idle))
+            app.requests = 1
+            self.assertFalse(app.retire_if_idle(idle))
+            app.requests = 0
+            app.procs["turn"] = (None, self.first, 0)
+            self.assertFalse(app.retire_if_idle(idle))
+            app.procs.clear()
+            self.assertFalse(app.retire_if_idle({"peers": [{"id": 7}]}))
+            app.fc.cmd("node.create", type="rectangle", name="Retained edit")
+            self.assertFalse(app.retire_if_idle(idle))
+            app.fc.cmd("file.save")
+            self.assertTrue(app.retire_if_idle(idle))
+            self.assertNotIn(key, self.hosts)
+            self.assertIsNotNone(app.fc.p.poll())
+        with mock.patch.object(server.ProjectApp, "watch"):
+            self.assertEqual(server.open_project(self.first), opened)
+        self.assertIn("Retained edit", [n["name"] for n in self.hosts[key].fc.tops()])
+
+    def test_dashboard_request_is_idempotent_and_first_result_autosaves(self):
+        import time
+        server = self.server
+        folder = Path(self.first).parent
+        self.enterContext(mock.patch.multiple(server, STATE=str(folder), CHATS_DIR=str(folder / "chats"),
+                                             SETTINGS=str(folder / "settings.json"), IMAGES=str(folder / "images")))
+        self.enterContext(mock.patch.object(server.APP, "chats", {}))
+        self.enterContext(mock.patch.object(server.APP, "settings", {"projectsFolder": str(folder / "output")}))
+        self.enterContext(mock.patch.object(server.APP, "agent_list", return_value=[
+            {"id": "codex", "ok": True, "models": [{"id": "test"}]}]))
+        ref = server.APP.upload({"name": "reference.png", "data": "aW1hZ2U="})
+        body = {"requestId": "1234" * 8, "brief": "Кофейня", "format": "Дашборд",
+                "reference": {"path": ref["path"], "title": "reference.png"}, "agent": "codex", "model": "test", "effort": "high"}
+        def draw(app, chat, reply, agent, model, text, chips, variants, draft):
+            guest = app.guests.get(chat["file"], 0, agent.name)
+            guest.run(lambda fc: fc.tool("create_node", {"type": "FRAME", "name": "Кофейня", "width": 320, "height": 200}))
+            app.finish(chat, reply, None, None, guest, time.time())
+
+        with mock.patch.object(server.ProjectApp, "turn", draw):
+            first = server.create_project(body)
+            self.assertEqual(first, server.create_project(body))
+            chat = next(iter(server.APP.chats.values()))
+            deadline = time.monotonic() + 15
+            while chat["messages"][-1]["running"] and time.monotonic() < deadline:
+                time.sleep(0.05)
+        reply = chat["messages"][-1]
+        self.assertTrue(reply.get("projectSaved"), reply)
+        self.assertNotIn("saveFirstDesign", chat)
+        self.assertEqual(len(chat["messages"]), 2)
+        self.assertEqual(reply["effort"], "high")
+        self.assertTrue(chat["messages"][0]["draft"])
+        self.assertIn("Дашборд", chat["messages"][0]["text"])
+        self.assertEqual(chat["messages"][0]["segments"][-1]["path"], ref["path"])
+        self.assertTrue(first["url"].endswith("?chat=" + chat["id"]))
+        self.assertEqual(len(list((folder / "output").glob("*.figcraft"))), 1)
+        self.assertTrue(server.projects.thumbnail(first["path"]).startswith(b"\x89PNG"))
+        self.assertEqual(server.dashboard()["chats"][0]["id"], chat["id"])
+        from fc import FC
+        reopened = FC(file=first["path"])
+        self.addCleanup(reopened.close)
+        self.assertIn("Кофейня", [node["name"] for node in reopened.tops()])
+        duplicate = server.projects.create_blank(folder / "output", "Кофейня")
+        self.assertEqual(Path(duplicate).name, "Кофейня (2).figcraft")
+
+    def test_dashboard_legacy_history_and_relocate(self):
+        server = self.server
+        folder = Path(self.first).parent
+        missing = str(folder / "moved.figcraft")
+        server.store(server.RECENTS, [missing, self.first])
+        self.enterContext(mock.patch.object(server.APP, "chats", {
+            "old": {"id": "old", "file": missing, "title": "Earlier", "agent": "codex", "model": "test", "updated": 1, "messages": []}}))
+        self.enterContext(mock.patch.object(server, "CHATS_DIR", str(folder / "chats")))
+        cards = server.dashboard()["projects"]
+        self.assertEqual([(r["available"], r["opened"]) for r in cards], [(False, None), (True, None)])
+        self.assertFalse(self.hosts)
+        old_chat = self.server.APP.chats["old"]
+        old_chat["file"] = self.second
+        imported = server.dashboard()["projects"][-1]
+        self.assertTrue(imported["fromHistory"])
+        self.assertIsNone(imported["opened"])
+        self.assertEqual(server.known_project_path(imported["key"]), self.second)
+        old_chat["file"] = missing
+        moved = server.reopen_project(self.second, missing)
+        self.assertEqual(server.APP.chats["old"]["file"], moved["path"])
+        self.assertEqual(server.dashboard()["chats"][0]["id"], "old")
+        after = server.dashboard()["projects"]
+        self.assertEqual([r["path"] for r in after], [self.second, self.first])
+        self.assertIsInstance(after[0]["opened"], float)
+        self.assertEqual(server.dashboard()["projects"], after)

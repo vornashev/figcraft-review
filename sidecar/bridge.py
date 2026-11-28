@@ -5,106 +5,358 @@ at once and whatever tab or workspace is in front.
 
   bridge.py --doc KEY --port 7980 --token TOKEN [--slot N] [--turn ID]      (server.py writes this into the MCP config)
 
-Besides FigCraft's tools the agent gets build (a tree in one undo step), styles (the style library) and, outside a
-variants lane (slot 0), variants (side-by-side variants by other agents); the server answers the last two itself.
+Besides FigCraft's tools (trimmed to cut per-request schema tokens) the agent gets:
+- build (a tree in one undo step, with defs/use/items templates, row/col/text shorthands, and section placeholders)
+- apply_tokens (create/update a collection, variables and text styles — or import from a style skill — in one batch)
+- get_nodes (batch-read many layers by ids or by a node.find query in one call)
+- lint_frame (fast structural + token check of a frame with zero image tokens)
+- styles (the style & task skill library)
+- variants, lane, propose (outside a variants lane, slot 0).
 """
+import http.client
 import json
 import re
 import sys
-import urllib.error
-import urllib.request
 
 from texts import tr  # beside this script, which is on the path
 
 
-TREES = {"get_node", "inspect_document", "inspect_ui"}  # layer trees: what they leave out is the default
+TREES = {"get_node", "get_nodes", "inspect_document", "inspect_ui"}  # layer trees: what they leave out is the default
 GRID = {"columnTracks", "rowTracks", "gridColumns", "gridRows"}
+
+# Native FigCraft MCP tools that are forbidden (open/save), unused GUI automation, or superseded by build/batch.
+DROP_NATIVE = {
+    "open_file",
+    "save_file",
+    "pointer",
+    "key",
+    "type_text",
+    "inspect_ui",
+    "wait_for_changes",
+    "redo",
+    "create_node",
+}
+TOOL_DESC_MAX = 320
+PROP_DESC_MAX = 180
+
+
+def _clip_desc(text, limit):
+    if not isinstance(text, str) or len(text) <= limit:
+        return text
+    cut = text[:limit]
+    end = max(cut.rfind(". "), cut.rfind("; "), cut.rfind("\n"))
+    return (cut[: end + 1] if end >= limit // 2 else cut.rsplit(" ", 1)[0]).rstrip() + "…"
+
+
+def trim_tools(tools):
+    """Drop unused/forbidden native tools and tighten verbose schema prose without altering short descriptions."""
+    out = []
+    for tool in tools:
+        if not isinstance(tool, dict) or tool.get("name") in DROP_NATIVE:
+            continue
+        t = dict(tool)
+        if "description" in t:
+            t["description"] = _clip_desc(t["description"], TOOL_DESC_MAX)
+        schema = t.get("inputSchema")
+        if isinstance(schema, dict) and isinstance(schema.get("properties"), dict):
+            props = {}
+            for k, v in schema["properties"].items():
+                if isinstance(v, dict) and isinstance(v.get("description"), str) and len(v["description"]) > PROP_DESC_MAX:
+                    props[k] = {**v, "description": _clip_desc(v["description"], PROP_DESC_MAX)}
+                else:
+                    props[k] = v
+            t["inputSchema"] = {**schema, "properties": props}
+        out.append(t)
+    return out
 
 
 BUILD = {
     "name": "build",
     "description": (
-        "Build layers from a nested tree in ONE undo step: the short way to make screens and blocks (it becomes a batch "
-        "of node.create, variable.bind, style.apply, instance.create). A node: {type? (frame by default; text, "
-        "rectangle, ellipse, line, vector, component, section…), name?, text? (for text), x?, y?, width?, height?, "
-        "children? [nodes], textStyle? / fillStyle? / strokeStyle? / effectStyle? (a style's name or id), component? "
-        "(name or id: an instance of it instead of a new layer), properties? (an instance's {name: value}), and any "
-        "set_properties key (layout, gap, padding, sizingH, cornerRadius, fill, stroke, strokeWeight, …)}. A value "
-        "\"$name\" binds that variable: \"fill\": \"$color/bg\", \"gap\": \"$space/md\". Prefer the file's variables and "
-        "text styles to raw colours and font fields. A frame without a fill is transparent (not FigCraft's white), and "
-        "a layout frame without a width/height or sizingH/sizingV hugs its content. Returns the new layers as {id, name} in tree order."),
+        "Build layers from a nested tree in ONE undo step (batch of node.create, variable.bind, style.apply, "
+        "instance.create). Node: {type? (frame|row|col|text|rectangle|ellipse|line|vector|component|section…; "
+        "row=horizontal+crossAlign:center, col=vertical), name?, text?, x?, y?, width?, height?, children?, "
+        "textStyle?/fillStyle?/strokeStyle?/effectStyle?, component? (name or id), properties?, and node.set keys "
+        "(layout, gap, padding/pad, sizingH/sizingV or sizing:\"fill hug\", cornerRadius/r, fill/bg, stroke…)}. "
+        "Text child shorthands: \"Hello\" or [\"Hello\",\"Body\",\"$color/text\"]. \"$name\" binds a variable. "
+        "Use defs:{tpl:{…}} + {use:\"tpl\", items:[{…}]} with {{key}} placeholders for repeated rows/cards/items "
+        "instead of repeating JSON. Frames default to transparent and hug unsized layout axes. "
+        "For screens: skeleton first with \"placeholder\":true per section, then one build per section (parent=id)."
+    ),
     "inputSchema": {"type": "object", "required": ["tree"], "properties": {
-        "tree": {"description": "A node or a list of nodes", "anyOf": [{"type": "object"}, {"type": "array", "items": {"type": "object"}}]},
-        "parent": {"description": "Where the top nodes go (a frame id; default the page)", "anyOf": [{"type": "integer"}, {"type": "string"}]},
-        "label": {"type": "string", "description": "Undo history label (default \"Build\")"}}},
+        "tree": {"description": "A node or list of nodes", "anyOf": [{"type": "object"}, {"type": "array"}]},
+        "defs": {"type": "object", "description": "Reusable templates {name: node} for {use, items?, with?}"},
+        "parent": {"description": "Target frame id (default: current page)", "anyOf": [{"type": "integer"}, {"type": "string"}]},
+        "label": {"type": "string", "description": "Undo label (default \"Build\")"},
+        "verbose": {"type": "boolean", "description": "Return every created layer id (default: key ids when >12 layers)"}}},
+}
+APPLY_TOKENS = {
+    "name": "apply_tokens",
+    "description": (
+        "Create or update a variable collection, variables and text styles in ONE batch (0.2s). "
+        "Pass style (a skill name from styles) to import its palette/radii/fonts automatically, and/or inline "
+        "colors/numbers/strings/textStyles. Multi-mode: modes:[\"Light\",\"Dark\"] and value:{\"Light\":…,\"Dark\":…}. "
+        "textStyles accepts {fontFamily,fontStyle,fontSize,lineHeight?,letterSpacing?} or [family,style,size,lh?,ls?]; "
+        "missing fonts fall back to installed ones and are reported."
+    ),
+    "inputSchema": {"type": "object", "properties": {
+        "style": {"type": "string", "description": "Style/system skill name to import tokens from"},
+        "collection": {"type": "string", "description": "Collection name (default: skill title or \"Tokens\")"},
+        "modes": {"type": "array", "items": {"type": "string"}, "description": "Mode names (e.g. [\"Light\",\"Dark\"])"},
+        "prefix": {"type": "string", "description": "Optional prefix for variable/style names (e.g. \"V1/\")"},
+        "colors": {"type": "object", "description": "{name: \"#hex\" | {mode: \"#hex\"} | {alpha|mix|alias}}"},
+        "numbers": {"type": "object", "description": "{name: number | {mode: number}}"},
+        "strings": {"type": "object", "description": "{name: string | {mode: string}}"},
+        "textStyles": {"type": "object", "description": "{name: [family,style,size,lh?,ls?] | {fontFamily,…}}"},
+        "label": {"type": "string", "description": "Undo label"}}},
+}
+GET_NODES = {
+    "name": "get_nodes",
+    "description": (
+        "Read many layers in ONE call instead of looping get_node. Pass ids:[…] or find:{root?,name?,type?,text?,"
+        "component?,limit?}. Defaults to compact geometry/text/fill/style fields; pass fields:[…] or outline:true."
+    ),
+    "inputSchema": {"type": "object", "properties": {
+        "ids": {"type": "array", "items": {"anyOf": [{"type": "integer"}, {"type": "string"}]}},
+        "find": {"type": "object", "description": "node.find params: {root?, name?, type?, text?, component?, limit?}"},
+        "fields": {"type": "array", "items": {"type": "string"}},
+        "outline": {"type": "boolean"}}},
+}
+LINT_FRAME = {
+    "name": "lint_frame",
+    "description": (
+        "Fast structural and design-system check of a frame (0 image tokens): catches unfilled ⏳ placeholders, "
+        "zero-size layers, clipped/overflowing children, overlapping sibling texts, raw unbound colours, unstyled "
+        "text and default layer names. Run before taking the final screenshot."
+    ),
+    "inputSchema": {"type": "object", "required": ["id"], "properties": {
+        "id": {"anyOf": [{"type": "integer"}, {"type": "string"}], "description": "Frame id to check"},
+        "depth": {"type": "integer", "description": "Max depth (default 16)"},
+        "checkTokens": {"type": "boolean", "description": "Check unbound colours and text styles (default true)"}}},
 }
 STYLES = {
     "name": "styles",
     "description": (
-        "The style library: design systems, component libraries and visual styles from every source the designer has "
-        "(themes, the project's design systems, kits of ready components). Without name: a list, filtered by the words "
-        "of query (mood, platform, source, e.g. \"editorial serif\", \"dashboard dark\", \"mobile\") and group "
-        "(system|library|style). With name: that style in full — follow it; a library's screens are built from its "
-        "components. Use it when the file has no design system of its own and no style was chosen, and to give each "
-        "variant a different direction."),
+        "Search or load design systems, component libraries, visual styles and task bundles (group=\"task\"). "
+        "Without name: filtered list by query words and optional group. With name: full SKILL.md."
+    ),
     "inputSchema": {"type": "object", "properties": {
-        "query": {"type": "string"}, "group": {"type": "string", "enum": ["system", "library", "style"]},
-        "name": {"type": "string", "description": "A name from the list: load that style"}}},
+        "query": {"type": "string"},
+        "group": {"type": "string", "enum": ["system", "library", "style", "task"]},
+        "name": {"type": "string", "description": "A name from the list: load that skill in full"}}},
 }
 SIZE = {"type": "object", "required": ["width", "height"],
         "properties": {"width": {"type": "number"}, "height": {"type": "number"}}}
 VARIANTS = {
     "name": "variants",
     "description": (
-        "Start side-by-side variants of the task: the chat puts one frame per direction in a row on the page and runs "
-        "a lane for each — another agent, with its own cursor and undo — that designs a full independent take inside "
-        "its frame. Call it once per turn, when the designer asks for several variants or options (or the message says "
-        "×N), after choosing the directions with styles; then end your turn with a short plan and don't draw in the "
-        "frames. When all lanes are done the chat asks you to compare them. axis: style (different styles, none "
-        "repeated), structure (one system, different layouts) or adaptive (one design, a frame per device width). "
-        "base: a top-level frame to redo — lanes get copies of it instead of empty frames. To mix variants («header "
-        "from 1, cards from 3»): one direction whose brief names what to take from which frame (#id)."),
+        "Start side-by-side variants: places one frame per direction and runs an independent agent lane per frame. "
+        "Call once when asked for ×N options after picking directions with styles; then end with a short plan. "
+        "axis: style|structure|adaptive. base: top-level frame id to copy."
+    ),
     "inputSchema": {"type": "object", "required": ["directions"], "properties": {
         "axis": {"type": "string", "enum": ["style", "structure", "adaptive"]},
-        "base": {"type": "string", "description": "Id of the frame the variants redo; its size is the default"},
-        "frame": {**SIZE, "description": "The anchor screen's size (not needed with base)"},
-        "directions": {"type": "array", "minItems": 1, "maxItems": 6, "description": "One per variant, each really different",
+        "base": {"type": "string", "description": "Frame id to copy as base"},
+        "frame": {**SIZE, "description": "Anchor screen size (not needed with base)"},
+        "directions": {"type": "array", "minItems": 1, "maxItems": 6,
                        "items": {"type": "object", "required": ["title", "idea"], "properties": {
-                           "title": {"type": "string", "description": "2–3 words, names the frame"},
-                           "idea": {"type": "string", "description": "The inspiration and what it gives this product"},
-                           "style": {"type": "string", "description": "A name from styles"},
-                           "frame": {**SIZE, "description": "This direction's own size (adaptive)"},
-                           "brief": {"type": "string", "description": "What this variant does beyond the common task"}}}}}},
+                           "title": {"type": "string", "description": "2–3 words"},
+                           "idea": {"type": "string", "description": "Inspiration and product fit"},
+                           "style": {"type": "string", "description": "Style name from styles"},
+                           "frame": {**SIZE, "description": "Direction's own size (adaptive)"},
+                           "brief": {"type": "string", "description": "Direction-specific instructions"}}}}}},
 }
 LANE = {
     "name": "lane",
-    "description": (
-        "Send work into an existing variant: the lane that drew variant n (its agent, session, frame and cursor) does "
-        "brief — when the designer asks to refine one variant («second one: denser header»). Don't draw in its frame "
-        "yourself."),
+    "description": "Send refinement brief into an existing variant lane n (do not edit its frame directly).",
     "inputSchema": {"type": "object", "required": ["n", "brief"], "properties": {
-        "n": {"type": "integer", "description": "The variant's number, as its frame is named"},
-        "brief": {"type": "string", "description": "What to change, in the designer's words and yours"}}},
+        "n": {"type": "integer", "description": "Variant number"},
+        "brief": {"type": "string", "description": "What to change"}}},
 }
+PROPOSE = {
+    "name": "propose",
+    "description": (
+        "Design review finding: leave a «Suggestion» remark on a layer (what to do + why) without editing the design."
+    ),
+    "inputSchema": {"type": "object", "required": ["layer", "text", "why"], "properties": {
+        "layer": {"description": "Layer id", "anyOf": [{"type": "integer"}, {"type": "string"}]},
+        "text": {"type": "string", "description": "Short concrete action"},
+        "why": {"type": "string", "description": "One-sentence problem it fixes"}}},
+}
+
 NODE_KEYS = {"type", "name", "text", "x", "y", "width", "height", "index", "path"}
+# A placeholder: a section of a skeleton that a later build fills. Its name and a dashed outline mark it meanwhile.
+MARK, MARK_STROKE = "⏳ ", "#7DCFFF"
+MARK_PROPS = {"stroke": MARK_STROKE, "strokeWeight": 2, "strokeAlign": "inside", "dashes": [8, 6]}
 STYLE_KEYS = {"textStyle": None, "fillStyle": "fill", "strokeStyle": "stroke", "effectStyle": None}
 FIELDS = {"fills": "fill", "strokes": "stroke"}  # binding fields named after the property
+DEFAULT_GET_FIELDS = ["name", "type", "x", "y", "width", "height", "characters", "fills", "styles", "boundVariables"]
+COMPACT_THRESHOLD = 12  # builds with more layers than this return key ids only unless verbose=True
+
+_TPL_EXACT = re.compile(r"^\{\{\s*([\w.-]+)\s*\}\}$")
+_TPL_ANY = re.compile(r"\{\{\s*([\w.-]+)\s*\}\}")
+_ALIGN_MAP = {
+    "min": "min", "start": "min", "left": "min", "top": "min",
+    "center": "center", "middle": "center",
+    "max": "max", "end": "max", "right": "max", "bottom": "max",
+    "spacebetween": "spaceBetween", "space_between": "spaceBetween", "space-between": "spaceBetween",
+    "stretch": "stretch", "baseline": "baseline",
+}
+_GENERIC_NAME = re.compile(r"^(Frame|Rectangle|Ellipse|Line|Text|Group|Vector|Polygon|Star)(\s+\d+)?$", re.I)
 
 
 def arg(name, default=None):
     return sys.argv[sys.argv.index(name) + 1] if name in sys.argv else default
 
 
-def expand(args, components=None):
-    """build's tree as batch steps, and for each node made the index of its step and its name."""
-    steps, made = [], []
+def _lookup(ctx, key):
+    cur = ctx
+    for part in key.split("."):
+        if isinstance(cur, dict) and part in cur:
+            cur = cur[part]
+        else:
+            return None, False
+    return cur, True
 
-    def add(node, parent):
+
+def _render_tpl(obj, ctx):
+    """Substitute {{key}} placeholders using ctx; exact matches preserve native JSON types."""
+    if isinstance(obj, str):
+        m = _TPL_EXACT.match(obj)
+        if m:
+            val, found = _lookup(ctx, m.group(1))
+            return val if found else obj
+        if "{{" not in obj:
+            return obj
+        return _TPL_ANY.sub(lambda mm: str(v) if (v := _lookup(ctx, mm.group(1)))[1] and v[0] is not None else mm.group(0), obj)
+    if isinstance(obj, list):
+        return [_render_tpl(x, ctx) for x in obj]
+    if isinstance(obj, dict):
+        out = {}
+        for k, v in obj.items():
+            exact_null = isinstance(v, str) and _TPL_EXACT.match(v)
+            rv = _render_tpl(v, ctx)
+            if exact_null and rv is None:
+                continue  # optional template prop omitted when item provides null
+            out[k] = rv
+        return out
+    return obj
+
+
+def _normalize_shorthand(node):
+    """Allow string/tuple text shorthands inside build trees: 'Hi' or ['Hi', 'Body', '$color/text']."""
+    if isinstance(node, str):
+        return {"type": "text", "text": node}
+    if isinstance(node, list) and 1 <= len(node) <= 3 and isinstance(node[0], str):
+        out = {"type": "text", "text": node[0]}
+        if len(node) >= 2 and isinstance(node[1], str) and node[1]:
+            if node[1].startswith(("$", "#")):
+                out["fill"] = node[1]
+            else:
+                out["textStyle"] = node[1]
+        if len(node) == 3 and isinstance(node[2], str) and node[2]:
+            out["fill"] = node[2]
+        return out
+    return node
+
+
+def _resolve_nodes(nodes, defs, depth=0):
+    """Expand {use, items?, with?} template nodes and normalize child shorthands into a flat list of node dicts."""
+    if depth > 10:
+        raise ValueError("template recursion too deep")
+    out = []
+    for raw in nodes if isinstance(nodes, list) else [nodes]:
+        node = _normalize_shorthand(raw)
         if not isinstance(node, dict):
             raise ValueError(f"a node must be an object, not {json.dumps(node)[:60]}")
+        if "use" in node:
+            tpl_name = node["use"]
+            if not isinstance(defs, dict) or tpl_name not in defs:
+                raise ValueError(f"unknown def '{tpl_name}'")
+            tpl = defs[tpl_name]
+            base_ctx = dict(node.get("with") or {}) if isinstance(node.get("with"), dict) else {}
+            if "items" in node:
+                items = node["items"]
+                if not isinstance(items, list):
+                    raise ValueError(f"items for '{tpl_name}' must be a list")
+                for idx, item in enumerate(items):
+                    ctx = {**base_ctx, **(item if isinstance(item, dict) else {"value": item}), "index": idx}
+                    rendered = _render_tpl(tpl, ctx)
+                    out.extend(_resolve_nodes(rendered, defs, depth + 1))
+            else:
+                overrides = {k: v for k, v in node.items() if k not in ("use", "with", "items")}
+                ctx = {**base_ctx, **overrides}
+                rendered = _render_tpl(tpl, ctx)
+                expanded = _resolve_nodes(rendered, defs, depth + 1)
+                if len(expanded) == 1 and isinstance(expanded[0], dict):
+                    for k in ("name", "x", "y", "width", "height", "sizingH", "sizingV", "placeholder"):
+                        if k in overrides and k not in tpl:
+                            expanded[0][k] = overrides[k]
+                out.extend(expanded)
+            continue
+        if "children" in node and isinstance(node["children"], list):
+            node = {**node, "children": _resolve_nodes(node["children"], defs, depth + 1)}
+        out.append(node)
+    return out
+
+
+def _normalize_node(node):
+    """Normalize common ergonomic aliases (row/col, pad, r, bg, sizing, enum casing) without mutating input."""
+    n = dict(node)
+    kind = n.get("type")
+    if isinstance(kind, str):
+        low = kind.lower()
+        if low == "row":
+            n["type"] = "frame"
+            n.setdefault("layout", "horizontal")
+            n.setdefault("crossAlign", "center")
+        elif low == "col":
+            n["type"] = "frame"
+            n.setdefault("layout", "vertical")
+        elif low != kind:
+            n["type"] = low
+    for alias, canon in (("pad", "padding"), ("r", "cornerRadius"), ("bg", "fill")):
+        if alias in n and canon not in n:
+            n[canon] = n.pop(alias)
+        elif alias in n:
+            n.pop(alias)
+    if (n.get("type") or "frame") == "text":
+        if "characters" in n and "text" not in n:
+            n["text"] = n.pop("characters")
+        if "color" in n and not ({"fill", "fills", "fillStyle"} & n.keys()):
+            n["fill"] = n.pop("color")
+    if "sizing" in n:
+        raw = n.pop("sizing")
+        if isinstance(raw, str):
+            parts = raw.lower().split()
+            if len(parts) == 1:
+                n.setdefault("sizingH", parts[0])
+                n.setdefault("sizingV", parts[0])
+            elif len(parts) >= 2:
+                n.setdefault("sizingH", parts[0])
+                n.setdefault("sizingV", parts[1])
+    for k in ("layout", "sizingH", "sizingV", "strokeAlign", "textAlign"):
+        if isinstance(n.get(k), str):
+            n[k] = n[k].lower()
+    for k in ("mainAlign", "crossAlign"):
+        if isinstance(n.get(k), str):
+            n[k] = _ALIGN_MAP.get(n[k].lower(), n[k])
+    return n
+
+
+def expand(args, components=None, marks=None, tops=None):
+    """build's tree as batch steps, and for each node made the index of its step and its name. A placeholder node
+    is marked; `marks` gets {step index: (name, whether the outline is the mark's)} for each, `tops` the step
+    indexes of the tree's top nodes."""
+    steps, made = [], []
+    marks = {} if marks is None else marks
+    tops = [] if tops is None else tops
+
+    def add(raw_node, parent):
+        node = _normalize_node(raw_node)
         props, binds, styles = {}, [], []
         for k, v in node.items():
-            if k in NODE_KEYS or k in ("children", "component", "properties"):
+            if k in NODE_KEYS or k in ("children", "component", "properties", "placeholder"):
                 continue
             if k in STYLE_KEYS:
                 styles.append((v, STYLE_KEYS[k]))
@@ -137,6 +389,13 @@ def expand(args, components=None):
                         if axis not in node and size not in node:
                             props[axis] = "hug"
             params = {"type": kind, **{k: node[k] for k in NODE_KEYS - {"type"} if k in node}}
+            if node.get("placeholder") is True:
+                name = str(node.get("name") or kind)
+                outline = not {"stroke", "strokes", "strokeStyle"} & node.keys()
+                params["name"] = MARK + name
+                if outline:
+                    props.update(MARK_PROPS)
+                marks[len(steps)] = (name, outline)
             if parent is not None:
                 params["parent"] = parent
             if props:
@@ -153,47 +412,296 @@ def expand(args, components=None):
             add(child, ref)
 
     tree = args.get("tree")
-    for node in tree if isinstance(tree, list) else [tree]:
+    if tree is None:
+        return steps, made
+    resolved = _resolve_nodes(tree, args.get("defs"))
+    for node in resolved:
+        tops.append(len(steps))
         add(node, args.get("parent"))
     return steps, made
 
 
+def unmark(node_id, name, outline):
+    """The step that takes a placeholder's mark off: its own name back and, when the outline was the mark's, none."""
+    props = {"name": name, **({"stroke": "none", "dashes": []} if outline else {})}
+    return {"command": "node.set", "params": {"ids": [node_id], **props}}
+
+
+def marked(node):
+    """A layer as node.get gives it → (name without the mark, whether it has the mark's outline), or None."""
+    name = node.get("name") if isinstance(node, dict) else None
+    if not isinstance(name, str) or not name.startswith(MARK):
+        return None
+    strokes = json.dumps(node.get("strokes") or node.get("stroke") or "").upper()
+    return name[len(MARK):], MARK_STROKE in strokes
+
+
+def text_of(out):
+    try:
+        return json.loads(out["result"]["content"][0]["text"])
+    except (KeyError, IndexError, ValueError, TypeError):
+        return None
+
+
+def _answer(msg_id, text, error=False):
+    return {"jsonrpc": "2.0", "id": msg_id, "result": {"content": [{"type": "text", "text": text}], "isError": error}}
+
+
+# Placeholders this bridge made (id → (name, outline)): a turn's sections are filled without asking FigCraft.
+PLACEHOLDERS = {}
+
+
 def build(msg, send):
-    """Runs a build call as one batch through the server; the answer lists the layers it made."""
+    """Runs a build call as one batch through the server; the answer lists the layers it made. A build into a
+    placeholder takes its mark off in the same batch; one that puts new layers on the page asks the chat to show them."""
     args = (msg.get("params") or {}).get("arguments") or {}
     cache = {}
 
+    def call(tool, arguments):
+        return send({"jsonrpc": "2.0", "id": msg["id"], "method": "tools/call", "params": {"name": tool, "arguments": arguments}})
+
     def components():  # instance.create takes an id: names are looked up once, only when used
         if "map" not in cache:
-            out = send({"jsonrpc": "2.0", "id": msg["id"], "method": "tools/call",
-                        "params": {"name": "run_command", "arguments": {"command": "component.list", "params": {}}}})
-            try:
-                items = json.loads(out["result"]["content"][0]["text"])
-            except (KeyError, IndexError, ValueError, TypeError):
-                items = []
+            items = text_of(call("run_command", {"command": "component.list", "params": {}})) or []
             cache["map"] = {k: c["id"] for c in items if isinstance(c, dict) for k in (c.get("name"), c.get("label")) if k}
         return cache["map"]
 
-    def answer(text, error=False):
-        return {"jsonrpc": "2.0", "id": msg["id"], "result": {"content": [{"type": "text", "text": text}], "isError": error}}
-
+    marks, top_steps = {}, []
     try:
-        steps, made = expand(args, components)
+        steps, made = expand(args, components, marks, top_steps)
     except ValueError as e:
-        return answer(f"build: {e}", True)
+        return _answer(msg["id"], f"build: {e}", True)
     if not steps:
-        return answer("build: an empty tree", True)
-    out = send({"jsonrpc": "2.0", "id": msg["id"], "method": "tools/call", "params": {
-        "name": "batch", "arguments": {"commands": steps, "label": args.get("label") or "Build"}}})
+        return _answer(msg["id"], "build: an empty tree", True)
+    parent = args.get("parent")
+    key = parent if isinstance(parent, int) else int(parent) if isinstance(parent, str) and parent.isdigit() else None
+    mark = PLACEHOLDERS.get(key) if key is not None else None
+    if key is not None and mark is None:  # a placeholder of an earlier turn's skeleton
+        mark = marked(text_of(call("run_command", {"command": "node.get", "params": {"id": key}})))
+    filling = mark is not None
+    if filling:
+        steps.append(unmark(key, *mark))
+    out = call("batch", {"commands": steps, "label": args.get("label") or "Build"})
     res = out.get("result") or {}
     if "error" in out or res.get("isError"):
         return out
     try:
         results = json.loads(res["content"][0]["text"])
-        ids = [{"id": results[i].get("id"), "name": name} for i, name in made]  # ids: the chat's «Показать» finds them
+        all_ids = [{"id": results[i].get("id"), "name": name} for i, name in made]
     except (KeyError, IndexError, ValueError, TypeError, AttributeError):
         return out
-    return answer(json.dumps(ids, ensure_ascii=False, separators=(",", ":")))
+    if filling:
+        PLACEHOLDERS.pop(key, None)
+    for i, m in marks.items():
+        if isinstance(results[i], dict) and isinstance(results[i].get("id"), int):
+            PLACEHOLDERS[results[i]["id"]] = m
+    tops = [results[i]["id"] for i in top_steps if isinstance(results[i], dict) and isinstance(results[i].get("id"), int)]
+    if tops and parent is None:  # a new screen on the page: the chat shows it to the designer (when its setting says so)
+        send({"jsonrpc": "2.0", "id": msg["id"], "method": "figcraft-agent/follow", "params": {"ids": tops}})
+
+    # Keep small builds verbose (<=12 layers); compact large builds to roots + placeholders to save context tokens.
+    trimmed = False
+    if len(all_ids) > COMPACT_THRESHOLD and not args.get("verbose"):
+        keep = set(top_steps) | set(marks.keys())
+        ids = [{"id": results[i].get("id"), "name": name} for i, name in made if i in keep]
+        if not ids:
+            ids = all_ids[:COMPACT_THRESHOLD]
+        trimmed = len(ids) < len(all_ids)
+    else:
+        ids = all_ids
+    out = _answer(msg["id"], json.dumps(ids, ensure_ascii=False, separators=(",", ":")))
+    if trimmed:
+        out["result"]["content"].append({"type": "text", "text": tr("Создано слоёв: {n} (показаны ключевые; verbose: true — все).", n=len(all_ids))})
+    if marks:
+        out["result"]["content"].append({"type": "text", "text": tr("Заглушек: {n} — заполни каждую: build с parent = её id.", n=len(marks))})
+    return out
+
+
+def get_nodes(msg, send):
+    """Read many layers in one batch call, either by explicit ids or via a node.find query."""
+    args = (msg.get("params") or {}).get("arguments") or {}
+
+    def call(tool, arguments):
+        return send({"jsonrpc": "2.0", "id": msg["id"], "method": "tools/call", "params": {"name": tool, "arguments": arguments}})
+
+    ids = args.get("ids")
+    total = None
+    if isinstance(args.get("find"), dict) and not ids:
+        fparams = {k: v for k, v in args["find"].items() if v is not None}
+        fparams.setdefault("limit", 50)
+        fparams["limit"] = min(int(fparams["limit"]), 100)
+        found = text_of(call("run_command", {"command": "node.find", "params": fparams}))
+        if not isinstance(found, dict):
+            return _answer(msg["id"], "get_nodes: node.find failed", True)
+        ids = found.get("ids") or []
+        total = found.get("total")
+    if not isinstance(ids, list):
+        return _answer(msg["id"], "get_nodes: pass ids or find", True)
+    clean_ids = []
+    for x in ids[:100]:
+        if isinstance(x, int) and not isinstance(x, bool):
+            clean_ids.append(x)
+        elif isinstance(x, str) and x.lstrip("#").isdigit():
+            clean_ids.append(int(x.lstrip("#")))
+    if not clean_ids:
+        return _answer(msg["id"], "[]")
+    outline = bool(args.get("outline"))
+    fields = args.get("fields") if isinstance(args.get("fields"), list) and args.get("fields") else None
+    base = {"outline": True} if outline else {"fields": fields or DEFAULT_GET_FIELDS}
+    steps = [{"command": "node.get", "params": {"id": nid, **base}} for nid in clean_ids]
+    out = call("batch", {"commands": steps, "label": "Inspect"})
+    if "error" in out or (out.get("result") or {}).get("isError"):
+        return out
+    nodes = prune(text_of(out) or [])
+    payload = {"nodes": nodes, "total": total} if total is not None and total > len(clean_ids) else nodes
+    return _answer(msg["id"], json.dumps(payload, ensure_ascii=False, separators=(",", ":")))
+
+
+def _box_of(n):
+    b = n.get("absoluteBounds")
+    if isinstance(b, dict) and all(isinstance(b.get(k), (int, float)) for k in ("x", "y", "width", "height")):
+        return b["x"], b["y"], b["width"], b["height"]
+    return None
+
+
+def _solid_hex(paints):
+    for p in paints or []:
+        if isinstance(p, dict) and p.get("type") == "solid" and p.get("visible", True) is not False and p.get("color"):
+            return str(p["color"]).upper()
+    return None
+
+
+def analyze_frame(tree, has_color_vars=False, has_text_styles=False):
+    """Pure structural + token audit of a pruned/raw FigCraft node tree (zero image tokens)."""
+    layers = 0
+    placeholders, zero_size, clipped, overlaps, generic = [], [], [], [], []
+    unbound_colors, unstyled_text = {}, {}
+    root_box = _box_of(tree)
+
+    def walk(node, clip_box):
+        nonlocal layers
+        if not isinstance(node, dict) or node.get("visible") is False:
+            return
+        layers += 1
+        nid = node.get("id")
+        name = str(node.get("name") or "")
+        ntype = str(node.get("type") or "").upper()
+        box = _box_of(node)
+
+        if name.startswith(MARK):
+            placeholders.append({"id": nid, "name": name})
+        if _GENERIC_NAME.match(name) and ntype not in ("LINE", "VECTOR"):
+            generic.append(nid)
+        w, h = node.get("width"), node.get("height")
+        if ntype not in ("LINE", "VECTOR", "PAGE") and ((isinstance(w, (int, float)) and w <= 0) or (isinstance(h, (int, float)) and h <= 0)):
+            zero_size.append({"id": nid, "name": name, "w": w, "h": h})
+        if clip_box and box and nid != tree.get("id"):
+            cx, cy, cw, ch = clip_box
+            x, y, bw, bh = box
+            if x < cx - 2 or y < cy - 2 or x + bw > cx + cw + 2 or y + bh > cy + ch + 2:
+                clipped.append({"id": nid, "name": name, "type": ntype})
+
+        bv = node.get("boundVariables") or {}
+        st = node.get("styles") or {}
+        if has_color_vars:
+            if not (bv.get("fill") or bv.get("fills/0/color") or st.get("fill")):
+                hx = _solid_hex(node.get("fills"))
+                if hx:
+                    bucket = unbound_colors.setdefault(hx, {"count": 0, "ids": []})
+                    bucket["count"] += 1
+                    if len(bucket["ids"]) < 4:
+                        bucket["ids"].append(nid)
+            if not (bv.get("stroke") or bv.get("strokes/0/color") or st.get("stroke")):
+                hx = _solid_hex(node.get("strokes"))
+                if hx:
+                    bucket = unbound_colors.setdefault(hx, {"count": 0, "ids": []})
+                    bucket["count"] += 1
+                    if len(bucket["ids"]) < 4:
+                        bucket["ids"].append(nid)
+        if has_text_styles and ntype == "TEXT" and not st.get("text"):
+            key = f"{node.get('fontSize', '?')} {node.get('fontStyle', '')}".strip()
+            bucket = unstyled_text.setdefault(key, {"count": 0, "ids": []})
+            bucket["count"] += 1
+            if len(bucket["ids"]) < 4:
+                bucket["ids"].append(nid)
+
+        children = node.get("children") or []
+        # Check overlapping sibling TEXT nodes only in non-auto-layout containers
+        has_layout = isinstance(node.get("layout"), dict) and node["layout"].get("mode") not in (None, "none")
+        if not has_layout and len(children) > 1:
+            texts = [(c, _box_of(c)) for c in children if isinstance(c, dict) and c.get("visible") is not False and str(c.get("type") or "").upper() == "TEXT"]
+            for i in range(len(texts)):
+                c1, b1 = texts[i]
+                if not b1 or b1[2] <= 0 or b1[3] <= 0:
+                    continue
+                for j in range(i + 1, len(texts)):
+                    c2, b2 = texts[j]
+                    if not b2 or b2[2] <= 0 or b2[3] <= 0:
+                        continue
+                    ox = min(b1[0] + b1[2], b2[0] + b2[2]) - max(b1[0], b2[0])
+                    oy = min(b1[1] + b1[3], b2[1] + b2[3]) - max(b1[1], b2[1])
+                    if ox > 1 and oy > 1:
+                        area = min(b1[2] * b1[3], b2[2] * b2[3])
+                        if (ox * oy) / area > 0.3:
+                            overlaps.append({"a": c1.get("id"), "b": c2.get("id")})
+
+        next_clip = box if (node.get("clip") and box) else clip_box
+        for c in children:
+            walk(c, next_clip)
+
+    walk(tree, root_box)
+    issues = {}
+    if placeholders:
+        issues["placeholders"] = placeholders[:10]
+    if zero_size:
+        issues["zeroSize"] = zero_size[:10]
+    if clipped:
+        issues["clipped"] = {"count": len(clipped), "sample": clipped[:8]}
+    if overlaps:
+        issues["textOverlap"] = overlaps[:8]
+    if unbound_colors:
+        top = sorted(unbound_colors.items(), key=lambda kv: -kv[1]["count"])[:8]
+        issues["unboundColors"] = {k: v for k, v in top}
+    if unstyled_text:
+        top = sorted(unstyled_text.items(), key=lambda kv: -kv[1]["count"])[:8]
+        issues["unstyledText"] = {k: v for k, v in top}
+    if len(generic) >= 3:
+        issues["genericNames"] = {"count": len(generic), "sample": generic[:6]}
+    return {"ok": not issues, "layers": layers, **({"issues": issues} if issues else {})}
+
+
+def lint_frame(msg, send):
+    """Inspect a frame subtree and report structural/token defects without spending image tokens."""
+    args = (msg.get("params") or {}).get("arguments") or {}
+    nid = args.get("id")
+    if isinstance(nid, str) and nid.lstrip("#").isdigit():
+        nid = int(nid.lstrip("#"))
+    if not isinstance(nid, int) or isinstance(nid, bool):
+        return _answer(msg["id"], "lint_frame: id must be a layer id", True)
+
+    def call(tool, arguments):
+        return send({"jsonrpc": "2.0", "id": msg["id"], "method": "tools/call", "params": {"name": tool, "arguments": arguments}})
+
+    depth = min(max(1, int(args.get("depth") or 16)), 30)
+    res = call("get_node", {"id": nid, "depth": depth})
+    if "error" in res or (res.get("result") or {}).get("isError"):
+        return res
+    tree = text_of(res)
+    if not isinstance(tree, dict):
+        return _answer(msg["id"], "lint_frame: layer not found", True)
+    has_color_vars = has_text_styles = False
+    if args.get("checkTokens", True):
+        meta = text_of(call("batch", {"label": "Lint meta", "commands": [
+            {"command": "variable.list", "params": {}},
+            {"command": "style.list", "params": {"type": "text"}},
+        ]}))
+        if isinstance(meta, list) and len(meta) == 2:
+            vs = (meta[0] or {}).get("variables") if isinstance(meta[0], dict) else []
+            has_color_vars = any(v.get("resolvedType") == "color" for v in vs or [] if isinstance(v, dict))
+            sts = meta[1] if isinstance(meta[1], list) else (meta[1] or {}).get("styles") if isinstance(meta[1], dict) else []
+            has_text_styles = bool(sts)
+    report = analyze_frame(tree, has_color_vars, has_text_styles)
+    return _answer(msg["id"], json.dumps(report, ensure_ascii=False, separators=(",", ":")))
 
 
 def prune(o):
@@ -260,8 +768,13 @@ def compact(msg, out):
 
 
 def tools_for(slot):
-    """The tools the bridge adds to FigCraft's: a variants lane (slot ≠ 0) can't start or steer variants."""
-    return [BUILD, STYLES] + ([VARIANTS, LANE] if str(slot) == "0" else [])
+    """The tools the bridge adds to FigCraft's: a variants lane (slot ≠ 0) can't start or steer variants, nor
+    leave suggestions."""
+    base = [BUILD, APPLY_TOKENS, GET_NODES, LINT_FRAME, STYLES]
+    return base + ([VARIANTS, LANE, PROPOSE] if str(slot) == "0" else [])
+
+
+LOCAL_TOOLS = {"build": build, "get_nodes": get_nodes, "lint_frame": lint_frame}
 
 
 def main():
@@ -269,22 +782,51 @@ def main():
     sys.stdin.reconfigure(encoding="utf-8")
     sys.stdout.reconfigure(encoding="utf-8", newline="\n")
     slot = arg("--slot", "0")
-    url = f"http://127.0.0.1:{arg('--port')}/api/mcp?doc={arg('--doc')}&slot={slot}&turn={arg('--turn', '')}"
+    port = int(arg("--port"))
+    target = f"/api/mcp?doc={arg('--doc')}&slot={slot}&turn={arg('--turn', '')}"
     extra = tools_for(slot)
     token = arg("--token")
+    headers = {"Content-Type": "application/json", "X-Agent-Token": token, "Connection": "keep-alive"}
+    conn = None
 
     def send(msg):
-        req = urllib.request.Request(url, json.dumps(msg).encode(), {"Content-Type": "application/json", "X-Agent-Token": token})
-        try:
-            with urllib.request.urlopen(req, timeout=900) as r:
-                return json.load(r)
-        except (urllib.error.URLError, OSError, ValueError) as e:
-            body = getattr(e, "read", lambda: b"")()
+        nonlocal conn
+        payload = json.dumps(msg).encode()
+        last_err = None
+        for attempt in range(2):
             try:
-                text = json.loads(body).get("error") or str(e)
-            except ValueError:
-                text = str(e)
-            return {"jsonrpc": "2.0", "id": msg["id"], "error": {"code": -32000, "message": f"FigCraft Agent: {text}"}}
+                if conn is None:
+                    conn = http.client.HTTPConnection("127.0.0.1", port, timeout=900)
+                conn.request("POST", target, body=payload, headers=headers)
+                resp = conn.getresponse()
+                raw = resp.read()
+                if resp.status >= 400:
+                    try:
+                        text = json.loads(raw).get("error") or f"HTTP {resp.status}"
+                    except ValueError:
+                        text = f"HTTP {resp.status}"
+                    return {"jsonrpc": "2.0", "id": msg["id"], "error": {"code": -32000, "message": f"FigCraft Agent: {text}"}}
+                return json.loads(raw)
+            except (http.client.RemoteDisconnected, http.client.CannotSendRequest, ConnectionResetError, BrokenPipeError) as e:
+                last_err = e
+                try:
+                    if conn is not None:
+                        conn.close()
+                except OSError:
+                    pass
+                conn = None
+                if attempt == 0:
+                    continue
+            except (http.client.HTTPException, OSError, ValueError) as e:
+                last_err = e
+                try:
+                    if conn is not None:
+                        conn.close()
+                except OSError:
+                    pass
+                conn = None
+                break
+        return {"jsonrpc": "2.0", "id": msg["id"], "error": {"code": -32000, "message": f"FigCraft Agent: {last_err}"}}
 
     for line in sys.stdin:
         try:
@@ -293,12 +835,13 @@ def main():
             continue
         if "id" not in msg:  # notifications: the guest was initialised by the server already
             continue
-        if msg.get("method") == "tools/call" and (msg.get("params") or {}).get("name") == "build":
-            out = build(msg, send)
+        name = (msg.get("params") or {}).get("name") if msg.get("method") == "tools/call" else None
+        if name in LOCAL_TOOLS:
+            out = LOCAL_TOOLS[name](msg, send)
         else:
             out = compact(msg, send(msg))
             if msg.get("method") == "tools/list" and isinstance((out.get("result") or {}).get("tools"), list):
-                out["result"]["tools"].extend(extra)
+                out["result"]["tools"] = trim_tools(out["result"]["tools"]) + extra
         sys.stdout.write(json.dumps(out, ensure_ascii=False) + "\n")
         sys.stdout.flush()
 

@@ -8,6 +8,8 @@ its code is restarted unless an agent is at work in it. The chat opens as a Chro
 Chrome, Edge, Brave), else in the default browser; on Hyprland it goes to FigCraft's workspace, since FigCraft 0.11
 answers only while its window is visible.
 """
+
+import argparse
 import glob
 import json
 import os
@@ -16,8 +18,10 @@ import signal
 import subprocess
 import sys
 import time
+import urllib.error
 import urllib.request
 import webbrowser
+from contextlib import contextmanager
 from datetime import datetime
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -44,8 +48,12 @@ def log(line):
 
 def newest(*roots, pattern="*"):
     """The latest mtime of the files under roots matching pattern, 0 when none."""
-    times = [os.path.getmtime(f) for r in roots for f in glob.glob(os.path.join(r, "**", pattern), recursive=True)
-             if os.path.isfile(f)]
+    times = [
+        os.path.getmtime(f)
+        for r in roots
+        for f in glob.glob(os.path.join(r, "**", pattern), recursive=True)
+        if os.path.isfile(f)
+    ]
     return max(times, default=0)
 
 
@@ -69,11 +77,40 @@ def build_page():
 
 
 def server_state():
+    info = server_info()
+    if info is not None and "running" in info:
+        return info
     try:
         with urllib.request.urlopen(f"http://127.0.0.1:{PORT}/api/state", timeout=2) as r:
             return json.load(r)
     except (OSError, ValueError):
         return None
+
+
+def server_info():
+    """The answering server: its pid, when it started and which copy of the code it runs (None for one too old)."""
+    try:
+        with urllib.request.urlopen(f"http://127.0.0.1:{PORT}/api/server", timeout=2) as r:
+            return json.load(r)
+    except (OSError, ValueError):
+        return None
+
+
+@contextmanager
+def launcher_lock(name):
+    """Serialize launch decisions across file-tree opens and desktop shortcuts."""
+    with open(os.path.join(STATE, name + ".lock"), "a+b") as handle:
+        if WINDOWS:
+            import msvcrt
+            if not handle.tell():
+                handle.write(b"0")
+                handle.flush()
+            handle.seek(0)
+            msvcrt.locking(handle.fileno(), msvcrt.LK_LOCK, 1)
+        else:
+            import fcntl
+            fcntl.flock(handle.fileno(), fcntl.LOCK_EX)
+        yield
 
 
 def kill(pid):
@@ -88,7 +125,13 @@ def kill(pid):
 
 def alive(pid):
     if WINDOWS:
-        out = subprocess.run(["tasklist", "/FI", f"PID eq {pid}", "/NH"], capture_output=True, text=True, encoding="utf-8", errors="replace").stdout
+        out = subprocess.run(
+            ["tasklist", "/FI", f"PID eq {pid}", "/NH"],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+        ).stdout
         return str(pid) in out
     try:
         os.kill(pid, 0)
@@ -98,18 +141,32 @@ def alive(pid):
 
 
 def restart_if_stale(state):
-    """Stop a server this launcher started whose code changed since; not while an agent is at work in it."""
-    try:
-        with open(PIDFILE, encoding="utf-8") as f:
-            pid, started = int(f.read()), os.path.getmtime(PIDFILE)
-    except (OSError, ValueError):
+    """Stop the answering server when this copy's code changed since it started — the launcher's own (the pidfile
+    knows it) or one started without it, as from a terminal — and not while an agent is at work in it."""
+    info = server_info() or {}
+    pid = info.get("pid") if info.get("here") and os.path.realpath(info["here"]) == os.path.realpath(HERE) else None
+    if isinstance(pid, int) and alive(pid):
+        started = info.get("started") or 0
+    else:  # not this code's, or a server from before it said: the launcher's own, by its pidfile
+        pid = server_pid()
+        try:
+            started = os.path.getmtime(PIDFILE)
+        except OSError:
+            started = 0
+    code = max(
+        os.path.getmtime(f)
+        for d in (HERE, os.path.join(HERE, "..", "agent"))
+        for f in glob.glob(os.path.join(d, "*.py"))
+        if not os.path.basename(f).startswith("test_")
+    )
+    if not pid or code <= started:
         return state
-    code = max(os.path.getmtime(f) for d in (HERE, os.path.join(HERE, "..", "agent"))
-               for f in glob.glob(os.path.join(d, "*.py")) if not os.path.basename(f).startswith("test_"))
-    if code <= started or not alive(pid):
-        return state
+    if info.get("projects"):
+        return state  # A tab can reload into its live host, including unsaved edits.
     if state.get("running"):
-        print("figcraft-agent: the server's code changed, but an agent is working: it restarts next time", file=sys.stderr)
+        print(
+            "figcraft-agent: the server's code changed, but an agent is working: it restarts next time", file=sys.stderr
+        )
         return state
     kill(pid)
     for _ in range(30):
@@ -121,11 +178,19 @@ def restart_if_stale(state):
 
 
 def start_server():
-    flags = {"creationflags": subprocess.DETACHED_PROCESS | subprocess.CREATE_NEW_PROCESS_GROUP} if WINDOWS \
+    flags = (
+        {"creationflags": subprocess.DETACHED_PROCESS | subprocess.CREATE_NEW_PROCESS_GROUP}
+        if WINDOWS
         else {"start_new_session": True}
+    )
     with open(LOG, "a", encoding="utf-8") as out:
-        p = subprocess.Popen([sys.executable, os.path.join(HERE, "server.py"), "--port", str(PORT)],
-                             stdin=subprocess.DEVNULL, stdout=out, stderr=out, **flags)
+        p = subprocess.Popen(
+            [sys.executable, os.path.join(HERE, "server.py"), "--port", str(PORT)],
+            stdin=subprocess.DEVNULL,
+            stdout=out,
+            stderr=out,
+            **flags,
+        )
     with open(PIDFILE, "w", encoding="utf-8") as f:
         f.write(str(p.pid))
     for _ in range(50):
@@ -155,13 +220,21 @@ def browser():
     names = ["chromium", "chromium-browser", "google-chrome", "google-chrome-stable", "brave-browser", "microsoft-edge"]
     found = [shutil.which(n) for n in names]
     if MAC:
-        found += [f"/Applications/{app}.app/Contents/MacOS/{app}" for app in
-                  ("Google Chrome", "Chromium", "Brave Browser", "Microsoft Edge")]
+        found += [
+            f"/Applications/{app}.app/Contents/MacOS/{app}"
+            for app in ("Google Chrome", "Chromium", "Brave Browser", "Microsoft Edge")
+        ]
     if WINDOWS:
         roots = [os.environ.get(v, "") for v in ("ProgramFiles", "ProgramFiles(x86)", "LOCALAPPDATA")]
-        found += [os.path.join(r, *rel) for r in roots for rel in
-                  (("Google", "Chrome", "Application", "chrome.exe"), ("Microsoft", "Edge", "Application", "msedge.exe"),
-                   ("BraveSoftware", "Brave-Browser", "Application", "brave.exe"))]
+        found += [
+            os.path.join(r, *rel)
+            for r in roots
+            for rel in (
+                ("Google", "Chrome", "Application", "chrome.exe"),
+                ("Microsoft", "Edge", "Application", "msedge.exe"),
+                ("BraveSoftware", "Brave-Browser", "Application", "brave.exe"),
+            )
+        ]
     return next((b for b in found if b and os.path.isfile(b)), None)
 
 
@@ -198,18 +271,75 @@ def open_chat():
     subprocess.run(["hyprctl", "dispatch", f'hl.dsp.focus({{ window = "address:{win}" }})'], capture_output=True)
     ws = hypr_window("ai.storyteller.figcraft", "workspace.name")
     if ws and hypr_window(CLASS, "workspace.name") != ws:
-        subprocess.run(["hyprctl", "dispatch", f'hl.dsp.window.move({{ workspace = "name:{ws}" }})'], capture_output=True)
+        subprocess.run(
+            ["hyprctl", "dispatch", f'hl.dsp.window.move({{ workspace = "name:{ws}" }})'], capture_output=True
+        )
+
+
+def project_url(path):
+    body = json.dumps({"path": os.path.abspath(os.path.expanduser(path))}).encode()
+    req = urllib.request.Request(f"http://127.0.0.1:{PORT}/api/projects/open", data=body,
+                                 headers={"Content-Type": "application/json"})
+    try:
+        with urllib.request.urlopen(req, timeout=120) as response:
+            return json.load(response)["url"]
+    except urllib.error.HTTPError as e:
+        raise SystemExit(json.load(e).get("error") or str(e)) from e
+
+
+def orca_cli():
+    if cli := os.environ.get("ORCA_CLI_COMMAND"):
+        return cli
+    if not sys.platform.startswith("linux"):
+        return shutil.which("orca")
+    cli = shutil.which("orca-ide")
+    if cli:
+        # The AppImage puts the Electron binary on the worker's PATH. Its CLI wrapper
+        # knows the Node entry point and lives inside the same installation.
+        app_dir = os.path.dirname(os.path.realpath(cli))
+        wrapper = os.path.join(app_dir, "resources", "bin", "orca-ide")
+        if os.path.isfile(wrapper) and os.access(wrapper, os.X_OK):
+            return wrapper
+    return cli
+
+
+def open_orca(url, worktree=None):
+    cli = orca_cli()
+    if not cli:
+        raise SystemExit("Orca CLI is required for --orca")
+    scope = ["--worktree", worktree or "active"]
+    result = subprocess.check_output([cli, "tab", "list", *scope, "--json"], encoding="utf-8")
+    existing = next((tab for tab in json.loads(result)["result"]["tabs"] if tab["url"] == url), None)
+    action = ["switch", "--page", existing["browserPageId"]] if existing else ["create", "--url", url]
+    subprocess.run([cli, "tab", *action, *scope, "--focus"], check=True)
 
 
 def main(args):
+    parser = argparse.ArgumentParser(description="Open a local FigCraft Review project")
+    parser.add_argument("file", nargs="?")
+    parser.add_argument("--server", action="store_true")
+    parser.add_argument("--orca", action="store_true")
+    parser.add_argument("--worktree")
+    parser.add_argument("--chat", action="store_true", help="Attach to desktop FigCraft")
+    options = parser.parse_args(args)
     build_page()
-    state = server_state()
-    if state is not None:
-        state = restart_if_stale(state)
-    if state is None:
-        start_server()
-    if "--server" not in args:
-        open_chat()
+    with launcher_lock("launch"):
+        state = server_state()
+        if state is not None:
+            state = restart_if_stale(state)
+        if state is None:
+            start_server()
+    if options.server:
+        return
+    if options.chat and not options.orca:
+        return open_chat()
+    route = project_url(options.file) if options.file else "/" if options.chat else "/projects"
+    url = f"http://127.0.0.1:{PORT}" + route
+    if options.orca:
+        with launcher_lock("orca-tabs"):
+            open_orca(url, options.worktree)
+    else:
+        webbrowser.open(url)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,322 @@
+diff --git a/crates/doc/src/lib.rs b/crates/doc/src/lib.rs
+index 6a0c2ae..6b68873 100644
+--- a/crates/doc/src/lib.rs
++++ b/crates/doc/src/lib.rs
+@@ -342,6 +342,15 @@ impl Document {
+         NodeId(self.next_id.next)
+     }
+ 
++    /// A serialization-only copy using the peer-local fields of another snapshot.
++    /// Its allocator and selected page never replace the live session's.
++    pub fn for_peer_comparison(&self, next: u64, page: Option<NodeId>) -> Self {
++        let mut copy = self.clone();
++        copy.next_id.next = next;
++        copy.current_page = page;
++        copy
++    }
++
+     /// The collaboration client ids are allocated for (0: none, a single-user document).
+     pub fn client_id(&self) -> u32 {
+         self.next_id.client
+diff --git a/crates/engine/src/cmd/file.rs b/crates/engine/src/cmd/file.rs
+index 0ed12b8..774d37e 100644
+--- a/crates/engine/src/cmd/file.rs
++++ b/crates/engine/src/cmd/file.rs
+@@ -99,14 +99,14 @@ pub fn specs() -> Vec<CommandSpec> {
+         spec!(
+             "file.save",
+             "Save",
+-            "{path?, overwrite? (replace what another app wrote to the file since it was opened or saved: without it that save is refused)} (programmatic saves need a path the first time); a .fig path writes an experimental export copy of the shown document with `warnings`, keeping the native path, unsaved changes and version preview",
++            "{matchingSnapshot?, preparedRevision?, path?, overwrite? (replace what another app wrote to the file since it was opened or saved: without it that save is refused)} (programmatic saves need a path the first time); a .fig path writes an experimental export copy of the shown document with `warnings`, keeping the native path, unsaved changes and version preview",
+             false,
+             save
+         ),
+         spec!(
+             "file.saveAs",
+             "Save as",
+-            "{path | data: true (no path: returns the file as base64 `data` with its `name`, for a download)} (no extension adds .figcraft); a .fig path writes an experimental export copy of the shown document with `warnings`, keeping the native path, unsaved changes and version preview",
++            "{prepare?, path | data: true (no path: returns the file as base64 `data` with its `name`, for a download)} (no extension adds .figcraft); a .fig path writes an experimental export copy of the shown document with `warnings`, keeping the native path, unsaved changes and version preview",
+             false,
+             save_as
+         ),
+diff --git a/crates/engine/src/cmd/file/save.rs b/crates/engine/src/cmd/file/save.rs
+index 4b8939c..e05192b 100644
+--- a/crates/engine/src/cmd/file/save.rs
++++ b/crates/engine/src/cmd/file/save.rs
+@@ -204,6 +204,39 @@ pub(super) fn mark_saved(s: &mut Session, _: &Value) -> Result<Value> {
+ }
+ 
+ pub(super) fn save(s: &mut Session, p: &Value) -> Result<Value> {
++    if let Some(guest) = p.get("matchingSnapshot") {
++        if p.as_object().is_none_or(|o| o.len() != 1) {
++            return Err(bad("file.save", "matchingSnapshot takes no other parameters"));
++        }
++        let ds = s.ds()?;
++        if ds.branch_of.is_some() || !ds.path.as_ref().is_some_and(|p| ext(p) == "figcraft") {
++            return Ok(json!({"saved":false}));
++        }
++        let bytes = base64::engine::general_purpose::STANDARD
++            .decode(guest.as_str().ok_or_else(|| bad("file.save", "expected snapshot bytes"))?)
++            .map_err(|_| bad("file.save", "invalid snapshot bytes"))?;
++        if !figcraft_format::matches_live_snapshot(&ds.doc, &bytes).map_err(|e| EngineError::Other(e.to_string()))? {
++            return Ok(json!({"saved":false}));
++        }
++        let snapshot = FileSnapshot::of(ds);
++        let encoded = snapshot.encode()?;
++        return Ok(json!({"saved":snapshot.save(s, &encoded)?}));
++    }
++    if let Some(token) = p.get("preparedRevision") {
++        if p.as_object().is_none_or(|o| o.len() != 1) {
++            return Err(bad("file.save", "preparedRevision takes no destination or overwrite flag"));
++        }
++        let Some((snapshot, bytes)) = s.prepared_save.take() else { return Ok(json!({"saved": false})) };
++        let ds = s.ds()?;
++        if token.as_str() != Some(&format!("{}:{}", snapshot.uid, snapshot.revision))
++            || ds.uid != snapshot.uid
++            || ds.revision != snapshot.revision
++            || !Arc::ptr_eq(&ds.doc, &snapshot.doc)
++        {
++            return Ok(json!({"saved": false}));
++        }
++        return Ok(json!({"saved": snapshot.save(s, &bytes)?}));
++    }
+     if let Some(path) = string(p, "path") {
+         return save_to(s, Some(path));
+     }
+@@ -228,6 +261,30 @@ pub(super) fn save(s: &mut Session, p: &Value) -> Result<Value> {
+ }
+ 
+ pub(super) fn save_as(s: &mut Session, p: &Value) -> Result<Value> {
++    if let Some(prepare) = p.get("prepare") {
++        s.prepared_save = None;
++        if prepare == &Value::Bool(false) {
++            return Ok(json!({}));
++        }
++        let ds = s.ds()?;
++        if prepare != &Value::Bool(true)
++            || !wants_data(p)
++            || p.get("path").is_some()
++            || !ds.path.as_ref().is_some_and(|path| ext(path) == "figcraft")
++            || ds.branch_of.is_some()
++        {
++            return Err(bad("file.saveAs", "prepare needs data: true and an open native file"));
++        }
++        let mut snapshot = FileSnapshot::of(ds);
++        // Session::after_command advances the revision even for a read-only command.
++        // Commit must see the revision immediately after this preparation.
++        snapshot.revision += 1;
++        let bytes = snapshot.encode()?;
++        let result = json!({"revision": format!("{}:{}", snapshot.uid, snapshot.revision),
++            "data": base64::engine::general_purpose::STANDARD.encode(&bytes)});
++        s.prepared_save = Some((snapshot, bytes));
++        return Ok(result);
++    }
+     match string(p, "path") {
+         Some(mut path) => {
+             if ext(&path).is_empty() {
+diff --git a/crates/engine/src/lib.rs b/crates/engine/src/lib.rs
+index 3e213d0..55b0ef5 100644
+--- a/crates/engine/src/lib.rs
++++ b/crates/engine/src/lib.rs
+@@ -117,6 +117,7 @@ pub use view_state::ViewState;
+ /// The editing session: open documents, the current tool, clipboard and prefs.
+ pub struct Session {
+     pub docs: Vec<DocState>,
++    prepared_save: Option<(cmd::file::FileSnapshot, Vec<u8>)>,
+     pub active: usize,
+     pub clipboard: Clipboard,
+     /// Edit ▸ Set default properties: what new shapes and text drawn with the tools take.
+diff --git a/crates/engine/src/session/new.rs b/crates/engine/src/session/new.rs
+index f3b75b6..f6429f7 100644
+--- a/crates/engine/src/session/new.rs
++++ b/crates/engine/src/session/new.rs
+@@ -12,6 +12,7 @@ impl Session {
+     pub fn empty() -> Self {
+         Self {
+             docs: Vec::new(),
++            prepared_save: None,
+             active: 0,
+             clipboard: Clipboard::default(),
+             default_props: Default::default(),
+diff --git a/crates/format/src/lib.rs b/crates/format/src/lib.rs
+index 3fb3049..e75d47c 100644
+--- a/crates/format/src/lib.rs
++++ b/crates/format/src/lib.rs
+@@ -122,7 +122,53 @@ enum Snapshot {
+     Doc(Arc<Document>),
+     /// As read from a file: its `document.json`-style JSON, parsed on first use, and the images
+     /// it uses.
+-    Stored { json: Arc<Vec<u8>>, images: BTreeMap<String, ImageData> },
++    Stored { json: StoredVersion, images: BTreeMap<String, ImageData> },
++}
++
++/// Validated history members are immutable. Keep large, compressible snapshots
++/// as single-member archives so saving an edit does not deflate the history again.
++#[derive(Clone, Debug)]
++enum StoredVersion {
++    Json(Arc<Vec<u8>>),
++    Packed(Arc<Vec<u8>>),
++}
++
++impl StoredVersion {
++    fn keep<R: Read + Seek>(source: &mut zip::ZipArchive<R>, name: &str, json: Vec<u8>) -> Self {
++        if json.len() >= 64 * 1024
++            && let Ok(file) = source.by_name(name)
++            && file.compression() == zip::CompressionMethod::Deflated
++            && file.compressed_size() <= json.len() as u64 / 2
++        {
++            let mut pack = zip::ZipWriter::new(std::io::Cursor::new(Vec::new()));
++            if pack.raw_copy_file_rename(file, "version.json").is_ok()
++                && let Ok(bytes) = pack.finish()
++            {
++                return Self::Packed(Arc::new(bytes.into_inner()));
++            }
++        }
++        Self::Json(Arc::new(json))
++    }
++
++    fn bytes(&self) -> Result<std::borrow::Cow<'_, [u8]>, FormatError> {
++        match self {
++            Self::Json(json) => Ok(std::borrow::Cow::Borrowed(json)),
++            Self::Packed(packed) => {
++                let mut z = zip::ZipArchive::new(std::io::Cursor::new(packed.as_slice())).map_err(io_err)?;
++                Ok(std::borrow::Cow::Owned(read_member(&mut z, "version.json", MAX_MEMBER)?))
++            }
++        }
++    }
++
++    fn write<W: Write + Seek>(&self, z: &mut zip::ZipWriter<W>, name: &str) -> Result<(), FormatError> {
++        match self {
++            Self::Json(json) => put(z, name, json_options(), json),
++            Self::Packed(packed) => {
++                let mut from = zip::ZipArchive::new(std::io::Cursor::new(packed.as_slice())).map_err(io_err)?;
++                z.raw_copy_file_rename(from.by_name("version.json").map_err(io_err)?, name).map_err(io_err)
++            }
++        }
++    }
+ }
+ 
+ impl Version {
+@@ -144,7 +190,8 @@ impl Version {
+         match &self.snapshot {
+             Snapshot::Doc(d) => Ok(d.clone()),
+             Snapshot::Stored { json, images } => {
+-                let text = std::str::from_utf8(json).map_err(|e| FormatError::Corrupt(e.to_string()))?;
++                let bytes = json.bytes()?;
++                let text = std::str::from_utf8(&bytes).map_err(|e| FormatError::Corrupt(e.to_string()))?;
+                 let (mut doc, _) = from_json(text)?;
+                 doc.images = images.clone();
+                 Ok(Arc::new(doc))
+@@ -581,6 +628,46 @@ pub fn save_bytes_with_versions(doc: &Document, thumbnail_png: Option<&[u8]>, ve
+     save_bytes_with_history(doc, thumbnail_png, versions, &[])
+ }
+ 
++/// Verify the common live guest snapshot against native file serialization before
++/// encoding the host's history. Other archive layouts use the full archive comparison.
++pub fn matches_live_snapshot(doc: &Document, bytes: &[u8]) -> Result<bool, FormatError> {
++    #[derive(serde::Deserialize)]
++    struct PeerFields {
++        next_id: Option<u64>,
++        current_page: Option<figcraft_doc::NodeId>,
++    }
++    let mut z = zip::ZipArchive::new(std::io::Cursor::new(bytes)).map_err(io_err)?;
++    let mut images = Vec::new();
++    for name in z.file_names() {
++        match name {
++            "document.json" | "thumbnail.png" => {}
++            name if name.starts_with("images/") => images.push(name.to_owned()),
++            _ => return Ok(false),
++        }
++    }
++    let packed = z.by_name("document.json").map_err(io_err)?.compressed_size();
++    let mut budget = Unpacked::new(MAX_UNPACKED);
++    let guest = budget.read(&mut z, "document.json", document_limit(packed, bytes.len() as u64))?;
++    let fields: PeerFields = serde_json::from_slice(&guest).map_err(io_err)?;
++    let Some(next_id) = fields.next_id else { return Ok(false) };
++    let comparable = doc.for_peer_comparison(next_id, fields.current_page);
++    // Both peers use write_json. Comparing all bytes includes unknown additions to
++    // the native schema and all image keys/dimensions. No parsed layer tree or host ZIP.
++    let mut expected = Vec::with_capacity(guest.len());
++    write_json(&comparable, &mut expected)?;
++    if guest != expected || images.len() != doc.images.len() {
++        return Ok(false);
++    }
++    for name in images {
++        let Some(image) = doc.images.get(&name["images/".len()..]) else { return Ok(false) };
++        let size = image.bytes.len() as u64;
++        if z.by_name(&name).map_err(io_err)?.size() != size || budget.read(&mut z, &name, size)? != *image.bytes {
++            return Ok(false);
++        }
++    }
++    Ok(true)
++}
++
+ /// Write a `.figcraft` archive with a version history (oldest first) and branches to bytes.
+ pub fn save_bytes_with_history(
+     doc: &Document,
+@@ -644,7 +731,7 @@ fn put_versions<W: Write + Seek>(z: &mut zip::ZipWriter<W>, dir: &str, versions:
+         let name = format!("{dir}/{}.json", v.id);
+         match &v.snapshot {
+             Snapshot::Doc(d) => put_json(z, &name, d)?,
+-            Snapshot::Stored { json, .. } => put(z, &name, json_options(), json)?,
++            Snapshot::Stored { json, .. } => json.write(z, &name)?,
+         }
+         let images: Vec<&String> = v.images().keys().collect();
+         let mut entry = json!({"id": v.id, "name": v.name, "description": v.description, "time": v.time, "images": images});
+@@ -914,7 +1001,8 @@ fn read_versions<R: Read + Seek>(
+             issues.push("a version with an invalid id was skipped".into());
+             continue;
+         }
+-        let json = match unpacked.read(z, &format!("{dir}/{id}.json"), (*budget).min(MAX_MEMBER)) {
++        let member = format!("{dir}/{id}.json");
++        let json = match unpacked.read(z, &member, (*budget).min(MAX_MEMBER)) {
+             Ok(j) => j,
+             Err(err) => {
+                 issues.push(format!("version `{id}` was skipped: {err}"));
+@@ -937,7 +1025,7 @@ fn read_versions<R: Read + Seek>(
+             description: text("description", MAX_VERSION_DESCRIPTION),
+             time: e.get("time").and_then(Value::as_u64).unwrap_or(0),
+             auto: e.get("auto").and_then(Value::as_bool).unwrap_or(false),
+-            snapshot: Snapshot::Stored { json: Arc::new(json), images },
++            snapshot: Snapshot::Stored { json: StoredVersion::keep(z, &member, json), images },
+         });
+     }
+     out
+diff --git a/crates/format/src/version_tests.rs b/crates/format/src/version_tests.rs
+index 0fbf8ca..7f1fbd6 100644
+--- a/crates/format/src/version_tests.rs
++++ b/crates/format/src/version_tests.rs
+@@ -150,3 +150,33 @@ fn saving_refuses_bad_version_ids() {
+     assert_eq!(v.name.chars().count(), MAX_VERSION_NAME);
+     assert_eq!(v.description.chars().count(), MAX_VERSION_DESCRIPTION);
+ }
++
++#[test]
++fn a_loaded_large_snapshot_keeps_its_content_when_renamed_and_saved_again() {
++    let mut old = Document::new("History");
++    let page = old.first_page().unwrap();
++    old.create(page, NodeKind::Rectangle, &"long name ".repeat(8192), 0., 0., 18., 10.).unwrap();
++    let mut current = Document::new("Current");
++    let v = Version::new("first", "Title", "", 123, Arc::new(old.clone()));
++    let bytes = save_bytes_with_versions(&current, None, &[v]).unwrap();
++    let mut read = load_bytes_with_versions(&bytes).unwrap();
++    assert!(matches!(&read.versions[0].snapshot, Snapshot::Stored { json: StoredVersion::Packed(_), .. }));
++    read.versions[0].id = "renamed".into();
++    current.name = "Updated".into();
++    let saved = save_bytes_with_versions(&current, None, &read.versions).unwrap();
++    let again = load_bytes_with_versions(&saved).unwrap();
++    assert_eq!(again.versions[0].id, "renamed");
++    assert_eq!(*again.versions[0].document().unwrap(), old);
++}
++
++#[test]
++fn guest_snapshot_compares_image_bytes_and_tolerates_local_page_and_allocator() {
++    let mut doc = Document::new("Live");
++    let second = doc.add_page("Second");
++    let (hash, ..) = add_image(&mut doc, png(3)).unwrap();
++    let guest = doc.for_peer_comparison(42, Some(second));
++    let bytes = save_bytes(&guest, None).unwrap();
++    assert!(matches_live_snapshot(&doc, &bytes).unwrap());
++    doc.images.get_mut(&hash).unwrap().bytes = Arc::new(png(90));
++    assert!(!matches_live_snapshot(&doc, &bytes).unwrap());
++}

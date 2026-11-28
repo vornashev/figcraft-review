@@ -1,6 +1,7 @@
 // node sidecar/test_ui.mjs [shot.png] — drives the built chat (web/dist/index.html) in headless Chromium through the DevTools protocol.
 // The server is stubbed in the page (fetch and EventSource), so neither FigCraft nor an agent is needed.
 import {spawn, execFileSync} from "node:child_process";
+import {createServer} from "node:http";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -37,6 +38,10 @@ const js = async (expr) => {
   if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description || r.exceptionDetails.text);
   return r.result.value;
 };
+// Browser input events run in separate tasks, with a React commit between consecutive clicks.
+async function jsSteps(...expressions) {
+  for (const expression of expressions) await js(expression);
+}
 const key = async (k, code, vk, mods = 0) => {
   await send("Input.dispatchKeyEvent", {type: "rawKeyDown", key: k, code, windowsVirtualKeyCode: vk, modifiers: mods});
   await send("Input.dispatchKeyEvent", {type: "keyUp", key: k, code, windowsVirtualKeyCode: vk, modifiers: mods});
@@ -60,7 +65,13 @@ await send("Fetch.enable", {patterns: [{urlPattern: "*api/image*"}, {urlPattern:
 await send("Page.addScriptToEvaluateOnNewDocument", {source: `
   window.__api = [];
   window.__replies = {};
-  window.EventSource = class { constructor() { window.__es = this; } close() {} };
+  window.__remarkTimers = 0;
+  const interval = window.setInterval.bind(window);
+  window.setInterval = (callback, delay, ...args) => {
+    if (delay === 8000) window.__remarkTimers++;
+    return interval(callback, delay, ...args);
+  };
+  window.EventSource = class { constructor(url) { this.url = url; window.__es = this; } close() {} };
   window.__emit = (e) => window.__es.onmessage({data: JSON.stringify(e)});
   window.fetch = async (url, opts) => {
     __api.push([url, opts?.body ? JSON.parse(opts.body) : null]);
@@ -193,8 +204,11 @@ await js("clearDraft(); true");
 // ---- ×N: variants by an orchestrator and lanes ----
 await js("document.getElementById('timesBtn').click(); true");
 check("×N opens the variants menu at ×1", await js("[menu?.dataset.kind, !!menu.querySelector('.vnote'), document.getElementById('timesBtn').textContent]"), ["variants", true, "×1"]);
+const variantsMenuGap = () => js("Math.round(document.getElementById('timesBtn').getBoundingClientRect().top - menu.getBoundingClientRect().bottom)");
+check("the variants menu opens just above its button", await variantsMenuGap(), 6);
 await js("menu.querySelector('[data-times=\"3\"]').click(); true");
 check("×3: an orchestrator and three lanes", await js("[menu.querySelectorAll('.vrow[data-lane]').length, document.getElementById('timesBtn').textContent]"), [3, "×3"]);
+check("the taller variants menu keeps its place above the button", await variantsMenuGap(), 6);
 await js("menu.querySelector('[data-vmodel=\"1\"]').click(); true");
 await js("menu.querySelector('[data-pick-model]').click(); true");
 await sleep(50);
@@ -210,7 +224,8 @@ check("how long a lane may take", [(await calls("/api/settings")).pop().variants
 await js("menu.querySelector('[data-preset-save]').click(); true");
 await sleep(30);
 check("a preset is named after who draws", (await calls("/api/settings")).pop().variants.presets.map((p) => [p.name, p.count, p.axis]), [["Claude ×3", 3, "structure"]]);
-await js("menu.querySelector('[data-times=\"2\"]').click(); menu.querySelector('[data-preset]').click(); true");
+await jsSteps("menu.querySelector('[data-times=\"2\"]').click()",
+  "menu.querySelector('[data-preset]').click(); true");
 check("a preset brings its count back", await js("document.getElementById('timesBtn').textContent"), "×3");
 if (shot) { const r = await send("Page.captureScreenshot", {format: "png"}); fs.writeFileSync(shot + ".variants.png", Buffer.from(r.data, "base64")); }
 await key("Escape", "Escape", 27);
@@ -263,9 +278,14 @@ check("a refinement is a card of its own", await js("[...document.querySelectorA
 check("only the latest attempt of a lane acts", await js("[...document.querySelectorAll('.lane')].map(l => !!l.querySelector('.lnext'))"), [true, false, true]);
 check("a broken lane runs again, by any agent", await js("[document.querySelector('.lane.error .lnext select').value, document.querySelector('.lane.error [data-lane-act=retry]').textContent]"),
       ["claude/claude-opus-5-5", "Повторить"]);
+await js(`__emit({type: "model-visibility", hiddenModels: {claude: ["claude-opus-5-5"]}}); true`);
+check("a hidden model is absent from retry choices but can repeat its original attempt",
+      await js("(() => { const select = document.querySelector('.lane.error .lnext select'); return [select.querySelectorAll('optgroup option').length, select.selectedOptions[0].textContent]; })()"),
+      [0, "Та же модель"]);
 await js("document.querySelector('.lane.error [data-lane-act=retry]').click(); true");
 await sleep(50);
 check("«Повторить» sends the agent and model", (await calls("/api/lane")).pop(), {chat: "c1", run: "r1", n: 1, kind: "retry", agent: "claude", model: "claude-opus-5-5"});
+await js(`__emit({type: "model-visibility", hiddenModels: {}}); true`);
 await js(`__emit({type: "chat", chat: ${JSON.stringify(BROKEN)}}); true`);  // the stub answered with the running chat
 check("one bar under the run's last answer: time and cost", await js("[document.querySelectorAll('.runbar').length, document.querySelector('#main > :last-child').className, document.querySelector('.runbar .rhead').textContent]"),
       [1, "runbar", "Варианты ×2 · 11 мин$0.85 · Claude Code без цены"]);
@@ -312,22 +332,37 @@ await js(`__emit({type: "running", running: []});
   __emit({type: "chat", chat: ${JSON.stringify(reply([{kind: "step", id: "t", label: "set_properties", status: "ok", mut: true, ids: [5]},
     {kind: "text", text: "Готово"}], {running: false, changes: {steps: 2, top: ["a", "b"], ids: [5]},
     denied: [{tool: "Bash", label: "Bash · ls"}]}))}}); true`);
-check("remarks the agent marked", await js(`__emit({type: "chat", chat: ${JSON.stringify(reply([{kind: "text", text: "✓ #3 ок"}], {running: false, marked: [{num: 3, status: "review"}]}))}});
-  [...document.querySelectorAll('.changes')].map(c => c.textContent.replace(/\\s+/g, ' ').trim())`), ["✓#3 → ПроверьЗамечания ›"]);
+await js(`__emit({type: "chat", chat: ${JSON.stringify(reply([{kind: "text", text: "✓ #3 ок"}], {running: false, marked: [{num: 3, status: "review"}]}))}})`);
+check("remarks the agent marked", await js(`[...document.querySelectorAll('.changes')].map(c => c.textContent.replace(/\\s+/g, ' ').trim())`), ["✓#3 → ПроверьЗамечания ›"]);
 await js(`__emit({type: "chat", chat: ${JSON.stringify(reply([{kind: "text", text: "Готово"}], {running: false, cost: 2.76821, took: 380,
-  usage: {input: 42, output: 17100, cacheRead: 2200000, cacheWrite: 119700, turns: 21, context: 131100, window: 1000000}, phases: {prep: 2.4, first: 6.1}}))}}); true`);
-check("what the turn took, folded", await js("[document.querySelector('.stats summary').textContent, document.querySelector('.stats').open]"), ["Работал 6 мин 20 с · $2.77", false]);
+  usage: {input: 42, output: 17100, cacheRead: 2200000, cacheWrite: 119700, turns: 21, context: 131100, window: 1000000,
+    requests: [{input: 42, output: 800, cacheRead: 100000, cacheWrite: 20000, context: 120042, at: 15, dur: 4.2},
+               {input: 0, output: 1200, cacheRead: 131100, cacheWrite: 0, context: 131100, at: 32, dur: 3.1}]},
+  phases: {prep: 2.4, first: 6.1}}))}}); true`);
+check("what the turn took, folded", await js("[document.querySelector('.stats-lead').textContent, document.querySelector('.stats-tail-closed').textContent, document.querySelector('.stats').open]"),
+  ["Работал 6 мин 20 с · $2.77", "131.1k· 2.3M ток.", false]);
 await js("document.querySelector('.stats summary').click(); true");
 await sleep(50);
-check("its numbers", await js("[...document.querySelectorAll('.stats dt, .stats dd')].map(e => e.textContent)"),
-  ["Стоимость", "$2.77", "Входящие токены", "2.3M", "Исходящие токены", "17.1k", "Чтение кэша", "2.2M", "Запись в кэш", "119.7k",
-   "Контекст", "131.1k из 1.0M", "Запросов к модели", "21", "Подготовка", "2.4 с", "До первого ответа", "6.1 с"]);
+check("its numbers", await js("[document.querySelector('.stats-cval').textContent, document.querySelector('.stats-cmax').textContent, ...[...document.querySelectorAll('.stats-tval, .stats-timv')].map(e => e.textContent)]"),
+  ["131.1k", "/ 1.0M", "2.2M", "119.7k", "17.1k", "21", "2.4 с", "6.1 с"]);
+check("context bar reflects window usage", await js("document.querySelector('.stats-ctrack span').style.width"), "13.1%");
 await js(`__emit({type: "chat", chat: ${JSON.stringify(reply([{kind: "text", text: "Ещё"}], {running: false, took: 5, usage: {output: 3}}))}}); true`);
-check("the next answer stays open", await js("[document.querySelector('.stats').open, document.querySelector('.stats summary').textContent]"), [true, "Работал 5 с"]);
+check("the next answer stays open", await js("[document.querySelector('.stats').open, document.querySelector('.stats-lead').textContent]"), [true, "Работал 5 с"]);
 await js(`__emit({type: "chat", chat: ${JSON.stringify(reply([{kind: "text", text: "Старый"}], {running: false, cost: 1.5}))}}); true`);
-check("an older answer still shows its cost", await js("document.querySelector('.stats summary').textContent"), "Готово · $1.50");
-if (shot) { await js(`__emit({type: "chat", chat: ${JSON.stringify(reply([{kind: "text", text: "Готово"}], {running: false, cost: 2.76821, took: 380, usage: {input: 42, output: 17100, cacheRead: 2200000, cacheWrite: 119700, turns: 21, context: 131100, window: 1000000}}))}}); true`); const r = await send("Page.captureScreenshot", {format: "png"}); fs.writeFileSync(shot + ".stats.png", Buffer.from(r.data, "base64")); }
+check("an older answer still shows its cost", await js("document.querySelector('.stats-lead').textContent"), "Готово · $1.50");
+await js(`__emit({type: "chat", chat: ${JSON.stringify(reply([], {running: false, cost: 0.493121625, took: 249,
+  usage: {input: 87127, output: 32231, cacheRead: 1609315, turns: 24, context: 100481}}))}}); true`);
+check("pi input includes cache across requests and output stays separate", await js("[document.querySelector('.stats-lead').textContent, document.querySelector('.stats-cval').textContent, ...[...document.querySelectorAll('.stats-tval, .stats-timv')].map(e => e.textContent)]"),
+  ["Работал 4 мин 9 с · $0.49", "100.5k", "1.6M", "87.1k", "32.2k", "24", "—", "—"]);
+for (const [cost, label] of [[0, "$0.00"], [0.001, "<$0.01"]]) {
+  await js(`__emit({type: "chat", chat: ${JSON.stringify(reply([], {running: false, cost}))}}); true`);
+  check("a known cost is visible even below one cent: " + cost, await js("document.querySelector('.stats-lead').textContent"), "Готово · " + label);
+}
+if (shot) { await js(`__emit({type: "chat", chat: ${JSON.stringify(reply([{kind: "text", text: "Готово"}], {running: false, cost: 2.76821, took: 380, usage: {input: 42, output: 17100, cacheRead: 2200000, cacheWrite: 119700, turns: 21, context: 95000, window: 1000000}}))}}); true`); const r = await send("Page.captureScreenshot", {format: "png"}); fs.writeFileSync(shot + ".stats.png", Buffer.from(r.data, "base64")); }
+await js(`__emit({type: "chat", chat: ${JSON.stringify(reply([{kind: "text", text: "Ок"}], {running: false, usage: {output: 9, context: 95000, window: 1000000}}))}}); true`);
 check("a small context says nothing", await js("!!document.querySelector('.bigctx')"), false);
+await js(`__emit({type: "chat", chat: ${JSON.stringify(reply([{kind: "text", text: "Чуть больше"}], {running: false, usage: {output: 9, context: 131100, window: 1000000}}))}}); true`);
+check("context >= 120k warns early", await js("document.querySelector('.bigctx b')?.textContent"), "Контекст 131.1k");
 await js(`__emit({type: "chat", chat: ${JSON.stringify(reply([{kind: "text", text: "Перерисовал 14 экранов."}], {running: false, usage: {output: 9, context: 341167, window: 1000000}}))}}); true`);
 check("a big one offers a new chat", await js("document.querySelector('.bigctx b').textContent"), "Контекст 341.2k");
 if (shot) { const r = await send("Page.captureScreenshot", {format: "png"}); fs.writeFileSync(shot + ".bigctx.png", Buffer.from(r.data, "base64")); }
@@ -339,7 +374,8 @@ await js(`__emit({type: "chat", chat: ${JSON.stringify(reply([{kind: "step", id:
     {kind: "text", text: "Готово"}], {running: false, changes: {steps: 2, top: ["a", "b"], ids: [5]},
     denied: [{tool: "Bash", label: "Bash · ls"}]}))}}); true`);
 check("the changes bar", await js("document.querySelector('.changed .chead').textContent.replace(/\\s+/g, ' ').trim()"), "Изменено на холсте2 шагаПоказатьОтменить");
-await js("document.querySelector('[data-act=undo]').click(); document.querySelector('[data-act=show]').click(); true");
+await jsSteps("document.querySelector('[data-act=undo]').click()",
+  "document.querySelector('[data-act=show]').click(); true");
 await sleep(50);
 check("Отменить and Показать name the answer", [await calls("/api/undo"), await calls("/api/show")], [[{chat: "c1", index: 1}], [{chat: "c1", index: 1}]]);
 await js("document.querySelector('[data-act=allow]').click(); true");
@@ -357,16 +393,19 @@ check("a broken turn says where it stopped and goes on from there", await js("[d
       ["Ход прервался на шаге 2", "Продолжить с шага 2"]);
 await js(`__t.set({chat: ${JSON.stringify(reply([], {running: false, error: "Claude usage limit reached"}))}}); true`);
 check("a spent limit offers another model", await js("[document.querySelector('.notice').classList.contains('warn'), !!document.querySelector('[data-act=model]')]"), [true, true]);
-await js(`__t.set({chat: null}); __replies["/api/rename"] = ${JSON.stringify({...CHAT, title: "Кнопки"})};
-  document.getElementById('chatsBtn').click(); menu.querySelector('[data-more-chat=c1]').click(); true`);
+await jsSteps(`__t.set({chat: null}); __replies["/api/rename"] = ${JSON.stringify({...CHAT, title: "Кнопки"})};
+  document.getElementById('chatsBtn').click()`,
+  `menu.querySelector('[data-more-chat=c1]').click(); true`);
 await sleep(20); await js("menu.querySelector('[data-chat-act=rename]').click(); true"); await sleep(20);
 await js("const f = menu.querySelector('[data-rename]'); f.value = 'Кнопки'; f.dispatchEvent(new KeyboardEvent('keydown', {key: 'Enter', bubbles: true})); true");
 await sleep(50);
 check("a chat is renamed in place", [(await calls("/api/rename")).at(-1), await js("S.chats.find(c => c.id === 'c1').title")], [{chat: "c1", title: "Кнопки"}, "Кнопки"]);
-await js("if (!menu) document.getElementById('chatsBtn').click(); menu.querySelector('[data-more-chat=c1]').click(); true"); await sleep(20);
+await jsSteps("if (!menu) document.getElementById('chatsBtn').click()",
+  "menu.querySelector('[data-more-chat=c1]').click(); true"); await sleep(20);
 await js("menu.querySelector('[data-del=c1]').click(); true");
 check("deleting hides the chat and waits with «Вернуть»", [await js("document.querySelector('#toasts .toast:last-child button').textContent"), (await calls("/api/delete")).length], ["Вернуть", 0]);
-await js("document.querySelector('#toasts .toast:last-child button').click(); document.getElementById('chatsBtn').click(); true");
+await jsSteps("document.querySelector('#toasts .toast:last-child button').click()",
+  "document.getElementById('chatsBtn').click(); true");
 check("«Вернуть» keeps it", await js("[!!menu.querySelector('[data-id=c1]'), __t.get().gone]"), [true, []]);
 await key("Escape", "Escape", 27);
 await key(",", "Comma", 188, 2);
@@ -511,7 +550,7 @@ await type("sdk");
 check("a query of three letters finds a skill by its description too", await menuItems(), ["S7"]);
 await key("Escape", "Escape", 27);
 
-// ---- model picker: agent tabs, filtering, selection and keyboard ----
+// ---- model picker: agent groups, filtering, selection and keyboard ----
 const MODEL_STATE = {...STATE, agents: [
   {...STATE.agents[0], models: [{id: "claude-fable-5-1", name: "Fable 5.1"}, {id: "claude-opus-5-5", name: "Opus 5.5"},
     {id: "claude-sonnet-5-5", name: "Sonnet 5.5"}, {id: "claude-haiku-5-5", name: "Haiku 5.5"}]},
@@ -523,6 +562,11 @@ await key("Tab", "Tab", 9);
 check("Tab changes the agent without leaving the draft", await js("[S.settings.agent, S.settings.model, ed.textContent, document.activeElement === ed]"), ["codex", "gpt-6.1-sol", "Сохрани этот черновик", true]);
 await key("Tab", "Tab", 9, 8);
 check("Shift+Tab restores the previous agent and its model", await js("[S.settings.agent, S.settings.model]"), ["claude", "claude-opus-5-5"]);
+await js(`__emit({type: "model-visibility", hiddenModels: {codex: ["gpt-6.1-sol"]}}); true`);
+await key("Tab", "Tab", 9);
+check("Tab skips an agent whose models are all hidden", await js("S.settings.agent"), "pi");
+await key("Tab", "Tab", 9, 8);
+await js(`__emit({type: "model-visibility", hiddenModels: {}}); true`);
 await key("Tab", "Tab", 9); await key("Tab", "Tab", 9);
 check("Tab reaches pi even when it uses its default model", await js("[S.settings.agent, S.settings.model ?? null]"), ["pi", null]);
 await key("Tab", "Tab", 9);
@@ -545,34 +589,48 @@ check("model hover explains the agent and both shortcuts without overflowing", a
 if (shot) { const r = await send("Page.captureScreenshot", {format: "png"}); fs.writeFileSync(shot + ".model-hover.png", Buffer.from(r.data, "base64")); }
 await send("Input.dispatchMouseEvent", {type: "mouseMoved", x: 1, y: 1});
 await js("document.getElementById('pickerBtn').click(); true");
-check("Linux shortcuts use Ctrl instead of the Mac glyph", await js("document.querySelector('#toSettings kbd').textContent"), "Ctrl+,");
-await key("Tab", "Tab", 9);
-check("Tab in the picker switches the agent tab", await js("[menu.querySelector('[aria-selected=true]').dataset.agent, document.activeElement.dataset.agent, S.settings.agent]"), ["codex", "codex", "claude"]);
-await key("Tab", "Tab", 9);
-check("Tab reaches an agent with no listed models", await js("[menu.querySelector('[aria-selected=true]').dataset.agent, menu.querySelector('.model-list').textContent]"), ["pi", "Модели не найдены"]);
-await key("Tab", "Tab", 9, 8);
-check("Shift+Tab returns to the previous agent tab", await js("menu.querySelector('[aria-selected=true]').dataset.agent"), "codex");
-await key("ArrowDown", "ArrowDown", 40);
-check("arrows select a model within the agent tab", await js("document.activeElement.dataset.model"), "gpt-6.1-sol");
+check("Linux shortcuts use Ctrl instead of the Mac glyph", await js("document.getElementById('toSettings').title.includes('Ctrl+,')"), true);
+const modelGroups = `[...menu.querySelectorAll('.model-list [role=group]')].map(g => [
+  document.getElementById(g.getAttribute('aria-labelledby')).textContent,
+  [...g.querySelectorAll('[data-model]')].map(b => b.dataset.model)])`;
+check("the picker lists models in vertical groups with no agent tabs", await js(`[menu.querySelectorAll('[role=tab]').length, ${modelGroups}]`),
+      [0, [["Claude Code", ["claude-fable-5-1", "claude-opus-5-5", "claude-sonnet-5-5", "claude-haiku-5-5"]], ["Codex", ["gpt-6.1-sol"]]]]);
+for (let i = 0; i < 5; i++) await key("ArrowDown", "ArrowDown", 40);
+check("arrow navigation crosses agent groups", await js("document.activeElement.dataset.model"), "gpt-6.1-sol");
+const selectedRowWidth = await js("document.activeElement.offsetWidth");
 await key("Enter", "Enter", 13);
-check("Enter confirms the agent and model selected with Tab and arrows", await js("[S.settings.agent, S.settings.model, menu]"), ["codex", "gpt-6.1-sol", null]);
+check("Enter confirms the focused model and its agent", await js("[S.settings.agent, S.settings.model, !menu]"), ["codex", "gpt-6.1-sol", true]);
+check("the selected row retains its width while folding into the trigger",
+      await js("document.querySelector('.mp-closing [data-model=gpt-6\\\\.1-sol]')?.offsetWidth"), selectedRowWidth);
+await sleep(450);
+check("restoring keyboard focus after selection does not summon the tooltip",
+      await js("[document.activeElement.id, getComputedStyle(document.getElementById('modelTooltip')).visibility]"), ["pickerBtn", "hidden"]);
+await js("document.getElementById('attachBtn').focus(); document.getElementById('pickerBtn').focus(); true");
+await sleep(400);
+check("a fresh keyboard focus still reveals the model tooltip",
+      await js("getComputedStyle(document.getElementById('modelTooltip')).visibility"), "visible");
 await js(`__t.set({S: ${JSON.stringify(MODEL_STATE)}}); document.getElementById('pickerBtn').click(); true`);
-check("picker has agent tabs and selected model", await js("[menu.querySelectorAll('[role=tab]').length, menu.querySelector('[aria-pressed=true]').dataset.model]"), [3, "claude-opus-5-5"]);
-check("model descriptions follow the design", await js("menu.querySelector('[data-model=claude-opus-5-5] small').textContent"), "Для экранов и дизайн-системы");
-if (shot) { const r = await send("Page.captureScreenshot", {format: "png"}); fs.writeFileSync(shot + ".models.png", Buffer.from(r.data, "base64")); }
+check("the picker marks the selected model", await js("menu.querySelector('[aria-pressed=true]').dataset.model"), "claude-opus-5-5");
+check("model rows stay clean without inline descriptions", await js("[menu.querySelector('[data-model=claude-opus-5-5] .t').textContent, menu.querySelector('[data-model=claude-opus-5-5] .desc')]"), ["Opus 5.5", null]);
+if (shot) { await sleep(400); const r = await send("Page.captureScreenshot", {format: "png"}); fs.writeFileSync(shot + ".models.png", Buffer.from(r.data, "base64")); }
 await type("no-such-model");
 check("picker shows an empty search", await js("menu.querySelector('.model-list').textContent"), "Модели не найдены");
-await js("menu.querySelector('input').value = ''; menu.querySelector('input').dispatchEvent(new Event('input', {bubbles: true})); menu.querySelector('[data-agent=codex]').click(); true");
-check("agent tab filters its models without selecting", await js("[menu.querySelectorAll('[data-model]').length, S.settings.agent]"), [1, "claude"]);
-await js("menu.querySelector('input').focus(); true");
-await key("ArrowDown", "ArrowDown", 40); await key("Enter", "Enter", 13);
-check("keyboard selects a model for sending", await js("[S.settings.agent, S.settings.model, menu]"), ["codex", "gpt-6.1-sol", null]);
-await js("document.getElementById('pickerBtn').click(); menu.querySelector('[data-agent=pi]').click(); true");
-check("agent with no models shows an empty state", await js("menu.querySelector('.model-list').textContent"), "Модели не найдены");
+await js("menu.querySelector('input').select(); true");
+await type("codex sol");
+check("search matches an agent and model outside the current group", await js(`[${modelGroups}, S.settings.agent]`),
+      [[["Codex", ["gpt-6.1-sol"]]], "claude"]);
+await key("Enter", "Enter", 13);
+check("Enter from search selects the first result", await js("[S.settings.agent, S.settings.model, !menu]"), ["codex", "gpt-6.1-sol", true]);
+await js("document.getElementById('pickerBtn').click(); true");
+await key("Tab", "Tab", 9);
+check("Tab leaves the searchable picker", await js("[!menu, document.activeElement.id]"), [true, "effortBtn"]);
+await js("document.getElementById('pickerBtn').click(); true");
 await key("Escape", "Escape", 27);
-await js("document.getElementById('pickerBtn').click(); menu.querySelector('[data-m=terminal]').click(); true");
+check("Escape returns focus to the model button", await js("document.activeElement.id"), "pickerBtn");
+await jsSteps("document.getElementById('modeBtn').click()",
+  "menu.querySelector('[data-m=terminal]').click(); true");
 await sleep(50);
-check("the model menu sets the agent's access", (await calls("/api/settings")).at(-1), {mode: "terminal"});
+check("the access menu sets the agent's access", (await calls("/api/settings")).at(-1), {mode: "terminal"});
 await key("Escape", "Escape", 27);
 check("Esc closes it", await js("menu"), null);
 
@@ -599,6 +657,7 @@ const SHOTS = [{kind: "step", id: "s1", label: "screenshot · Desktop", status: 
   {kind: "text", text: "Сравниваю экраны"},
   {kind: "step", id: "s2", label: "screenshot · Mobile", status: "run"}];
 await js(`__emit({type: "chat", chat: ${JSON.stringify(reply(SHOTS, {running: true}))}}); true`);
+check("collapsed tool trace stays unmounted until opened", await js("document.querySelector('.agent .fold .fold-trace')"), null);
 await js("document.querySelector('.agent .fold summary').click(); true"); await sleep(150);
 check("agent screenshots render below their tool call without overflow", await js("[document.querySelectorAll('.step-shots .picture').length, document.querySelector('.step-shots .picture').offsetHeight, document.querySelector('.step-shots img').naturalWidth, document.querySelector('.step-shots img').src.endsWith(encodeURIComponent('/state/shots/agent/desktop.png')), document.documentElement.scrollWidth <= innerWidth]"), [1, 96, 536, true, true]);
 SHOTS[2] = {...SHOTS[2], status: "ok", shots: ["/state/shots/agent/mobile.png"]};
@@ -639,11 +698,13 @@ const OD = {name: "opendesign-creative-studio-portfolio", title: "Creative Studi
 const OD_APP = {...OD, name: "opendesign-offline-hiking-journal-app", title: "Offline Hiking Journal", category: "apps", style: "Organic", thumbnail: "/api/skill-image?name=opendesign-offline-hiking-journal-app&file=assets%2Freference.webp"};
 const OD_REFS = {images: [{file: "assets/reference.webp", label: "Референс", url: OD.thumbnail}], links: [{label: "Промпт OpenDesign", url: "https://open-design.ai/prompts/creative-studio-portfolio/"}]};
 const LIBSK = [...SK.map(s => s.name === "graphite" ? {...s, preview: {colors: ["#1C1D21", "#2A2B31", "#E4E6EE", "#8AA4FF"], font: "Inter"}} : s), {name: "external", title: "External", summary: "From pen.dev", group: "other", source: "pen.dev", mode: "manual"}, ...MANY, ALMANAC, OD, OD_APP];
-await js(`document.querySelectorAll(".toast").forEach(t => t.remove()); window.__catalog = ${JSON.stringify(LIBSK)};
+await jsSteps(`document.querySelectorAll(".toast").forEach(t => t.remove()); window.__catalog = ${JSON.stringify(LIBSK)};
   __replies['/api/skill?'] = (u) => ({...__catalog.find(s => s.name === new URL(u, 'http://local').searchParams.get('name')), dir: '/skills/graphite', body: '# Instruction', files: [{name: 'SKILL.md', size: 1200}, {name: 'tokens.md', size: 600}], references: u.includes('hallmark-almanac') ? ${JSON.stringify(REFS)} : u.includes('opendesign-') ? ${JSON.stringify(OD_REFS)} : undefined});
   __replies['/api/skill-mode'] = (u) => { const b = __api.at(-1)[1]; __catalog = __catalog.map(s => s.name === b.name ? {...s, mode: b.mode} : s); return {skills: __catalog}; };
   __replies['/api/skill-import'] = {name: 'graphite', skills: __catalog};
-  __emit({type: 'state', state: ${JSON.stringify({...STATE, skills: LIBSK})}}); __t.set({draftSkills: ['paper']}); document.getElementById('pickerBtn').click(); document.getElementById('toSettings').click(); document.getElementById('libraryBtn').click(); true`);
+  __emit({type: 'state', state: ${JSON.stringify({...STATE, skills: LIBSK})}}); __t.set({draftSkills: ['paper']}); document.getElementById('pickerBtn').click()`,
+  `document.getElementById('toSettings').click()`,
+  `document.getElementById('libraryBtn').click(); true`);
 const openSources = async (scope) => {
   if (!await js(`!!document.querySelector('[data-source-options="'+${JSON.stringify(scope)}+'"]')`)) {
     await js(`document.querySelector('[data-source-trigger="'+${JSON.stringify(scope)}+'"]').click();true`);
@@ -651,7 +712,11 @@ const openSources = async (scope) => {
 };
 const chooseSources = async (scope, ids) => {
   await openSources(scope);
-  await js(`(() => {const root=document.querySelector('[data-source-options="'+${JSON.stringify(scope)}+'"]');root.querySelector('[data-origin=all]').click();for(const button of [...root.querySelectorAll('input[data-origin]')]){if(!${JSON.stringify(ids)}.includes(button.dataset.origin))button.click();}root.querySelector('[data-source-done]').click();return true})()`);
+  const root = `[data-source-options="${scope}"]`;
+  await js(`document.querySelector('${root} [data-origin=all]').click()`);
+  const origins = await js(`[...document.querySelectorAll('${root} input[data-origin]')].map(b => b.dataset.origin)`);
+  for (const id of origins.filter(id => !ids.includes(id))) await js(`document.querySelector('${root} [data-origin="${id}"]').click()`);
+  await js(`document.querySelector('${root} [data-source-done]').click()`);
 };
 const toggleSource = async (scope, id) => {
   await openSources(scope);
@@ -674,7 +739,9 @@ await key("Escape", "Escape", 27);
 check("returning to the catalog preserves source and type filters", await js("[library.sources, document.getElementById('skillCategory').value]"), [["opendesign"], "websites"]);
 await chooseSources("library", ["hallmark"]);
 check("Hallmark filter switches collections and clears the previous type", await js("[[...document.querySelectorAll('[data-skill]')].map(b => b.dataset.skill), document.getElementById('skillCategory').value, document.querySelector('.origin-tag').textContent]"), [[ALMANAC.name], "all", "Hallmark"]);
-await openSources("library");await js("document.querySelector('[data-source-options=library] [data-origin=all]').click();document.querySelector('[data-source-done]').click();document.getElementById('skillSearch').focus();true");
+await openSources("library");await jsSteps("document.querySelector('[data-source-options=library] [data-origin=all]').click()",
+  "document.querySelector('[data-source-done]').click()",
+  "document.getElementById('skillSearch').focus();true");
 await type("Приложения");
 check("search includes localized design types", await js("[...document.querySelectorAll('[data-skill]')].map(b => b.dataset.skill)"), [OD_APP.name]);
 await js("document.getElementById('skillSearch').value = ''; document.getElementById('skillSearch').dispatchEvent(new Event('input', {bubbles: true})); true");
@@ -682,10 +749,12 @@ await js("document.querySelector('[data-mode=graphite]').click(); true");
 check("a skill's mode is a small menu", await js("[...document.querySelectorAll('.modemenu [data-set-mode]')].map(b => b.querySelector('.grow').firstChild.textContent)"), ["Вручную", "Сам", "Всегда"]);
 await js("document.querySelector('.modemenu [data-set-mode=auto]').click(); true"); await sleep(50);
 check("it sets the mode", (await calls('/api/skill-mode')).at(-1), {name: "graphite", mode: "auto"});
-await js("document.querySelector('[data-mode=graphite]').click(); document.querySelector('.modemenu [data-set-mode=manual]').click(); true"); await sleep(50);
+await jsSteps("document.querySelector('[data-mode=graphite]').click()",
+  "document.querySelector('.modemenu [data-set-mode=manual]').click(); true"); await sleep(50);
 await js("document.querySelector('[data-group=quality]').click(); true");
 check("group filter limits the library", await js("[...document.querySelectorAll('[data-skill]')].map(b => b.dataset.skill)"), ["better-typography"]);
-await js("document.querySelector('[data-group=all]').click(); document.getElementById('skillSearch').focus(); true");
+await jsSteps("document.querySelector('[data-group=all]').click()",
+  "document.getElementById('skillSearch').focus(); true");
 await type("SDK");
 check("catalog search includes the full description", await js("[...document.querySelectorAll('[data-skill]')].map(b => b.dataset.skill)"), ["s7"]);
 await js("document.getElementById('skillSearch').value = ''; document.getElementById('skillSearch').dispatchEvent(new Event('input', {bubbles: true})); true");
@@ -745,11 +814,14 @@ check("back from card keeps the library", await js("library.screen"), "catalog")
 await js("document.querySelector('[data-page=help]').click(); true");
 check("library explains levels, sources and skill metadata", await js("document.querySelector('#skillLibrary .body').textContent.includes('Четыре уровня') && document.querySelector('#skillLibrary pre').textContent.includes('metadata:')"), true);
 await key("Escape", "Escape", 27);
-await js("document.querySelector('[data-page=add]').click(); document.getElementById('skillFolder').value = '/new/graphite'; document.getElementById('skillImport').requestSubmit(); true"); await sleep(50);
+await jsSteps("document.querySelector('[data-page=add]').click()",
+  "document.getElementById('skillFolder').value = '/new/graphite'; document.getElementById('skillImport').requestSubmit(); true"); await sleep(50);
 check("add imports a folder and opens its card", [(await calls('/api/skill-import')).at(-1), await js("library.screen")], [{folder: "/new/graphite"}, "card"]);
 await key("Escape", "Escape", 27); await key("Escape", "Escape", 27);
 check("closing library returns to settings", await js("[library, document.getElementById('settings').hidden]"), [null, false]);
-await js("document.getElementById('back').click(); document.getElementById('attachBtn').click(); menu.querySelector('[data-a=library]').click(); true");
+await jsSteps("document.getElementById('back').click()",
+  "document.getElementById('attachBtn').click()",
+  "menu.querySelector('[data-a=library]').click(); true");
 check("composer also opens the catalog", await js("library.screen"), "catalog");
 await key("Escape", "Escape", 27);
 await js("ed.innerHTML = ''; ed.focus(); changed(); true"); await type('/');
@@ -793,7 +865,8 @@ check("Ctrl+Enter pins the current skill without changing the type", await js("[
 await js("menu.querySelector('[data-pin-current]').click(); true"); await sleep(50);
 check("the visible pin button can unpin it", await js("pinned()"), []);
 await key("Enter", "Enter", 13);
-await js(`clearDraft(); __t.set({draftSkills: [${JSON.stringify(OD.name)}]}); document.querySelector('#pinnedBtn b').click(); menu.querySelector('[data-a=add]').click(); true`);
+await jsSteps(`clearDraft(); __t.set({draftSkills: [${JSON.stringify(OD.name)}]}); document.querySelector('#pinnedBtn b').click()`,
+  `menu.querySelector('[data-a=add]').click(); true`);
 check("pin mode opens with the same type", await js("[__t.get().slash.mode, __t.get().slash.category, document.activeElement.id]"), ["pin", "apps", "sq"]);
 await key("Tab", "Tab", 9);
 check("Tab changes types in pin mode too", await js("[__t.get().slash.category, document.activeElement.id]"), ["themes", "sq"]);
@@ -801,13 +874,16 @@ await key("Enter", "Enter", 13); await sleep(50);
 check("Enter pins the selected filtered theme", await js("pinned()"), [OD.name, ALMANAC.name]);
 await key("Escape", "Escape", 27);
 await js("__t.set({slashCategory: 'all'}); clearDraft(); ed.focus(); true"); await type("/");
-await js(`menu.querySelector('[data-slash-category=websites]').click(); menu.querySelector('[data-favorite=${OD.name}]').click(); true`);
+await jsSteps(`menu.querySelector('[data-slash-category=websites]').click()`,
+  `menu.querySelector('[data-favorite=${OD.name}]').click(); true`);
 check("favoriting a skill does not attach it or move the caret", await js("[__t.get().skillPrefs.favorites, segments().filter(s => s.kind === 'skill').length, document.activeElement === ed]"), [[OD.name], 0, true]);
 await js("menu.querySelector('[data-slash-category=favorites]').click(); true");
 check("Favorites shows only saved skills", await menuItems(), [OD.title]);
 await js(`menu.querySelector('[data-favorite=${OD.name}]').click(); true`);
 check("unfavoriting removes the row and explains the empty state", await js("[__t.get().slash.items.length, menu.querySelector('.empty-state b').textContent]"), [0, "В избранном пока пусто"]);
-await js(`menu.querySelector('[data-slash-category=websites]').click(); menu.querySelector('[data-favorite=${OD.name}]').click(); menu.querySelector('[data-slash-category=recent]').click(); true`);
+await jsSteps(`menu.querySelector('[data-slash-category=websites]').click()`,
+  `menu.querySelector('[data-favorite=${OD.name}]').click()`,
+  `menu.querySelector('[data-slash-category=recent]').click(); true`);
 check("Recent contains used and pinned skills in usage order", await menuItems(), [ALMANAC.title, OD.title, OD_APP.title]);
 await js("menu.querySelector('[data-library]').click(); true");
 check("the full library keeps the Recent collection and its order", await js("[library.collection, document.querySelector('[data-skill]').dataset.skill]"), ["recent", ALMANAC.name]);
@@ -849,7 +925,8 @@ await js("menu.querySelector('[data-skill-view=list]').click(); true");
 check("switching to the list preserves the selection and active skill", await js("[__t.get().slashView, __t.get().slash.items[__t.get().slash.i].name, segments().filter(s=>s.kind==='skill').map(s=>s.name)]"), ["list", "graphite", ["graphite"]]);
 await js("menu.querySelector('[data-skill-view=grid]').click(); true");
 await key("Enter", "Enter", 13);
-await js(`clearDraft(); __t.set({draftSkills:[${JSON.stringify(OD.name)}]}); document.querySelector('#pinnedBtn b').click(); menu.querySelector('[data-a=add]').click(); true`);
+await jsSteps(`clearDraft(); __t.set({draftSkills:[${JSON.stringify(OD.name)}]}); document.querySelector('#pinnedBtn b').click()`,
+  `menu.querySelector('[data-a=add]').click(); true`);
 check("the same grid mode is available while pinning skills", await js("[__t.get().slash.mode, !!menu.querySelector('.skill-grid'), document.activeElement.id]"), ["pin", true, "sq"]);
 await key("ArrowRight", "ArrowRight", 39);
 check("Right also navigates grid cards in pin mode", await js("__t.get().slash.items[__t.get().slash.i].name"), "paper");
@@ -930,10 +1007,12 @@ await key('Escape','Escape',27);
 check("Escape closes only the sources and restores the editor caret",await js("[document.activeElement===ed,!!document.querySelector('[data-source-options]'),menu?.dataset.kind]"),[true,false,'slash']);
 await js("menu.querySelector('[data-slash-category=favorites]').click();true");
 check("Favorites composes with multiple source chips",await js("__t.get().slash.items.map(k=>k.name)"),[OD.name]);
-await js("menu.querySelector('[data-slash-category=recent]').click();menu.querySelector('[data-library]').click();true");
+await jsSteps("menu.querySelector('[data-slash-category=recent]').click()",
+  "menu.querySelector('[data-library]').click();true");
 check("the full library inherits every enabled source",await js("[library.sources,library.collection,[...document.querySelectorAll('[data-skill]')].every(b=>b.dataset.skill.startsWith('hallmark-')||b.dataset.skill.startsWith('opendesign-'))]"),[['hallmark','opendesign'],'recent',true]);
 await key('Escape','Escape',27);
-await js(`clearDraft();__t.set({draftSkills:[${JSON.stringify(ALMANAC.name)}]});document.querySelector('#pinnedBtn b').click();menu.querySelector('[data-a=add]').click();true`);
+await jsSteps(`clearDraft();__t.set({draftSkills:[${JSON.stringify(ALMANAC.name)}]});document.querySelector('#pinnedBtn b').click()`,
+  `menu.querySelector('[data-a=add]').click();true`);
 await sources(['opendesign']);
 check("pin mode remembers and applies source chips",await js("[__t.get().slash.sources,document.activeElement.id]"),[['opendesign'],'sq']);
 await type('hiking');await key('Enter','Enter',13);await sleep(50);
@@ -974,7 +1053,8 @@ await key('Escape','Escape',27);
 check("returning from the card preserves subtype", await js("[library.resourceKind,document.querySelector('[data-resource-kind=components]').getAttribute('aria-pressed')]"), ['components','true']);
 await js("document.querySelector('[data-resource-kind=ui-kit]').click();true");
 check("UI kit filter selects the kit", await js("[...document.querySelectorAll('[data-skill]')].map(b=>b.dataset.skill)"), ['design-figma-simple']);
-await js("document.querySelector('[data-group=library]').click();document.getElementById('skillCategory').value='websites';document.getElementById('skillCategory').dispatchEvent(new Event('change',{bubbles:true}));true");
+await jsSteps("document.querySelector('[data-group=library]').click()",
+  "document.getElementById('skillCategory').value='websites';document.getElementById('skillCategory').dispatchEvent(new Event('change',{bubbles:true}));true");
 check("changing design type clears incompatible kind and group", await js("[library.resourceKind,library.group,[...document.querySelectorAll('[data-skill]')].map(b=>b.dataset.skill)]"), ['all','all',[OD.name]]);
 await key('Escape','Escape',27);
 await js("clearDraft();ed.focus();true");await type('/');
@@ -990,7 +1070,8 @@ await sources(['opendesign','hallmark']);await key('Escape','Escape',27);
 // The real skill cards attach to a message, pin to a draft chat and send both levels.
 await js("clearDraft();__t.set({chat:null,draftSkills:['design-carbon'],slashSources:null});ed.focus();true");await type('Build an access screen');
 const openDesignCard = async (name) => {
-  await js("document.getElementById('attachBtn').click();menu.querySelector('[data-a=library]').click();true");
+  await jsSteps("document.getElementById('attachBtn').click()",
+  "menu.querySelector('[data-a=library]').click();true");
   await chooseSources('library',['design-resources']);
   await js(`document.querySelector('[data-skill=${name}]').click();true`);await sleep(60);
 };
@@ -1015,8 +1096,8 @@ await js("__t.set({draftSkills:[]});true");
 
 // ---- Strict: the start card, the one-line input, any file, the queue ----
 await js(`__emit({type: "state", state: ${JSON.stringify({...STATE, chats: [{id: "c1", title: "Сделай", agent: "claude", updated: 1}]})}}); newChat(); true`);
-check("an empty input is one line, + next to the model", await js("[document.getElementById('box').classList.contains('compact'), getComputedStyle(document.getElementById('attachBtn')).display !== 'none', document.getElementById('sendBtn').disabled]"), [true, true, true]);
-check("the empty input sits in the middle of the box, level with send", await js("(() => { const e = document.getElementById('input').getBoundingClientRect(), b = document.getElementById('sendBtn').getBoundingClientRect(); return Math.round(e.top + e.height / 2) === Math.round(b.top + b.height / 2); })()"), true);
+check("PromptBox keeps attach, model picker and send inside the box", await js("(() => { const box = document.getElementById('box'); return [box.contains(document.getElementById('attachBtn')), box.contains(document.getElementById('pickerBtn')), box.contains(document.getElementById('sendBtn')), document.getElementById('sendBtn').disabled]; })()"), [true, true, true, true]);
+check("attach, model picker and send align on the bottom bar below the input", await js("(() => { const i = document.getElementById('input').getBoundingClientRect(), a = document.getElementById('attachBtn').getBoundingClientRect(), p = document.getElementById('pickerBtn').getBoundingClientRect(), s = document.getElementById('sendBtn').getBoundingClientRect(); return [i.bottom <= s.top + 2, Math.abs((a.top + a.height / 2) - (s.top + s.height / 2)) <= 2, Math.abs((p.top + p.height / 2) - (s.top + s.height / 2)) <= 2]; })()"), [true, true, true]);
 await press("3");
 check("1–3 pick a way to start", await js("document.querySelector('.choice.on b').textContent"), "Привести к токенам");
 await js(`__replies["/api/send"] = ${JSON.stringify({...CHAT, id: "c3", messages: [{role: "user", segments: [{kind: "text", text: "x"}]}]})}; true`);
@@ -1025,8 +1106,8 @@ await sleep(50);
 check("Enter starts it", (await calls("/api/send")).at(-1).segments.map((s) => s.text ?? s.kind), ["Приведи цвета и тексты к переменным и стилям файла "]);
 await js(`newChat(); __replies["/api/upload"] = {path: "/state/images/x-tokens.json", size: 4100};
   addFile(new File(["{}"], "tokens.json", {type: "application/json"})).then(() => true)`);
-check("any file attaches, as a tile with its type and size", await js("[segments().map(s => s.kind + ':' + s.label), document.querySelector('#attachments .filetile').textContent, document.getElementById('box').classList.contains('compact')]"),
-      [["file:tokens.json"], "tokens.jsonJSON · 4 КБ", false]);
+check("any file attaches, as a tile with its type and size", await js("[segments().map(s => s.kind + ':' + s.label), document.querySelector('#attachments .filetile').textContent, document.getElementById('attachments').children.length]"),
+      [["file:tokens.json"], "tokens.jsonJSON · 4 КБ", 1]);
 check("its upload carries the name", (await calls("/api/upload")).at(-1).name, "tokens.json");
 await js(`clearDraft(); __t.set({chat: ${JSON.stringify({...CHAT, id: "c1", messages: [{role: "user", segments: [{kind: "text", text: "x"}]}, {role: "assistant", agent: "claude", running: true, parts: []}]})}});
   __emit({type: "running", running: [{chat: "c1", file: "/d/x.figcraft"}]}); ed.focus(); true`);
@@ -1040,6 +1121,187 @@ await js(`__emit({type: "running", running: []}); true`);
 await sleep(50);
 check("and goes once the agent stops", (({chat, segments}) => ({chat, segments}))((await calls("/api/send")).at(-1)), {chat: "c1", segments: [{kind: "text", text: "и на экране С тоже"}]});
 
+// ---- Stage 3: Draft mode, parallel multi-screen redesign, live context meter ----
+await js("newChat(); ed.focus(); true");
+await js("document.getElementById('draftBtn').click(); true");
+check("draft button toggles on without horizontal overflow", await js("[document.getElementById('draftBtn').getAttribute('aria-pressed'), document.documentElement.scrollWidth <= innerWidth]"), ["true", true]);
+await type("Первый экран");
+await js(`__replies["/api/send"] = ${JSON.stringify({...CHAT, id: "c-draft", messages: [
+  {role: "user", text: "Первый экран", segments: [{kind: "text", text: "Первый экран"}], draft: true},
+  {role: "assistant", agent: "claude", model: "claude-opus-5-5", running: false, draft: true, parts: [{kind: "text", text: "Собрал набросок."}]}]})}; true`);
+await key("Enter", "Enter", 13);
+await sleep(50);
+check("draft send carries draft=true and resets the toggle", [(await calls("/api/send")).at(-1).draft, await js("document.getElementById('draftBtn').getAttribute('aria-pressed')")], [true, "false"]);
+check("finished draft shows polish and spread follow-ups", await js("[...document.querySelectorAll('.draftbar button')].map(b => b.textContent)"), ["Доработать до чистовика", "На другие экраны…"]);
+await js("document.querySelector('[data-draft-act=spread]').click(); true");
+check("spread draft prefills the composer", await js("segments().map(s => s.text).join('').startsWith('Набросок утверждён. Перенеси')"), true);
+await js("clearDraft(); insertChips([{kind:'layer',id:5,label:'Главная',icon:'frame'},{kind:'layer',id:6,label:'Детали',icon:'frame'}]); true");
+check("attaching 2+ layers reveals the parallel screens toggle", await js("document.getElementById('parallelBtn')?.textContent.includes('Параллельно · 2 экрана')"), true);
+await js("document.getElementById('parallelBtn').click(); true");
+await type("Обнови");
+await key("Enter", "Enter", 13);
+await sleep(50);
+check("parallel screens sends parallel=true and resets", [(await calls("/api/send")).at(-1).parallel, await js("__t.get().parallelMode")], [true, false]);
+const PSCREENS = {...CHAT, id: "c-par", messages: [
+  {role: "user", text: "Обнови", segments: [{kind: "text", text: "Обнови"}], parallel: 2},
+  {role: "assistant", agent: "claude", model: "claude-opus-5-5", parts: [], variants: {run: "rs1", count: 2, frames: [21, 22], axis: "screens"}},
+  {role: "assistant", agent: "claude", model: "claude-opus-5-5", parts: [], took: 42, changes: {steps: 2, top: [], ids: [21]},
+   lane: {run: "rs1", n: 1, of: 2, title: "Главная", frame: 21, axis: "screens"}},
+  {role: "assistant", agent: "claude", model: "claude-opus-5-5", parts: [], took: 51, changes: {steps: 3, top: [], ids: [22]},
+   lane: {run: "rs1", n: 2, of: 2, title: "Детали", frame: 22, axis: "screens"}}]};
+await js(`__t.set({chat: ${JSON.stringify(PSCREENS)}}); true`);
+check("parallel screens hides pick and mix, offers review together", await js("[!!document.querySelector('[data-lane-act=pick]'), document.querySelector('.runbar .rhead b').textContent, [...document.querySelectorAll('.runbar .row button')].map(b => b.textContent)]"),
+      [false, "Параллельно · 2 экрана", ["Проверить вместе"]]);
+await js(`__emit({type: "running", running: [{chat: "c-live", file: "/d/x.figcraft"}]});
+  __t.set({chat: ${JSON.stringify({...CHAT, id: "c-live", messages: [
+    {role: "user", segments: [{kind: "text", text: "x"}]},
+    {role: "assistant", agent: "claude", running: true, liveContext: 135000,
+     parts: [{kind: "step", id: "s1", label: "build", status: "ok"}, {kind: "step", id: "s2", label: "lint_frame", status: "run"}]}]})}}); true`);
+check("working bar shows live step count and warning context badge", await js("[document.getElementById('working').textContent.includes('2 шага'), document.querySelector('#working .live-ctx')?.textContent, document.querySelector('#working .live-ctx')?.classList.contains('warn'), document.documentElement.scrollWidth <= innerWidth]"),
+      [true, "135.0k", true, true]);
+await js(`__emit({type: "running", running: []}); true`);
+await js(`__t.set({S: {...S, settings: {...S.settings, agent: "antigravity", model: "gemini-4-neon-high"},
+  agents: [...S.agents, {id: "antigravity", name: "Antigravity", ok: true, path: "/bin/agy", version: "1.5.16",
+    models: [
+      {id: "gemini-4-neon-high", name: "Gemini 4 Neon (High)", window: 1000000},
+      {id: "gemini-4-neon-xhigh", name: "Gemini 4 Neon (XHigh)", window: 1000000},
+      {id: "gemini-4-neon-medium", name: "Gemini 4 Neon (Medium)", window: 1000000},
+      {id: "gemini-4-neon-low", name: "Gemini 4 Neon (Low)", window: 1000000},
+      {id: "gemini-4-carbon-high", name: "Gemini 4 Carbon (High)", window: 1000000},
+      {id: "gemini-4-carbon-low", name: "Gemini 4 Carbon (Low)", window: 1000000},
+    ]}]}}); true`);
+check("Antigravity renders its SVG mark, clean model name and separate effort pill", await js("[!!document.querySelector('#pickerBtn .mark.antigravity svg.g path'), document.querySelector('#pickerBtn b').textContent, document.getElementById('effortBtn')?.textContent]"),
+      [true, "Gemini 4 Neon", "High"]);
+await js("document.getElementById('pickerBtn').click(); true");
+check("ModelPicker deduplicates effort variants into clean base models", await js("[...menu.querySelectorAll('[data-agent=antigravity] [data-model]')].map(b => b.querySelector('.t').textContent)"),
+      ["Gemini 4 Neon", "Gemini 4 Carbon"]);
+await key("Escape", "Escape", 27);
+await js("document.getElementById('effortBtn').click(); true");
+check("Effort menu shows only the active model's supported effort levels", await js("[...menu.querySelectorAll('[data-effort-opt]')].map(b => b.dataset.effortOpt)"),
+      ["low", "medium", "high", "xhigh"]);
+await js("menu.querySelector('[data-effort-opt=xhigh]').click(); true");
+check("Picking effort switches the underlying Antigravity model slug", await js("[S.settings.model, document.getElementById('effortBtn').textContent]"),
+      ["gemini-4-neon-xhigh", "XHigh"]);
+await js(`window.__variantSettings = S.settings.variants;
+  __t.set({S: {...S, settings: {...S.settings, variants: {}}}});
+  document.getElementById('timesBtn').click(); true`);
+await js("menu.querySelector('[data-times=\"2\"]').click(); true");
+const antigravityModelRows = `[...menu.querySelectorAll('[data-pick-model^="antigravity/"]')].map(b => [b.querySelector('.t').textContent, b.classList.contains('on')])`;
+for (const who of [-1, 0]) {
+  await js(`menu.querySelector('[data-vmodel="${who}"]').click(); true`);
+  check(`Variants model picker groups Antigravity effort levels (${who})`, await js(antigravityModelRows),
+        [["Gemini 4 Neon", true], ["Gemini 4 Carbon", false]]);
+  check(`Variants model picker keeps the selected Antigravity slug (${who})`,
+        await js("menu.querySelector('[data-pick-model].on').dataset.pickModel"), "antigravity/gemini-4-neon-xhigh");
+  await js("menu.querySelector('.keys button').click(); true");
+}
+await js(`(() => {
+  const effort = menu.querySelector('[data-veffort="0"]');
+  effort.value = "gemini-4-neon-low";
+  effort.dispatchEvent(new Event("change", {bubbles: true}));
+})()`);
+check("Variants save a lane's Antigravity effort as its model slug",
+      (await calls("/api/settings")).pop().variants.lanes[0], {agent: "antigravity", model: "gemini-4-neon-low"});
+await key("Escape", "Escape", 27);
+await js("__t.set({times: 1, S: {...S, settings: {...S.settings, variants: __variantSettings}}}); true");
+
+// ---- Model visibility: settings and both model pickers ----
+await jsSteps(`window.__previousSettingsReply = __replies["/api/settings"];
+  __replies["/api/settings"] = (url) => {
+    const {agent, key, keys = [key], visible} = __api.at(-1)[1].modelVisibility;
+    const hiddenModels = {...S.settings.hiddenModels};
+    const hidden = new Set(hiddenModels[agent]);
+    for (const id of keys) {
+      if (visible) hidden.delete(id); else hidden.add(id);
+    }
+    if (hidden.size) hiddenModels[agent] = [...hidden]; else delete hiddenModels[agent];
+    return {hiddenModels};
+  };
+  document.getElementById('toSettings').click()`,
+  `document.querySelector('[data-model-agent=antigravity] summary').click(); true`);
+await sleep(50);
+const agyCheckboxes = `[...document.querySelectorAll('[data-model-agent=antigravity] label')].map(row => [row.textContent, row.querySelector('input').checked])`;
+check("agent settings show one checked option per model family", await js(agyCheckboxes),
+      [["Gemini 4 Neon", true], ["Gemini 4 Carbon", true]]);
+await js("document.querySelector('[data-model-agent=antigravity] input[type=search]').focus(); true");
+await type("neon low");
+check("agent model search matches a reasoning variant", await js(agyCheckboxes), [["Gemini 4 Neon", true]]);
+await js("document.querySelector('[data-model-agent=antigravity] input[type=checkbox]').click(); true");
+check("hiding saves the model family key", (await calls("/api/settings")).at(-1),
+      {modelVisibility: {agent: "antigravity", key: "gemini-4-neon", visible: false}});
+check("the checkbox shows the saved preference", await js(agyCheckboxes), [["Gemini 4 Neon", false]]);
+await jsSteps("document.getElementById('back').click()",
+  "document.getElementById('pickerBtn').click(); true");
+check("a hidden model leaves the chat picker and the current chat keeps its model",
+      await js("[[...menu.querySelectorAll('[data-agent=antigravity] [data-model] .t')].map(row => row.textContent), S.settings.model]"),
+      [["Gemini 4 Carbon"], "gemini-4-neon-xhigh"]);
+await key("Escape", "Escape", 27);
+await jsSteps("document.getElementById('timesBtn').click()",
+  "menu.querySelector('[data-times=\"2\"]').click(); true");
+for (const who of [-1, 0]) {
+  await js(`menu.querySelector('[data-vmodel="${who}"]').click(); true`);
+  check(`the variants picker hides the same model (${who})`, await js(antigravityModelRows), [["Gemini 4 Carbon", false]]);
+  await js("menu.querySelector('.keys button').click(); true");
+}
+await key("Escape", "Escape", 27);
+await jsSteps(`__t.set({times: 1});
+  document.getElementById('toSettings').click()`,
+  `document.querySelector('[data-model-agent=antigravity] summary').click(); true`);
+await sleep(50);
+await js(`document.querySelector('[data-model-agent=antigravity] input[type=checkbox]:not(:checked)').click(); true`);
+check("the unchecked model can be restored", await js(agyCheckboxes), [["Gemini 4 Neon", true], ["Gemini 4 Carbon", true]]);
+await js("document.querySelector('[data-model-agent=antigravity] input[type=search]').focus(); true");
+await type("neon");
+const bulkModels = ["gemini-4-neon", "gemini-4-carbon"];
+for (const [action, visible] of [["hide", false], ["show", true]]) {
+  const beforeBulk = (await calls("/api/settings")).length;
+  await js(`document.querySelector('[data-model-agent=antigravity] [data-model-bulk="${action}"]').click(); true`);
+  check(`bulk ${action} applies to all models, including those outside the search, in one request`,
+        (await calls("/api/settings")).slice(beforeBulk),
+        [{modelVisibility: {agent: "antigravity", keys: bulkModels, visible}}]);
+  check(`bulk ${action} updates the displayed checkboxes`, await js(agyCheckboxes), [["Gemini 4 Neon", visible]]);
+}
+await js(`__replies["/api/settings"] = __previousSettingsReply; document.getElementById('back').click(); true`);
+
+// ---- Rare UI PromptBox: hold-to-charge effort, Escape cancel, effort pill & dark theme ----
+await js("newChat(); ed.focus(); true");
+await type("Пересобери экран оплаты");
+const sendRect = await js("(() => { const r = document.getElementById('sendBtn').getBoundingClientRect(); return {x: r.left + r.width / 2, y: r.top + r.height / 2}; })()");
+const sendsBeforeCharge = (await calls("/api/send")).length;
+await send("Input.dispatchMouseEvent", {type: "mousePressed", button: "left", clickCount: 1, ...sendRect});
+await sleep(920);
+check("holding send charges effort and shows the 3-bar meter", await js("[document.getElementById('box').dataset.charging, document.getElementById('box').dataset.effort, !!document.querySelector('[data-slot=\"prompt-box-effort\"]'), document.querySelectorAll('.pb-effort-bar.on').length >= 2]"),
+      ["true", "high", true, true]);
+if (shot) { const r = await send("Page.captureScreenshot", {format: "png"}); fs.writeFileSync(shot + ".charge-light.png", Buffer.from(r.data, "base64")); }
+await key("Escape", "Escape", 27);
+await send("Input.dispatchMouseEvent", {type: "mouseReleased", button: "left", clickCount: 1, ...sendRect});
+await sleep(50);
+check("Escape while charging cancels without sending", [(await calls("/api/send")).length - sendsBeforeCharge, await js("!!document.getElementById('box').dataset.charging")], [0, false]);
+
+await js(`__replies["/api/send"] = ${JSON.stringify({...CHAT, id: "c-effort", messages: [
+  {role: "user", text: "Пересобери экран оплаты", segments: [{kind: "text", text: "Пересобери экран оплаты"}]},
+  {role: "assistant", agent: "antigravity", model: "gemini-4-neon-high", effort: "max", running: false, parts: [{kind: "text", text: "Готово."}]}]})}; true`);
+await send("Input.dispatchMouseEvent", {type: "mousePressed", button: "left", clickCount: 1, ...sendRect});
+await sleep(1650);
+check("holding past level 2 reaches deep effort", await js("[document.getElementById('box').dataset.effort, document.querySelectorAll('.pb-effort-bar.on').length]"), ["max", 3]);
+if (shot) {
+  await js("document.querySelector('meta[name=\"color-scheme\"]').content = 'dark'; true");
+  await sleep(60);
+  const r = await send("Page.captureScreenshot", {format: "png"});
+  fs.writeFileSync(shot + ".charge-dark.png", Buffer.from(r.data, "base64"));
+}
+await send("Input.dispatchMouseEvent", {type: "mouseReleased", button: "left", clickCount: 1, ...sendRect});
+await sleep(120);
+check("releasing sends effort=max and renders the effort badge", [(await calls("/api/send")).at(-1).effort, await js("!!document.querySelector('.effort-pill.max')")], ["max", true]);
+if (shot) {
+  await js("document.getElementById('pickerBtn').click(); true");
+  await sleep(420);
+  const r = await send("Page.captureScreenshot", {format: "png"});
+  fs.writeFileSync(shot + ".models-dark.png", Buffer.from(r.data, "base64"));
+  await key("Escape", "Escape", 27);
+  await js("document.querySelector('meta[name=\"color-scheme\"]').content = 'light dark'; true");
+}
+
 if (shot) {
   await js("__t.set({view: 'remarks'}); true");
   await sleep(300);
@@ -1050,6 +1312,229 @@ await send("Page.reload"); await sleep(500);
 check("favorites and recent skills survive a page reload", await js(`const p=__t.get().skillPrefs; [p.favorites.includes(${JSON.stringify(OD.name)}), p.recent.includes(${JSON.stringify(ALMANAC.name)})]`), [true, true]);
 check("the chosen skill display survives a page reload", await js("__t.get().slashView"), "preview");
 check("enabled sources survive a page reload",await js("__t.get().slashSources"),["design-resources"]);
+
+// A selection updates the composer without measuring the transcript. A gap needs one fresh snapshot.
+await js(`__es.onopen?.(); __emit({type:"state", state:{...${JSON.stringify(STATE)}, chats:[${JSON.stringify(CHAT)}]}});
+  __t.set({chat:${JSON.stringify(reply([{kind:"text", text:"before"}]))}}); true`);
+await js(`window.__historyReads = 0;
+  const historyHeight = Object.getOwnPropertyDescriptor(Element.prototype, "scrollHeight").get;
+  Object.defineProperty(document.getElementById('main'), 'scrollHeight', {get() { window.__historyReads++; return historyHeight.call(this); }});
+  window.__oldRow = chat.messages[0];
+  __emit({type:"selection", selection:[{id:3, name:"Header", type:"FRAME"}]}); true`);
+check("selection updates the suggestion without laying out history",
+  await js("[!!document.getElementById('selectionSuggestion'), __historyReads]"), [true, 0]);
+const streamEvent = {type: "chat-patch", id: CHAT.id, seq: 1, length: 2,
+  rows: [[1, {role: "assistant", parts: [{kind: "text", text: "streamed"}]}]]};
+await js(`__emit(${JSON.stringify(streamEvent)}); true`);
+check("only the streamed row is replaced", await js("[chat.messages[0] === __oldRow, document.getElementById('main').textContent.includes('streamed'), __historyReads > 0]"), [true, true, true]);
+await js(`__emit(${JSON.stringify({...streamEvent, seq: 2, appended: 1, rows: [[1, {role: "user", text: "next"}]]})}); true`);
+check("the oldest row rolls off when history is capped", await js("[chat.messages[0].parts[0].text, chat.messages[1].text]"), ["streamed", "next"]);
+for (const error of [`__emit(${JSON.stringify({...streamEvent, seq: 4})})`, "__es.onerror()"]) {
+  await js(`window.__previousStream = __es; ${error}; true`);
+  for (let i = 0; i < 100 && await js("__previousStream === __es"); i++) await sleep(30);
+  check("reconnect requests the active chat on the new stream", await js("[__previousStream !== __es, __es.url]"), [true, "/api/events?chat=c1"]);
+  await js(`__es.onopen?.(); __emit({type:"state",state:{...S,chats:[${JSON.stringify(CHAT)}]}});
+    __emit({type:"chat",chat:{...${JSON.stringify(CHAT)}, streamSeq:3, messages:[{role:"user",text:"restored"}]}}); true`);
+}
+check("repeated reconnects restore the chat with one remarks timer and no state GET",
+  [await js("chat.messages[0].text"), await js("__remarkTimers"), (await calls("/api/state")).length], ["restored", 1, 0]);
+
+await jsSteps(`window.__snapshot = chat; __replies["/api/chat?"] = () => new Promise(resolve => { window.__releaseChat = resolve; });
+  document.getElementById("chatsBtn").click()`, `document.querySelector('[data-id="c1"]').click()`);
+await js(`__emit({type:"chat-patch", id:"c1", seq:4, length:1, rows:[[0,{role:"user",text:"arrived during GET"}]]});
+  __releaseChat(__snapshot); true`);
+check("a delayed HTTP snapshot preserves newer stream events", await js("[chat.streamSeq, chat.messages[0].text]"), [4, "arrived during GET"]);
+
+// Decoupled /api/skills loading via skillsVersion and virtualized rendering for large catalogs (200+ skills).
+const BIG_SKILLS = Array.from({length: 200}, (_, i) => ({
+  name: `big-style-${String(i).padStart(3, "0")}`,
+  title: `Big Style ${i}`,
+  summary: i === 187 ? "target obsidian blueprint" : `design system variant ${i}`,
+  group: i % 2 === 0 ? "style" : "component",
+  mode: "manual",
+  source: "user",
+  origin: "opendesign",
+}));
+await js(`__api.length = 0; __t.set({slashSources: null});
+  __replies["/api/skills"] = ${JSON.stringify(BIG_SKILLS)};
+  __emit({type: "state", state: {...${JSON.stringify(STATE)}, skillsVersion: '"v-big-200"'}});
+  true`);
+await sleep(60);
+await js(`__emit({type: "state", state: {...${JSON.stringify(STATE)}, skillsVersion: '"v-big-200"'}}); true`);
+await sleep(40);
+check("skills load once from /api/skills when skillsVersion changes",
+  [await js("S.skills.length"), (await calls("/api/skills")).length], [200, 1]);
+await js(`clearDraft(); ed.focus(); true`);
+await type("/");
+await sleep(50);
+check("SlashMenu virtualizes 200 skills into a bounded DOM window",
+  await js("(() => { const n = document.querySelectorAll('.slash-list [data-k]').length; return n > 0 && n < 80; })()"), true);
+await type("obsidian");
+await sleep(50);
+check("SlashMenu search finds a deep skill in the precomputed index",
+  await js("document.querySelector('.slash-list [data-skill-title]')?.textContent"), "Big Style 187");
+await js(`document.querySelector('[data-library]').click(); true`);
+await sleep(50);
+await js(`const q = document.querySelector('.skill-library input[type="search"]'); if (q && q.value) { __t.set({library: {...library, q: "", sources: null, category: "all"}}); } true`);
+await sleep(50);
+check("Library virtualizes 200 skills into a bounded DOM window",
+  await js("(() => { const n = document.querySelectorAll('.skill-library [data-skill]').length; return n > 0 && n < 80; })()"), true);
+await js(`document.getElementById("libraryBack").click(); true`);
+await sleep(30);
+// Toggling the live canvas off keeps its DOM mounted hidden so WASM is not torn down.
+await js(`document.getElementById("canvasToggle").click(); true`);
+await sleep(30);
+const mountedOpen = await js("[!!document.querySelector('.live-canvas'), document.querySelector('.live-canvas')?.hidden]");
+await js(`document.getElementById("canvasToggle").click(); true`);
+await sleep(30);
+const mountedHidden = await js("[!!document.querySelector('.live-canvas'), document.querySelector('.live-canvas')?.hidden]");
+check("toggling the canvas hides it without destroying the mounted LiveCanvas", [mountedOpen, mountedHidden], [[true, false], [true, true]]);
+
+// Long chats (>60 messages) window their initial render and expand earlier history on demand.
+const LONG_CHAT = {
+  ...CHAT,
+  id: "c-long",
+  messages: Array.from({length: 90}, (_, i) => (
+    i % 2 === 0
+      ? {role: "user", text: `Prompt ${i}`}
+      : {role: "assistant", parts: [{kind: "text", text: `Reply ${i}`}]}
+  )),
+};
+await js(`__t.set({chat: ${JSON.stringify(LONG_CHAT)}}); true`);
+await sleep(50);
+const windowed = await js("[document.querySelectorAll('#main .umsg, #main .agent').length, !!document.querySelector('[data-show-earlier]'), document.querySelector('#main .agent')?.dataset.i]");
+await js(`document.querySelector('[data-show-earlier]').click(); true`);
+await sleep(50);
+const expanded = await js("[document.querySelectorAll('#main .umsg, #main .agent').length, !!document.querySelector('[data-show-earlier]')]");
+check("long chats window the initial render and expand earlier messages on click", [windowed, expanded], [[60, true, "31"], [90, false]]);
+
+// Hold the project navigation, then its initial state, to inspect both sides of a slow dashboard click.
+const project = {name: "x", key: "0123456789abcdef", path: STATE.doc.path, available: true, preview: null};
+const projectUrl = "/p/" + project.key + "/";
+const html = fs.readFileSync(new URL(page));
+let sawCardProgress = false;
+const fixture = createServer(async (req, res) => {
+  if (req.url.startsWith("/figcraft-web/")) {
+    res.writeHead(200, {"Content-Type": "text/html"}).end(`<canvas></canvas><script>
+      let ids = [];
+      const canvas = document.querySelector("canvas");
+      for (const type of ["pointerup", "keyup"]) canvas.addEventListener(type, e => {
+        e.stopPropagation();
+        ids = type === "pointerup" ? [42] : [];
+      });
+      window.figcraft = {
+        execute: async cmd => cmd === "collab.peers" ? {status:"live", url:"test", sessions:[]} : {session:1},
+        request: async cmd => cmd === "document.inspect" ? {id:1, currentPage:1, pages:[], selection:ids}
+          : cmd === "node.get" ? {name:"Selected frame", type:"FRAME", width:10, height:20} : {}
+      };
+    </script>`);
+    return;
+  }
+  if (req.url === "/card-progress") { sawCardProgress = true; res.writeHead(204).end(); return; }
+  if (req.url === projectUrl) await sleep(450);
+  if (req.url !== projectUrl && req.url !== "/projects") { res.writeHead(404).end(); return; }
+  res.writeHead(200, {"Content-Type": "text/html; charset=utf-8"}).end(html);
+});
+await new Promise(resolve => fixture.listen(0, "127.0.0.1", resolve));
+async function waitForElement(selector) {
+  for (let i = 0; i < 100; i++) {
+    if (await js(`!!document.querySelector(${JSON.stringify(selector)})`)) return;
+    await sleep(30);
+  }
+  throw new Error("Missing " + selector);
+}
+try {
+  await send("Page.addScriptToEvaluateOnNewDocument", {source: `
+    __replies["${projectUrl}api/live-canvas"] = {url:"test"};
+    __replies["/api/dashboard/models"] = {agents: [], settings: {}};
+    __replies["/api/dashboard"] = {projects: [${JSON.stringify(project)}], chats: [], folder: ""};`});
+  await send("Page.navigate", {url: "http://127.0.0.1:" + fixture.address().port + "/projects"});
+  await waitForElement("a.dashboard-card");
+  await js(`const card = document.querySelector('a.dashboard-card');
+    requestAnimationFrame(() => {
+      if (card.querySelector('.loading-status')?.getBoundingClientRect().width) navigator.sendBeacon('/card-progress');
+    });
+    card.click()`);
+  await waitForElement(".live-canvas .loading-status");
+  check("the clicked project shows progress while its page is pending", sawCardProgress, true);
+  const layout = `(() => {
+    const canvas = document.querySelector('.live-canvas').getBoundingClientRect();
+    const box = document.querySelector('#box').getBoundingClientRect();
+    return [canvas.width, canvas.height, box.x, box.width];
+  })()`;
+  const measure = async width => {
+    await send("Emulation.setDeviceMetricsOverride", {width, height: 860, deviceScaleFactor: 1, mobile: false});
+    return js(layout);
+  };
+  const narrow = await measure(390), wide = await measure(1440);
+  check("the canvas has room before state arrives on mobile and desktop",
+    [narrow[1] > 0, wide[0] >= 1400, wide[2] >= 0, wide[3] > 280 && wide[3] < 520], [true, true, true, true]);
+  check("no canvas invitation is requested without the project path", (await calls(projectUrl + "api/live-canvas")).length, 0);
+  await js(`__emit({type: "state", state: ${JSON.stringify(STATE)}})`);
+  await waitForElement(".canvas-file-tools");
+  check("the composer and canvas keep their dimensions when state arrives", [await measure(1440), await measure(390)], [wide, narrow]);
+  check("the workspace joins the project from the first state", await calls(projectUrl + "api/live-canvas"), [{path: project.path}]);
+
+  await waitForElement(".live-canvas:not(:has(.live-status)) iframe");
+  const fireCanvasInput = type => js(`document.getElementById("projectCanvas").contentDocument.querySelector("canvas")
+    .dispatchEvent(new Event(${JSON.stringify(type)}, {bubbles:true}))`);
+  await fireCanvasInput("pointerup");
+  await sleep(150);
+  check("a consumed canvas click promptly suggests the selected frame",
+    await js("document.querySelector('#selectionSuggestion .chip')?.textContent"), "@Selected frame");
+  await fireCanvasInput("keyup");
+  await sleep(150);
+  check("a consumed canvas key promptly clears the suggestion", await js("!!document.querySelector('#selectionSuggestion')"), false);
+
+  // Option A pen.dev-style workspace modes: cropped FigCraft tab bar, side ↔ bottom dock, draft preservation, tool rail, inspector lift, peek drawer, upward chats menu.
+  await send("Emulation.setDeviceMetricsOverride", {width: 1440, height: 860, deviceScaleFactor: 1, mobile: false});
+  check("FigCraft top tab bar is cropped cleanly beneath the unified workspace header", await js(`(() => {
+    const top = document.querySelector(".workspace-top").getBoundingClientRect();
+    const lc = document.querySelector(".live-canvas").getBoundingClientRect();
+    const iframe = document.getElementById("projectCanvas").getBoundingClientRect();
+    const rail = document.querySelector(".tool-rail")?.getBoundingClientRect();
+    const panel = document.querySelector(".review-chat.in-side").getBoundingClientRect();
+    return [lc.top >= top.bottom - 1, iframe.top < lc.top - 30, !!rail && rail.left > panel.right];
+  })()`), [true, true, true]);
+  await js(`ed.focus(); true`);
+  await type("Черновик в доке");
+  await js(`document.getElementById("collapseDockBtn").click(); true`);
+  await sleep(50);
+  check("switching to bottom dock keeps the composer draft intact", await segs(), ["Черновик в доке"]);
+  const dockMetrics = await js(`(() => {
+    const d = document.getElementById("agentDock").getBoundingClientRect();
+    const centerDelta = Math.abs((d.left + d.width / 2) - window.innerWidth / 2);
+    return [centerDelta < 4, d.bottom > window.innerHeight - 30, !!document.querySelector(".tool-rail"), !!document.querySelector(".zoom-pill")];
+  })()`);
+  check("dock mode centers the agent bar at the bottom with tool rail and zoom pill", dockMetrics, [true, true, true, true]);
+  await js(`document.getElementById("chatsBtn").click(); true`);
+  await sleep(40);
+  check("chats menu opens upwards above the bottom dock without clipping", await js(`(() => {
+    const m = document.querySelector(".menu[data-kind=chats]")?.getBoundingClientRect();
+    const d = document.getElementById("agentDock").getBoundingClientRect();
+    return !!m && m.bottom <= d.top + 1 && m.top >= 50;
+  })()`), true);
+  await js(`document.getElementById("chatsBtn").click(); true`);
+  await sleep(30);
+  await js(`document.getElementById("dockPeekBtn").click(); true`);
+  await sleep(40);
+  check("dock peek toggle reveals the compact reply drawer above the dock", await js(`!!document.getElementById("dockPeek")`), true);
+  const dockBottomClean = await js(`document.getElementById("agentDock").getBoundingClientRect().bottom`);
+  await js(`document.getElementById("canvasInspectorBtn").click(); true`);
+  await sleep(220);
+  check("enabling FigCraft inspector in dock mode hides custom rail/zoom and lifts the dock above FigCraft toolbar",
+    await js(`[!document.querySelector(".tool-rail"), !document.querySelector(".zoom-pill"), document.getElementById("agentDock").getBoundingClientRect().bottom < ${dockBottomClean} - 30]`),
+    [true, true, true]);
+  await js(`document.getElementById("workspaceModeBtn").click(); true`);
+  await sleep(50);
+  check("expanding back to floating side panel preserves the draft", [await js(`document.querySelector(".review-workspace")?.classList.contains("mode-side")`), await segs()], [true, ["Черновик в доке"]]);
+  await js(`document.getElementById("panelSideBtn").click(); true`);
+  await sleep(30);
+  check("panel side toggle moves the floating panel to the right edge", await js(`document.querySelector(".review-chat.in-side").getBoundingClientRect().right > 1400`), true);
+} finally {
+  fixture.closeAllConnections();
+  fixture.close();
+}
 } finally {
 ws.close();
 const gone = new Promise((r) => chrome.once("exit", r));

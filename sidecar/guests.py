@@ -60,13 +60,14 @@ class Guest(FC):
         except RuntimeError:
             pass
         self.cmd("collab.join", link=link)
-        for _ in range(80):
+        # Fast ramp: local WebSocket joins settle in ~20-40ms; keeps the same ~20s overall timeout.
+        for delay in ([0.02] * 10 + [0.05] * 10 + [0.2] * 95):
             peers = self.cmd("collab.peers")
             if peers.get("status") == "live":
                 return
             if peers.get("status") == "failed":
                 break
-            time.sleep(0.25)
+            time.sleep(delay)
         self.close()
         raise RuntimeError(tr("не подключился к файлу: {why}", why=peers.get("reason") or peers.get("status")))
 
@@ -108,6 +109,9 @@ class Guest(FC):
             self.p.wait(5)
         except (OSError, subprocess.TimeoutExpired):
             self.p.kill()
+            self.p.wait()
+        self.p.stdin.close()
+        self.p.stdout.close()
 
 
 class Guests:
@@ -117,7 +121,8 @@ class Guests:
 
     IDLE = 20 * 60
 
-    def __init__(self, app_call):
+    def __init__(self, app_call, link_for=None):
+        self.link_for = link_for or (lambda path: app_call(lambda fc: host_link(fc, path)))
         self.app_call = app_call  # runs fn(fc) on the attached app
         self.by_path = {}  # (path, slot) → Guest
         self.lock = threading.Lock()
@@ -131,7 +136,7 @@ class Guests:
                 return g
             if g:
                 g.close()
-            g = Guest(path, self.app_call(lambda fc: host_link(fc, path)), name or tr("Агент"))
+            g = Guest(path, self.link_for(path), name or tr("Агент"))
             self.by_path[(path, slot)] = g
             return g
 

@@ -1,0 +1,19 @@
+{
+  "manifestVersion": 2,
+  "id": "figcraft-review",
+  "name": "FigCraft Review",
+  "version": "0.1.0",
+  "description": "Open a local .figcraft file in its FigCraft Review tab.",
+  "engines": {"orca": ">=1.4.279"},
+  "execution": "trusted-worker",
+  "pluginApi": 1,
+  "main": "worker.mjs",
+  "capabilities": [{"kind": "workspace:read"}],
+  "contributes": {
+    "customEditors": [{
+      "id": "figcraft-review", "title": "FigCraft Review",
+      "extensions": [".figcraft"], "priority": "default",
+      "contentKind": "bytes", "entry": "editor.ts", "frame": "isolated"
+    }]
+  }
+}

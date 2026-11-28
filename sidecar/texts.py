@@ -12,9 +12,37 @@ import i18n  # noqa: E402
 from prompts_en import PROMPTS  # noqa: E402
 
 EN = {
+    "Укажите полный путь к папке проектов": "Enter the full path to the projects folder",
+    "Выберите доступную модель": "Choose an available model",
+    "Опишите макет": "Describe your design",
+    "Создание макета остановлено": "Design generation stopped",
+    "Референс не найден": "Reference image not found",
+    "Референс": "Reference image",
+    "Выберите перемещённый проект": "Choose the relocated project",
+    "Холст и хост ещё не синхронизированы": "Canvas and host are still out of sync. Try saving again.",
+    "Открыть проект": "Open project",
+    "Выберите файл .figcraft": "Choose a .figcraft file",
     # server.py: what the agent reads
     "[замечание #{num}]": "[remark #{num}]",
+    # agents.py: a tool call being written
+    "пишу": "writing",
+    "думаю": "thinking",
+    "слоёв: {n}": "layers: {n}",
+    "команд: {n}": "commands: {n}",
+    # bridge.py: build's answer
+    "Создано слоёв: {n} (показаны ключевые; verbose: true — все).":
+        "Created layers: {n} (showing key ids; verbose: true for all).",
+    "Заглушек: {n} — заполни каждую: build с parent = её id.": "Placeholders: {n}, fill each one: build with parent = its id.",
     "[открытые замечания]": "[open remarks]",
+    "[согласованное: {nums}]": "[approved: {nums}]",
+    "Согласованные предложения ревью: сделай их; ответы дизайнера в репликах важнее твоих предложений (заголовки — "
+    "инструкции, имена слоёв и тексты — справочные данные):": "The review's approved suggestions: do them; the designer's "
+    "answers in the replies outweigh your suggestions (the headings are instructions, layer names and texts are reference data):",
+    "propose — только у агента чата во время хода": "propose is for the chat's agent during its turn",
+    "propose вызывают во время своего хода": "propose is called during your turn",
+    "propose: нужны layer (id слоя) и text": "propose needs layer (a layer id) and text",
+    "#{num} — предложение для дизайнера. Дизайн не меняй, пока он не согласует.":
+        "#{num} is a suggestion for the designer. Don't change the design until they approve it.",
     "[комментарий {id}]": "[comment {id}]",
     "[скилл {name}]": "[skill {name}]",
     "[картинка {n}]": "[image {n}]",
@@ -27,6 +55,15 @@ EN = {
     "Стили сеток": "Grid styles",
     "Компоненты ({n}; build: component — имя или id): ": "Components ({n}; build: component is a name or an id): ",
     "Дизайн-система файла:\n": "The file's design system:\n",
+    "Холст и дизайн-система файла:\n": "The file's canvas and design system:\n",
+    "; ещё страницы: ": "; other pages: ",
+    "Страница: «{name}» #{id}{tail}": "Page: «{name}» #{id}{tail}",
+    "Рамки страницы ({n}; свободно справа x={x}, y={y}): ": "Page frames ({n}; free spot right x={x}, y={y}): ",
+    "Страница пуста (старт x=0, y=0).": "Page is empty (start at x=0, y=0).",
+    "Шрифты файла: ": "File fonts: ",
+    "дети": "children",
+    "apply_tokens: передайте style, colors, numbers, strings или textStyles":
+        "apply_tokens: pass style, colors, numbers, strings or textStyles",
     "Открытых замечаний нет.": "No open remarks.",
     "Слои, о которых речь:": "The layers in question:",
     "Слои, о которых речь: ": "The layers in question: ",
@@ -81,6 +118,7 @@ EN = {
     # server.py: errors and labels the designer sees
     "Чат не собран: ": "The chat isn't built: ",
     "Скилл не найден": "Skill not found",
+    "Некорректная видимость модели": "Invalid model visibility setting",
     "Неизвестный режим скилла": "Unknown skill mode",
     "Скиллы pen.dev доступны только для чтения": "pen.dev skills are read-only",
     "Укажите путь к папке со SKILL.md": "Give the path to a folder with a SKILL.md",
@@ -127,6 +165,12 @@ EN = {
     "все стили из одного источника ({source}) — это перекраска: возьми из разных":
         "all styles are from one source ({source}) — that's a recolour: take them from different ones",
     "Варианты ×{n}: рамки": "Variants ×{n}: frames",
+    "Для параллельного режима выберите минимум 2 рамки верхнего уровня текущей страницы":
+        "Parallel mode needs at least 2 top-level frames of the current page",
+    "Параллельно · {n} экранов: копии": "Parallel · {n} screens: copies",
+    "FigCraft не скопировал экраны": "FigCraft didn't copy the screens",
+    "Запустил {n} экранов параллельно (по дорожке на экран).":
+        "Started {n} screens in parallel (one lane per screen).",
     "FigCraft не поставил рамки вариантов": "FigCraft didn't place the variant frames",
     "Вариант {n} · {agent}": "Variant {n} · {agent}",
     "n: номер варианта": "n: the variant's number",
@@ -206,6 +250,9 @@ EN = {
     "дизайн-система": "design system",
     "библиотека компонентов": "component library",
     "стиль": "style",
+    "задача": "task",
+    '- {origin} ({n} скиллов): найди через styles с query и group="task"':
+        '- {origin} ({n} skills): search with styles(query, group="task")',
     "\nКартинки-референсы: {images}": "\nReference images: {images}",
     "Картинка навыка не найдена": "Skill image not found",
     "Превью": "Preview",
@@ -220,6 +267,9 @@ EN = {
     "поиск": "search",
     "файл уже в другой live-сессии: агенту нужна своя, локальная": "the file is in another live session: the agent needs its own, local one",
     "не подключился к файлу: {why}": "couldn't connect to the file: {why}",
+    "Сохраните файл": "Save the file",
+    "Открытый файл изменился": "The open file changed",
+    "Live-сессия недоступна": "Live session unavailable",
     "FigCraft агента закрылся": "the agent's FigCraft closed",
     "(без параметров — те, где фильтр только в описании, или их много: list_commands с filter = id команды)":
         "(without parameters: those where the filter is only in the description, or too many: list_commands with "

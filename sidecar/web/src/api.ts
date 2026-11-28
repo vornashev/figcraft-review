@@ -2,20 +2,25 @@
 
 export type Seg = {
   kind: "text" | "layer" | "remark" | "remarks" | "skill" | "image" | "file" | string;
-  text?: string; id?: number; num?: number; path?: string; size?: number;
+  text?: string; id?: number; num?: number; nums?: number[]; path?: string; size?: number;
   name?: string; group?: string; label?: string; icon?: string; title?: string;
 };
+export type UsageRequest = {input?: number; output?: number; cacheRead?: number; cacheWrite?: number; context?: number; at?: number; dur?: number};
 export type Layer = {id: number; name: string; type?: string; size?: string; path?: string; more?: boolean};
 export type Step = {kind: "step"; id?: string; label: string; status: "ok" | "error" | "run" | "stopped"; t0?: number; took?: number; shots?: string[]};
 export type Part = Step | {kind: "text"; text: string; streaming?: boolean};
 export type Changes = {steps: number; ids: number[]; undone?: boolean;
   layers?: ({id: number; removed: true} | {id: number; name: string; type?: string; top?: string; removed?: false})[]};
+export type Effort = "low" | "medium" | "high" | "xhigh" | "max";
 export type Message = {
-  role: "user" | "assistant"; text?: string; segments?: Seg[]; agent?: string; model?: string;
+  role: "user" | "assistant"; text?: string; segments?: Seg[]; agent?: string; model?: string; effort?: Effort;
   parts?: Part[]; running?: boolean; error?: string; changes?: Changes; saved?: string;
   marked?: {num: number; status: string}[]; denied?: {tool: string; label: string}[];
+  proposed?: number[];  // a design review's suggestions (#N), left with the propose tool
   skills?: {name: string; title: string; group: string; level: string}[];
-  usage?: {input?: number; output?: number; cacheRead?: number; cacheWrite?: number; context?: number; window?: number; turns?: number};
+  usage?: {input?: number; output?: number; cacheRead?: number; cacheWrite?: number; context?: number; window?: number; turns?: number; requests?: UsageRequest[]};
+  liveContext?: number; liveOutput?: number; liveTurns?: number;
+  draft?: boolean; parallel?: number; projectSaved?: boolean; saveError?: string;
   took?: number; cost?: number; phases?: {prep?: number; first?: number};
   times?: number; auto?: boolean;  // a message asked for ×N variants; the chat wrote it itself (the comparison)
   toLane?: {run: string; n: number; title: string};  // a message into one variant's lane
@@ -30,7 +35,7 @@ export type Message = {
 export type Picked = {n: number; title: string; frame: number; undone?: boolean; frames: number[]; collections: number; styles: number;
   collection?: string | null; ownStyles: number};
 export type ChatSummary = {id: string; title: string; agent: string; model?: string; updated: number};
-export type Chat = ChatSummary & {file?: string; messages: Message[]; skills?: string[]; autoSkills?: boolean};
+export type Chat = ChatSummary & {streamSeq?: number; file?: string; saveFirstDesign?: boolean; session?: string; messages: Message[]; skills?: string[]; autoSkills?: boolean};
 export type Model = {id: string; name: string; description?: string};
 export type Agent = {id: string; name: string; ok: boolean; path?: string; version?: string; account?: string; models: Model[]};
 export type Skill = {name: string; title: string; summary: string; description?: string; group: string; mode: string; source: string;
@@ -49,11 +54,12 @@ export type Axis = "style" | "structure" | "adaptive";
 export type Preset = {name: string; count: number; orchestrator?: {agent: string; model: string} | null; lanes?: (Lane | null)[]; axis?: Axis};
 export type VariantSettings = {count?: number; orchestrator?: {agent: string; model: string} | null; lanes?: (Lane | null)[];
   axis?: Axis; limit?: number; presets?: Preset[]};
-export type Settings = {mode: string; agent?: string; model?: string; shots?: boolean; variants?: VariantSettings; language?: "system" | "ru" | "en"};
+export type HiddenModels = Record<string, string[]>;
+export type Settings = {mode: string; agent?: string; model?: string; effort?: Effort | ""; shots?: boolean; follow?: boolean; variants?: VariantSettings; language?: "system" | "ru" | "en"; hiddenModels?: HiddenModels};
 export type ServerState = {
   doc: {path?: string; name?: string; error?: string}; selection: Layer[]; stale?: boolean; lang?: "ru" | "en";
   running: {chat: string; file?: string; lane?: number}[]; chats: ChatSummary[]; modes: string[]; settings: Settings; agents: Agent[];
-  skills?: Skill[]; skillDefaults?: string[]; designMd?: {exists: boolean};
+  skills?: Skill[]; skillsVersion?: string; skillDefaults?: string[]; designMd?: {exists: boolean};
   downloads?: Record<string, Download>;
   update?: {version: string; url: string; auto: boolean} | null;  // a newer release; auto: the app installs it
   figcraft?: "quiet" | "nocontrol" | "closed" | "missing" | null;  // while FigCraft doesn't answer: why
@@ -62,9 +68,23 @@ export type ServerState = {
 // A collection's import (OpenDesign, UX-UI Agent Skills: not shipped): progress of its importer run by the server.
 export type Download = {running: boolean; done: number; total: number; error: string | null};
 
+export const projectBase = typeof location === "undefined" ? "" : location.pathname.match(/^\/p\/[a-f0-9]{16}(?=\/)/)?.[0] || "";
+
 export async function api<T = any>(path: string, body?: unknown): Promise<T> {
-  const r = await fetch(path, body ? {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)} : {});
+  const r = await fetch(projectBase + path, body ? {method: "POST", headers: {"Content-Type": body instanceof ArrayBuffer ? "application/octet-stream" : "application/json"},
+    body: body instanceof ArrayBuffer ? body : JSON.stringify(body)} : {});
   const data = await r.json();
   if (!r.ok) throw new Error(data.error || r.statusText);
   return data;
+}
+
+
+export async function uploadFile(file: File) {
+  const data = await new Promise<string>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result));
+    reader.onerror = () => reject(reader.error);
+    reader.readAsDataURL(file);
+  });
+  return api<{path: string; size: number}>("/api/upload", {data, type: file.type, name: file.name});
 }

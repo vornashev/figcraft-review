@@ -22,6 +22,8 @@ import urllib.request
 import zipfile
 from pathlib import Path
 
+import figcraft_runtime
+
 ROOT = Path(__file__).resolve().parent.parent
 DIST = ROOT / "dist"
 WASM = ROOT / "target/wasm32-unknown-unknown/release/figcraft_review.wasm"
@@ -53,6 +55,8 @@ def plugin(into):
 def bundle(system, into):
     into.mkdir(parents=True)
     shutil.copytree(ROOT / "agent", into / "agent", ignore=SKIP)
+    figcraft_runtime.stage(system, into / "engine")
+    shutil.copytree(ROOT / "orca-plugin", into / "orca-plugin", ignore=shutil.ignore_patterns(".orca"))
     sidecar = into / "sidecar"
     sidecar.mkdir()
     for f in (ROOT / "sidecar").iterdir():
@@ -105,7 +109,7 @@ def windows_app(v):
     (stage / "bin" / "figcraft-review.cmd").write_text(
         '@"%~dp0..\\python\\python.exe" "%~dp0..\\app\\agent\\review.py" %*\r\n', encoding="utf-8", newline="")
     (stage / "bin" / "figcraft-agent.cmd").write_text(
-        '@start "" "%~dp0..\\python\\pythonw.exe" "%~dp0..\\app\\sidecar\\app.py"\r\n', encoding="utf-8", newline="")
+        '@"%~dp0..\\python\\python.exe" "%~dp0..\\app\\sidecar\\launch.py" %*\r\n', encoding="utf-8", newline="")
     iscc = shutil.which("iscc") or r"C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
     subprocess.run([iscc, "/Q", f"/DVersion={v}", f"/DSource={stage}", f"/DOutput={DIST}",
                     str(PACKAGING / "windows" / "figcraft-review.iss")], check=True)

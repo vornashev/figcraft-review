@@ -29,7 +29,7 @@ export const skillChip = (s: Skill): Seg => ({kind: "skill", name: s.name, group
   title: `${group(s.group)[0]} · ${s.summary}`});
 
 export const familyOf = (id?: string) => String(id || "").split(":")[0];  // claude:claude-2 is another Claude Code login
-export const markGlyph = (id?: string) => ({claude: "claude", codex: "X", pi: "π"} as Record<string, string>)[familyOf(id)] || "?";
+export const markGlyph = (id?: string) => ({claude: "claude", codex: "X", pi: "π", antigravity: "antigravity"} as Record<string, string>)[familyOf(id)] || "?";
 
 export const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 export const tokens = (n: number) => n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? `${(n / 1e3).toFixed(1)}k` : String(n);
@@ -45,13 +45,22 @@ export function shortPath(p?: string) {
   const s = String(p || "").replace(/^\/home\/[^/]+/, "~").split("/");
   return s.length > 5 ? [...s.slice(0, 4), "…", s[s.length - 1]].join("/") : s.join("/");
 }
-export const imageUrl = (p: string) => p.startsWith("/api/skill-image?") ? p : "/api/image?path=" + encodeURIComponent(p);
+import {projectBase} from "../api";
+export const imageUrl = (p: string) => projectBase + (p.startsWith("/api/skill-image?") || p.startsWith("/api/shot?") ? p : "/api/image?path=" + encodeURIComponent(p));
 export const modelDescription = (m: {id: string; description?: string}) => m.description
   || ({fable: t("Самая сильная, отвечает дольше"), opus: t("Для экранов и дизайн-системы"), sonnet: t("Быстрее, для правок по замечаниям"), haiku: t("Тексты и мелкие правки")} as Record<string, string>)[m.id.split("-")[1]] || "";
 
 // enough Markdown for agent answers: paragraphs, lists, `code`, **bold**; the text is escaped first
 const inline = (s: string) => s.replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>");
+const MD_CACHE = new Map<string, string>();
+const MD_CACHE_MAX = 400;
 export function md(s: string) {
+  const hit = MD_CACHE.get(s);
+  if (hit !== undefined) {
+    MD_CACHE.delete(s);
+    MD_CACHE.set(s, hit);
+    return hit;
+  }
   const out: string[] = [];
   let list: string[] | null = null;
   for (const line of esc(s).split("\n")) {
@@ -61,7 +70,10 @@ export function md(s: string) {
     if (line.trim()) out.push(`<p>${inline(line)}</p>`);
   }
   if (list) out.push(`<ul>${list.join("")}</ul>`);
-  return out.join("");
+  const html = out.join("");
+  MD_CACHE.set(s, html);
+  if (MD_CACHE.size > MD_CACHE_MAX) MD_CACHE.delete(MD_CACHE.keys().next().value!);
+  return html;
 }
 
 // texts as they are, runs of steps in one card each

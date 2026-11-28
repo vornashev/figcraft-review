@@ -1,11 +1,12 @@
 // The full skill library: the catalog, a skill's card, how skills work, adding one.
 import {t} from "../i18n";
-import {useEffect, useLayoutEffect, useRef, useState} from "react";
+import {memo, useEffect, useLayoutEffect, useMemo, useRef, useState} from "react";
 import {api, type Skill, type SkillReferences} from "../api";
 import * as A from "../actions";
 import {CATEGORIES, EXCLUSIVE, GROUPS, SKILL_MODES, group, originName, originOf, plural, sizeLabel} from "../lib/format";
 import {pinned, set, skillOf, useApp, type Library as Lib, type State} from "../store";
 import {Icon, Swatches} from "./bits";
+import {AiStatusIcon, CodeFrame} from "./primitives";
 import {Empty, Lbl} from "./Menus";
 import {BackTop} from "./Settings";
 import {shortcut} from "../lib/keyboard";
@@ -14,12 +15,14 @@ import {skillOrigins, sourceEnabled} from "../lib/skillSources";
 import {SourceFilter} from "./SourceFilter";
 import {ResourceFilter, ResourceTags} from "./ResourceFilter";
 import {matchesResourceKind} from "../lib/designResources";
+import {computeWindow} from "../lib/skillSearch";
 import {inMessage} from "../composer";
 
 const scrolls: Record<string, number> = {};  // where each screen was scrolled to
+const VIRTUAL_THRESHOLD = 60;
 
 export function Library() {
-  const s = useApp(), lib = s.library!, body = useRef<HTMLDivElement>(null);
+  const s = useApp(s => [s.S.skills, s.skillPrefs, s.library, s.chat?.id, s.chat?.skills, s.draftSkills, s.S.skillDefaults, s.slashSources, s.draft, s.S.settings, s.S.downloads]), lib = s.library!, body = useRef<HTMLDivElement>(null);
   const card = lib.screen === "card", k = card ? skillOf(lib.name!, s) : undefined;
   const key = lib.screen + (card ? lib.name : "");
   useLayoutEffect(() => {
@@ -29,7 +32,12 @@ export function Library() {
   }, [key]);
   const title = card ? k?.title || lib.name! : lib.screen === "help" ? t("Как устроены навыки") : lib.screen === "add" ? t("Добавить навык") : t("Навыки");
   const meta = card ? [group(k?.group)[0], k && originName(k), k?.category && CATEGORIES[k.category], k?.style].filter(Boolean).join(" · ") : t("для всех файлов · {length}", {length: (s.S.skills || []).length});
-  const [content, footer] = lib.screen === "catalog" ? Catalog(s, lib) : card ? Card(s, lib, k) : lib.screen === "help" ? [<Help key="h" />, null] : [<Add key="a" />, null];
+  const [content, footer] = lib.screen === "catalog"
+    ? [<Catalog key="cat" s={s} lib={lib} scrollRef={body} />, <>
+        <span className="grow" />
+        <button className="btn" data-page="add" onClick={() => set({library: {...lib, screen: "add"}})}>{t("+ Добавить навык")}</button>
+      </>]
+    : card ? Card(s, lib, k) : lib.screen === "help" ? [<Help key="h" />, null] : [<Add key="a" />, null];
   return (
     <section className="skill-library page" id="skillLibrary" aria-label={t("Библиотека навыков")}>
       <BackTop id="libraryBack" title={title} sub={meta} onBack={A.libraryBack}>
@@ -65,59 +73,158 @@ function ModeSelect({k}: {k: Skill}) {
   );
 }
 
-function Catalog(s: State, lib: Lib): [React.ReactNode, React.ReactNode] {  // N: search, groups, every skill with its mode
-  const cat = s.S.skills || [], filtered = A.librarySkills(s);
+const LibraryRow = memo(function LibraryRow({k, favorite, extraClass = ""}: {k: Skill; favorite: boolean; extraClass?: string}) {
+  return (
+    <div className={`crow skill-entry${extraClass}`}>
+      <button data-skill={k.name} title={k.title} onClick={() => A.openSkill(k.name)}>
+        {k.thumbnail && <img className="skill-thumb" src={k.thumbnail} alt="" width="64" height="44" loading="lazy" decoding="async" />}
+        <span className="skill-copy"><span className="skill-heading"><span className="t">{k.title}</span>
+          <span className={`origin-tag ${originOf(k)}`}>{originName(k)}</span><Swatches s={k} /></span>
+          <span className="desc">{[CATEGORIES[k.category || ""], k.style, k.summary].filter(Boolean).join(" · ")}</span><ResourceTags skill={k} /></span>
+      </button>
+      <button className={`favorite-btn${favorite ? " selected" : ""}`} data-favorite={k.name} aria-pressed={favorite} aria-label={t("Избранное: {title}", {title: k.title})} title={t("Избранное")} onClick={() => toggleFavorite(k.name)}><Icon n={favorite ? "starred" : "star"} /></button>
+      <ModeSelect k={k} />
+    </div>
+  );
+});
+
+type CatalogRow =
+  | {kind: "head"; key: string; g?: string; label: string; note?: string; h: number}
+  | {kind: "skill"; key: string; skill: Skill; first: boolean; last: boolean; h: number};
+
+function Catalog({s, lib, scrollRef}: {s: State; lib: Lib; scrollRef: React.RefObject<HTMLDivElement | null>}) {  // N: search, groups, every skill with its mode
+  const cat = s.S.skills || [];
   const sources = lib.sources ?? null;
-  const sourceSkills = cat.filter((k) => sourceEnabled(sources, originOf(k)));
-  const categories = [...new Set(sourceSkills.map((k) => k.category).filter((c): c is string => !!c))];
-  const collectionSkills = skillCollection(sourceSkills, lib.collection);
-  const countSkills = collectionSkills.filter((k) => (!lib.category || lib.category === "all" || k.category === lib.category) && matchesResourceKind(k, lib.category, lib.resourceKind));
-  const filters = [["all", [t("Все")]] as [string, string[]], ...Object.entries(GROUPS)].filter(([g]) => g === "all" || countSkills.some((k) => k.group === g));
-  return [<>
+  const favSet = useMemo(() => new Set(s.skillPrefs.favorites), [s.skillPrefs.favorites]);
+  const filtered = useMemo(() => A.librarySkills(s), [cat, s.skillPrefs, lib.collection, lib.group, lib.sources, lib.category, lib.resourceKind, lib.q]);
+  const origins = useMemo(() => skillOrigins(cat), [cat]);
+  const sourceSkills = useMemo(() => cat.filter((k) => sourceEnabled(sources, originOf(k))), [cat, sources]);
+  const categoryCounts = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const k of sourceSkills) if (k.category) counts.set(k.category, (counts.get(k.category) || 0) + 1);
+    return counts;
+  }, [sourceSkills]);
+  const categories = useMemo(() => [...categoryCounts.keys()], [categoryCounts]);
+  const collectionSkills = useMemo(() => skillCollection(sourceSkills, lib.collection), [sourceSkills, lib.collection, s.skillPrefs]);
+  const collectionCounts = useMemo(() => ({
+    all: cat.length,
+    recent: skillCollection(cat, "recent").length,
+    favorites: skillCollection(cat, "favorites").length,
+  }), [cat, s.skillPrefs]);
+  const groupCounts = useMemo(() => {
+    const counts: Record<string, number> = {all: 0};
+    for (const k of collectionSkills) {
+      if ((!lib.category || lib.category === "all" || k.category === lib.category) && matchesResourceKind(k, lib.category, lib.resourceKind)) {
+        counts.all++;
+        counts[k.group] = (counts[k.group] || 0) + 1;
+      }
+    }
+    return counts;
+  }, [collectionSkills, lib.category, lib.resourceKind]);
+  const filters = useMemo(
+    () => ([["all", [t("Все")]] as [string, string[]], ...Object.entries(GROUPS)]).filter(([g]) => g === "all" || (groupCounts[g] || 0) > 0),
+    [groupCounts],
+  );
+
+  const grouped = useMemo(() => {
+    if (lib.collection === "recent") return filtered.length ? [["recent", [t("Недавно использованные")], filtered] as const] : [];
+    const by = new Map<string, Skill[]>();
+    for (const k of filtered) {
+      let arr = by.get(k.group);
+      if (!arr) { arr = []; by.set(k.group, arr); }
+      arr.push(k);
+    }
+    return Object.entries(GROUPS).flatMap(([g, gr]) => {
+      const list = by.get(g);
+      return list?.length ? [[g, gr, list] as const] : [];
+    });
+  }, [filtered, lib.collection]);
+
+  const virtualize = filtered.length > VIRTUAL_THRESHOLD;
+  const rows = useMemo<CatalogRow[]>(() => {
+    if (!virtualize) return [];
+    const out: CatalogRow[] = [];
+    for (const [g, gr, list] of grouped) {
+      out.push({kind: "head", key: "h-" + g, g: g === "recent" ? undefined : g, label: gr[0], note: gr[2], h: 30});
+      for (let i = 0; i < list.length; i++) {
+        const k = list[i];
+        out.push({kind: "skill", key: k.name, skill: k, first: i === 0, last: i === list.length - 1, h: k.thumbnail ? 62 : 54});
+      }
+    }
+    return out;
+  }, [grouped, virtualize]);
+  const heights = useMemo(() => rows.map((r) => r.h), [rows]);
+
+  const listRef = useRef<HTMLDivElement>(null);
+  const [viewport, setViewport] = useState({top: 0, height: 700});
+  useEffect(() => {
+    if (!virtualize) return;
+    const scroller = scrollRef.current;
+    if (!scroller) return;
+    let raf = 0;
+    const sync = () => {
+      raf = 0;
+      const offset = listRef.current?.offsetTop ?? 0;
+      const top = Math.max(0, scroller.scrollTop - offset);
+      const height = scroller.clientHeight || 700;
+      setViewport((prev) => (Math.abs(prev.top - top) < 24 && prev.height === height ? prev : {top, height}));
+    };
+    const schedule = () => { if (!raf) raf = requestAnimationFrame(sync); };
+    sync();
+    scroller.addEventListener("scroll", schedule, {passive: true});
+    const ro = typeof ResizeObserver === "function" ? new ResizeObserver(schedule) : null;
+    ro?.observe(scroller);
+    return () => {
+      if (raf) cancelAnimationFrame(raf);
+      scroller.removeEventListener("scroll", schedule);
+      ro?.disconnect();
+    };
+  }, [virtualize, scrollRef, rows.length]);
+
+  const win = useMemo(
+    () => (virtualize ? computeWindow(heights, viewport.top, viewport.height, 450) : null),
+    [virtualize, heights, viewport.top, viewport.height],
+  );
+
+  return <>
     <div className="search"><Icon n="search" />
-      <input id="skillSearch" placeholder={t("Найти навык…")} aria-label={t("Найти навык")} autoFocus defaultValue={lib.q} onInput={(e) => set({library: {...lib, q: e.currentTarget.value}})} /></div>
-    <div className="tabs">{[["all", t("Все навыки")], ["recent", t("Недавние")], ["favorites", t("Избранное")]].map(([id, name]) => <button key={id} className="tab" data-skill-collection={id} aria-pressed={(lib.collection || "all") === id}
-      onClick={() => set({library: {...lib, collection: id}})}>{name}<small>{skillCollection(cat, id).length}</small></button>)}</div>
+      <input id="skillSearch" type="search" autoComplete="off" spellCheck={false} placeholder={t("Найти навык…")} aria-label={t("Найти навык")} autoFocus defaultValue={lib.q} onInput={(e) => set({library: {...lib, q: e.currentTarget.value}})} /></div>
+    <div className="tabs">{([["all", t("Все навыки")], ["recent", t("Недавние")], ["favorites", t("Избранное")]] as const).map(([id, name]) => <button key={id} className="tab" data-skill-collection={id} aria-pressed={(lib.collection || "all") === id}
+      onClick={() => set({library: {...lib, collection: id}})}>{name}<small>{collectionCounts[id]}</small></button>)}</div>
     <div className="library-filters">
-      <SourceFilter options={skillOrigins(cat)} value={sources} scope="library" onChange={(value) => {
+      <SourceFilter options={origins} value={sources} scope="library" onChange={(value) => {
         setSkillSources(value); set({library: {...lib, sources: value, category: "all", resourceKind: "all", group: "all"}});
       }} />
       {categories.length > 0 && <label>{t("Тип")}<select aria-label={t("Тип дизайна")} id="skillCategory" value={lib.category || "all"}
         onChange={(e) => set({library: {...lib, category: e.currentTarget.value, resourceKind: "all", group: "all"}})}>
         <option value="all">{t("Все типы · {length}", {length: sourceSkills.length})}</option>
-        {categories.map((c) => <option key={c} value={c}>{CATEGORIES[c] || c} · {sourceSkills.filter((k) => k.category === c).length}</option>)}
+        {categories.map((c) => <option key={c} value={c}>{CATEGORIES[c] || c} · {categoryCounts.get(c) || 0}</option>)}
       </select></label>}
     </div>
     {lib.category === "design-systems" && <ResourceFilter skills={collectionSkills} value={lib.resourceKind} onChange={(resourceKind) => set({library: {...lib, resourceKind, group: "all"}})} />}
     <div className="tabs" style={{padding: "4px 0"}}>{filters.map(([g, gr]) => (
       <button key={g} data-group={g} className="tab" aria-pressed={lib.group === g} onClick={() => set({library: {...lib, group: g}})}>
-        {gr[0]}<small>{g === "all" ? countSkills.length : countSkills.filter((k) => k.group === g).length}</small></button>
+        {gr[0]}<small>{groupCounts[g] || 0}</small></button>
     ))}</div>
-    {(lib.collection === "recent" ? [["recent", [t("Недавно использованные")]] as [string, string[]]] : Object.entries(GROUPS)).map(([g, gr]) => {
-      const list = g === "recent" ? filtered : filtered.filter((k) => k.group === g);
-      return list.length ? <div key={g} style={{display: "contents"}}>
+    {virtualize && win ? (
+      <div className="virtual-catalog" ref={listRef}>
+        {win.topPad > 0 && <div className="vspacer" aria-hidden="true" style={{height: win.topPad}} />}
+        {rows.slice(win.start, win.end).map((row) => row.kind === "head"
+          ? <Lbl key={row.key} g={row.g} note={row.note}>{row.label}</Lbl>
+          : <LibraryRow key={row.key} k={row.skill} favorite={favSet.has(row.skill.name)}
+              extraClass={` virtual-skill-row${row.first ? " first" : ""}${row.last ? " last" : ""}`} />)}
+        {win.bottomPad > 0 && <div className="vspacer" aria-hidden="true" style={{height: win.bottomPad}} />}
+      </div>
+    ) : grouped.map(([g, gr, list]) => (
+      <div key={g} style={{display: "contents"}}>
         <Lbl g={g === "recent" ? undefined : g} note={gr[2]}>{gr[0]}</Lbl>
-        <div className="card">{list.map((k) => (
-          <div className="crow skill-entry" key={k.name}>
-            <button data-skill={k.name} title={k.title} onClick={() => A.openSkill(k.name)}>
-              {k.thumbnail && <img className="skill-thumb" src={k.thumbnail} alt="" width="64" height="44" loading="lazy" />}
-              <span className="skill-copy"><span className="skill-heading"><span className="t">{k.title}</span>
-                <span className={`origin-tag ${originOf(k)}`}>{originName(k)}</span><Swatches s={k} /></span>
-                <span className="desc">{[CATEGORIES[k.category || ""], k.style, k.summary].filter(Boolean).join(" · ")}</span><ResourceTags skill={k} /></span>
-            </button>
-            <button className={`favorite-btn${s.skillPrefs.favorites.includes(k.name) ? " selected" : ""}`} data-favorite={k.name} aria-pressed={s.skillPrefs.favorites.includes(k.name)} aria-label={t("Избранное: {title}", {title: k.title})} title={t("Избранное")} onClick={() => toggleFavorite(k.name)}><Icon n={s.skillPrefs.favorites.includes(k.name) ? "starred" : "star"} /></button>
-            <ModeSelect k={k} />
-          </div>
-        ))}</div>
-      </div> : null;
-    })}
+        <div className="card">{list.map((k) => <LibraryRow key={k.name} k={k} favorite={favSet.has(k.name)} />)}</div>
+      </div>
+    ))}
     {!filtered.length && <Empty title={!lib.q && lib.collection === "favorites" ? t("В избранном пока пусто") : !lib.q && lib.collection === "recent" ? t("Недавних навыков пока нет") : cat.length ? t("Ничего не нашлось") : t("Навыков пока нет")}
       hint={lib.collection === "favorites" ? t("Добавьте нужные навыки звёздочкой в общем списке.") : lib.collection === "recent" ? t("Здесь появятся выбранные и закреплённые навыки.") : cat.length ? t("Попробуйте другое слово или измените фильтры.") : t("Добавьте навык в библиотеку.")}>
       <button className="btn" onClick={() => { setSkillSources(null); set({library: {...lib, collection: "all", q: "", group: "all", sources: null, category: "all", resourceKind: "all"}}); }}>{t("Все навыки")}</button></Empty>}
-  </>, <>
-    <span className="grow" />
-    <button className="btn" data-page="add" onClick={() => set({library: {...lib, screen: "add"}})}>{t("+ Добавить навык")}</button>
-  </>];
+  </>;
 }
 
 function Preview({k}: {k: Skill}) {
@@ -171,11 +278,11 @@ function Card(s: State, lib: Lib, k?: Skill): [React.ReactNode, React.ReactNode]
     </div>
     {ro && <small>{t("Источник pen.dev — только чтение")}</small>}
     {lib.error ? <><p className="error">{lib.error}</p><button className="btn line" data-retry onClick={() => A.openSkill(k.name)}>{t("Повторить загрузку")}</button></>
-      : !d ? <p role="status">{t("Загрузка файлов навыка…")}</p>
+      : !d ? <div className="typing" role="status"><AiStatusIcon state="researching" size={15} /><span className="shimmer">{t("Загрузка файлов навыка…")}</span></div>
       : <>
         <Lbl note={`${plural(d.files.length, ["файл", "файла", "файлов"])}${d.truncated ? "+" : ""} · ${sizeLabel(d.files.reduce((n, f) => n + f.size, 0))}`}>{t("Внутри")}</Lbl>
         <div className="card files">{d.files.map((f) => <div className="f skill-file" key={f.name}><code>{f.name}</code><span>{sizeLabel(f.size)}</span></div>)}</div>
-        <details><summary className="caption">{t("Инструкция SKILL.md")}</summary><pre>{d.body}</pre></details>
+        <details><summary className="caption">{t("Инструкция SKILL.md")}</summary><CodeFrame filename="SKILL.md" code={d.body} /></details>
         <small title={d.dir}>{d.dir}</small>
       </>}
   </>, <>
@@ -199,7 +306,7 @@ const Help = () => <>
   <section><h2>{t("Источники")}</h2><p>{t("В каталоге можно выбрать OpenDesign, Hallmark или другие источники, затем тип дизайна. Поиск и фильтры сохраняются при переходе между карточками. Миниатюра открывает карточку с полным референсом.")}</p><p>{t("Проект — .figcraft/skills, мои — ~/.config/figcraft-agent/skills, встроенные, pen.dev (только чтение). При одинаковом имени побеждает первый.")}</p></section>
   <section><h2>{t("Агентам")}</h2><p>{t("Текст SKILL.md агент получает один раз на сессию, потом напоминание. Для режима «Сам» — описания и пути к файлам.")}</p></section>
   <section><h2>{t("Новый навык — папка с SKILL.md")}</h2>
-  <pre>{t("---\nname: style-graphite\ndescription: Тихий рабочий инструмент\nmetadata:\n  group: style\n  title: Graphite\n  summary: Серые поверхности, один акцент\n  preview: \"#1C1D21 #2A2B31 #E4E6EE #8AA4FF · Inter\"\n  mode: manual\n---")}</pre>
+  <CodeFrame filename="SKILL.md" code={t("---\nname: style-graphite\ndescription: Тихий рабочий инструмент\nmetadata:\n  group: style\n  title: Graphite\n  summary: Серые поверхности, один акцент\n  preview: \"#1C1D21 #2A2B31 #E4E6EE #8AA4FF · Inter\"\n  mode: manual\n---")} />
   <p className="caption">{t("Без metadata навык попадёт в «Другие» с режимом «Сам». Новые папки появляются без перезапуска.")}</p></section>
 </>;
 

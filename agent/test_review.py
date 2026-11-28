@@ -40,6 +40,33 @@ class Labels(unittest.TestCase):
         self.assertEqual([review.plural(n, "remark") for n in (1, 3, 5, 11, 21, 22)],
                          ["1 замечание", "3 замечания", "5 замечаний", "11 замечаний", "21 замечание", "22 замечания"])
 
+    def test_remarks_batches_pages_and_sync_pins_skips_empty_list(self):
+        class BatchFC:
+            supports_read_batch = True
+
+            def __init__(self):
+                self.batches = []
+                self.cmds = []
+
+            def batch(self, commands, label="Batch"):
+                self.batches.append((label, commands))
+                return [
+                    {"annotations": [{"id": 10, "name": "Header", "index": 0, "label": "#2 · Fix", "category": {"name": "Открыто"}}]},
+                    {"annotations": [{"id": 20, "name": "Card", "index": 0, "label": "#1 · First", "category": {"name": "Готово"}}]},
+                ]
+
+            def cmd(self, command, **params):
+                self.cmds.append((command, params))
+                raise AssertionError(f"unexpected individual call: {command}")
+
+        fc = BatchFC()
+        doc = {"pages": [{"id": 1, "name": "P1"}, {"id": 2, "name": "P2"}]}
+        rs = review.remarks(fc, doc)
+        self.assertEqual([r["num"] for r in rs], [1, 2])
+        self.assertEqual(len(fc.batches), 1)
+        self.assertFalse(review.sync_pins(fc, []), "empty remarks list skips comment.list completely")
+        self.assertEqual(fc.cmds, [])
+
 
 @unittest.skipUnless(os.environ.get("FIGCRAFT_TEST_FILE"), "set FIGCRAFT_TEST_FILE to a .figcraft file")
 class Loop(unittest.TestCase):
@@ -94,6 +121,18 @@ class Loop(unittest.TestCase):
         listed = self.run_cli("list")
         self.assertIn("#5 [Открыто] Срочно", listed)
         self.assertIn("(1 ответ)", listed)
+
+    def test_propose_approve_decline(self):
+        frame = [t for t in self.fc.tops()][0]["id"]
+        self.assertIn("#1 → Предложение", self.run_cli("propose", str(frame), "Крупнее", "заголовок", "--why", "теряется иерархия"))
+        self.assertIn("#2 → Предложение", self.run_cli("propose", str(frame), "Убрать тень"))
+        self.assertIn("Открытых замечаний нет", self.run_cli(), "suggestions don't go to the agent until approved")
+        self.assertIn("- **Ответ (Claude):** теряется иерархия", self.run_cli("show", "1"))
+        self.assertIn("#1 → Открыто", self.run_cli("approve", "1", "да, до 32"))
+        self.assertIn("#2 → Отклонено", self.run_cli("decline", "2"))
+        md = self.run_cli()
+        self.assertIn("## 1. Крупнее заголовок", md)
+        self.assertIn(":** да, до 32", md, "the designer's answer goes to the agent with the remark")
 
 if __name__ == "__main__":
     unittest.main()

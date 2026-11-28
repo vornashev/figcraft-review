@@ -1,12 +1,12 @@
 import {createRoot} from "react-dom/client";
+import {Projects} from "./components/Projects";
 import {App} from "./App";
 import {connect} from "./actions";
 import {exposeForTests} from "./testHooks";
-import "@fontsource-variable/golos-text";
-import "@fontsource/jetbrains-mono/cyrillic-400.css";
-import "@fontsource/jetbrains-mono/latin-400.css";
+import "./fonts.css";
 import "./styles.css";
 
-createRoot(document.getElementById("root")!).render(<App />);
-connect();
+const picker = location.pathname === "/projects";
+createRoot(document.getElementById("root")!).render(picker ? <Projects /> : <App />);
+if (!picker) connect();
 exposeForTests();

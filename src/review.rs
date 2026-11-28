@@ -5,18 +5,17 @@
 
 use crate::i18n::{self, Lang, fill, tr};
 use figcraft_plugin_sdk::{Value, json};
+use std::fmt::Write as _;
 
 /// (key, Russian category name, English one, colour).
-pub const STATUSES: [(&str, &str, &str, &str); 5] = [
+pub const STATUSES: [(&str, &str, &str, &str); 6] = [
     ("open", "Открыто", "Open", "#F7768E"),
     ("question", "Вопрос", "Question", "#E0AF68"),
     ("done", "Готово", "Done", "#9ECE6A"),
     ("rejected", "Отклонено", "Rejected", "#737AA2"),
     ("review", "Проверь", "Check", "#7DCFFF"),
+    ("proposal", "Предложение", "Suggestion", "#BB9AF7"),
 ];
-
-/// Rows the widget draws at most (each is up to 6 layers of the 256 a widget may have).
-pub const MAX_ROWS: usize = 30;
 
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Note {
@@ -60,9 +59,9 @@ pub fn parse(label: &str) -> Note {
     }
     let text = body.join("\n").trim().to_string();
     let head = text.strip_prefix('#').and_then(|rest| {
-        let digits: String = rest.chars().take_while(char::is_ascii_digit).collect();
-        let tail = rest[digits.len()..].trim_start().strip_prefix('·')?;
-        Some((digits.parse::<u64>().ok()?, tail.trim().to_string()))
+        let len = rest.bytes().take_while(u8::is_ascii_digit).count();
+        let tail = rest[len..].trim_start().strip_prefix('·')?;
+        Some((rest[..len].parse::<u64>().ok()?, tail.trim().to_string()))
     });
     match head {
         Some((num, t)) => {
@@ -77,7 +76,7 @@ pub fn parse(label: &str) -> Note {
 pub fn build(n: &Note) -> String {
     let mut s = format!("#{} · {}", n.num.unwrap_or(0), n.text);
     for (a, r) in &n.replies {
-        s.push_str(&format!("\n↳ {a}: {r}"));
+        let _ = write!(s, "\n↳ {a}: {r}");
     }
     s
 }
@@ -119,6 +118,7 @@ pub fn glyph(status: Option<&str>) -> &'static str {
         Some("question") => "?",
         Some("rejected") => "–",
         Some("review") => "◎",
+        Some("proposal") => "✦",
         _ => "○",
     }
 }
@@ -154,9 +154,10 @@ pub fn normalize(rs: &mut Vec<Remark>) -> Vec<usize> {
     out
 }
 
-/// A click on a badge: open ⇄ done (a question or a refusal also becomes done).
+/// A click on a badge: open ⇄ done (a question or a refusal also becomes done); the agent's suggestion is taken:
+/// open, for the agent to do.
 pub fn toggled(status: Option<&str>) -> &'static str {
-    if status == Some("done") { "open" } else { "done" }
+    if matches!(status, Some("done" | "proposal")) { "open" } else { "done" }
 }
 
 /// `3 замечания · 1 готово`.
@@ -165,18 +166,28 @@ pub fn summary(rs: &[Remark], lang: Lang) -> String {
     if n == 0 {
         return tr(lang, "Замечаний нет").into();
     }
+    let (mut done, mut asked, mut review, mut proposed) = (0usize, 0usize, 0usize, 0usize);
+    for r in rs {
+        match r.status {
+            Some("done" | "rejected") => done += 1,
+            Some("question") => asked += 1,
+            Some("review") => review += 1,
+            Some("proposal") => proposed += 1,
+            _ => {}
+        }
+    }
     let mut s = i18n::remarks(lang, n);
-    let done = rs.iter().filter(|r| closed(r.status)).count();
     if done > 0 {
         s.push_str(&fill(tr(lang, " · {} готово"), &[&done]));
     }
-    let asked = rs.iter().filter(|r| r.status == Some("question")).count();
     if asked > 0 {
         s.push_str(&fill(tr(lang, " · {} с вопросом"), &[&asked]));
     }
-    let review = rs.iter().filter(|r| r.status == Some("review")).count();
     if review > 0 {
         s.push_str(&fill(tr(lang, " · {} проверить"), &[&review]));
+    }
+    if proposed > 0 {
+        s.push_str(&fill(tr(lang, " · {} предложено"), &[&proposed]));
     }
     s
 }
@@ -216,17 +227,38 @@ pub fn option(r: &Remark) -> String {
 /// The number an option or any `#N` text names.
 pub fn number_in(s: &str) -> Option<u64> {
     let rest = &s[s.find('#')? + 1..];
-    let digits: String = rest.chars().take_while(char::is_ascii_digit).collect();
-    digits.parse().ok()
+    let len = rest.bytes().take_while(u8::is_ascii_digit).count();
+    rest[..len].parse().ok()
 }
 
 /// What a click target names.
 #[derive(Debug, PartialEq)]
 pub enum Target {
     Refresh,
+    /// Closed remarks shown too, or not.
     ShowDone,
-    Toggle { layer: u64, index: u64 },
-    Open { layer: u64, page: u64 },
+    Filter(&'static str),
+    /// The badge (or «Accept» on a remark to check): open ⇄ done.
+    Toggle {
+        layer: u64,
+        index: u64,
+    },
+    /// «Send back» on a remark to check: open again.
+    Back {
+        layer: u64,
+        index: u64,
+    },
+    Open {
+        layer: u64,
+        page: u64,
+    },
+}
+
+/// The widget's filters: what each shows (closed remarks are added by «Done N»).
+pub const FILTERS: [&str; 4] = ["active", "review", "question", "proposal"];
+
+fn two(parts: &mut std::str::Split<'_, char>) -> Option<(u64, u64)> {
+    Some((parts.next()?.parse().ok()?, parts.next()?.parse().ok()?))
 }
 
 pub fn target(t: &str) -> Option<Target> {
@@ -235,87 +267,286 @@ pub fn target(t: &str) -> Option<Target> {
     match head {
         "refresh" => Some(Target::Refresh),
         "done" => Some(Target::ShowDone),
-        "t" | "o" => {
-            let a = parts.next()?.parse::<u64>().ok()?;
-            let b = parts.next()?.parse::<u64>().ok()?;
-            Some(if head == "t" { Target::Toggle { layer: a, index: b } } else { Target::Open { layer: a, page: b } })
+        "f" => {
+            let name = parts.next()?;
+            FILTERS.iter().find(|f| **f == name).map(|f| Target::Filter(f))
+        }
+        "t" | "b" | "o" => {
+            let (a, b) = two(&mut parts)?;
+            Some(match head {
+                "t" => Target::Toggle { layer: a, index: b },
+                "b" => Target::Back { layer: a, index: b },
+                _ => Target::Open { layer: a, page: b },
+            })
         }
         _ => None,
     }
 }
 
-// The widget's colours (Tokyo Night, like the panels around it).
-const BG: &str = "#1A1B26";
-const ROW: &str = "#24283B";
-const LINE: &str = "#3B4261";
-const TEXT: &str = "#C0CAF5";
-const DIM: &str = "#A9B1D6";
-const FAINT: &str = "#737AA2";
+/// The remark an editable text field is (`x.<layer>.<index>`).
+pub fn field(f: &str) -> Option<(u64, u64)> {
+    let mut parts = f.split('.');
+    if parts.next()? != "x" {
+        return None;
+    }
+    two(&mut parts)
+}
+
+/// How the widget shows the remarks; kept in its state.
+#[derive(Clone, Debug, PartialEq)]
+pub struct View {
+    pub show_done: bool,
+    pub filter: &'static str,
+    pub compact: bool,
+    pub light: bool,
+}
+
+impl Default for View {
+    fn default() -> View {
+        View { show_done: false, filter: FILTERS[0], compact: false, light: false }
+    }
+}
+
+impl View {
+    pub fn from_state(s: &Value) -> View {
+        View {
+            show_done: s["showDone"].as_bool().unwrap_or(false),
+            filter: FILTERS.iter().find(|f| s["filter"].as_str() == Some(**f)).copied().unwrap_or(FILTERS[0]),
+            compact: s["compact"].as_bool().unwrap_or(false),
+            light: s["theme"].as_str() == Some("light"),
+        }
+    }
+
+    /// The whole state (field values FigCraft put in it are left out: they're saved by then).
+    pub fn state(&self) -> Value {
+        json!({"showDone": self.show_done, "filter": self.filter, "compact": self.compact,
+               "theme": if self.light { "light" } else { "dark" }})
+    }
+
+    /// A property menu item picked: `value` is the new toggle or the colour picked.
+    pub fn apply_menu(&mut self, item: &str, value: &Value) {
+        match item {
+            "done" => self.show_done = value.as_bool().unwrap_or(!self.show_done),
+            "compact" => self.compact = value.as_bool().unwrap_or(!self.compact),
+            "theme" => self.light = value.as_str().is_some_and(|c| c.eq_ignore_ascii_case(LIGHT.bg)),
+            _ => {}
+        }
+    }
+
+    fn shows(&self, r: &Remark) -> bool {
+        let status = r.status.unwrap_or("open");
+        if closed(Some(status)) {
+            return self.show_done;
+        }
+        self.filter == "active" || self.filter == status
+    }
+
+    fn theme(&self) -> &'static Theme {
+        if self.light { &LIGHT } else { &DARK }
+    }
+}
+
+/// The widget's property menu (shown while it's selected).
+pub fn menu(v: &View, lang: Lang) -> Value {
+    json!([
+        {"item": "refresh", "label": tr(lang, "Обновить")},
+        {"item": "done", "label": tr(lang, "Показывать готовые"), "type": "toggle", "checked": v.show_done},
+        {"item": "compact", "label": tr(lang, "Компактно"), "type": "toggle", "checked": v.compact},
+        {"item": "theme", "label": tr(lang, "Тема"), "type": "color", "options": [DARK.bg, LIGHT.bg], "value": v.theme().bg},
+    ])
+}
+
+struct Theme {
+    bg: &'static str,
+    row: &'static str,
+    line: &'static str,
+    text: &'static str,
+    dim: &'static str,
+    faint: &'static str,
+    chip_on: &'static str,
+}
+
+/// Tokyo Night, like the panels around it.
+const DARK: Theme = Theme {
+    bg: "#1A1B26",
+    row: "#24283B",
+    line: "#3B4261",
+    text: "#C0CAF5",
+    dim: "#A9B1D6",
+    faint: "#737AA2",
+    chip_on: "#2E3A5C",
+};
+const LIGHT: Theme = Theme {
+    bg: "#FFFFFF",
+    row: "#F4F5F9",
+    line: "#DCDFE8",
+    text: "#1F2335",
+    dim: "#3B4261",
+    faint: "#8389A3",
+    chip_on: "#E1E6F7",
+};
+/// Text on a status colour (the same in both themes: the colours are light).
 const ON_BADGE: &str = "#1A1B26";
 
-fn chip(target: &str, label: &str, on: bool) -> Value {
-    json!({"type": "frame", "name": label, "target": target, "layout": "horizontal", "padding": 6, "radius": 6,
-           "fill": if on { "#2E3A5C" } else { ROW }, "stroke": LINE,
-           "children": [{"type": "text", "text": label, "size": 11, "color": if on { TEXT } else { DIM }}]})
+const WIDTH: u64 = 460;
+const PAD: u64 = 14;
+/// The texts beside a row's badge: the width less the paddings, the badge and its gap.
+const BODY: u64 = WIDTH - 2 * PAD - 2 * 10 - 22 - 10;
+/// A widget is at most 256 layers.
+const MAX_LAYERS: usize = 256;
+/// A field's value is at most 1,000 characters: a longer text stays read-only.
+const MAX_FIELD: usize = 1000;
+
+fn text(t: &str, size: u64, color: &str) -> Value {
+    json!({"type": "text", "text": t, "size": size, "color": color})
 }
 
-fn row(r: &Remark, pages: bool) -> Value {
+fn chip(th: &Theme, target: &str, label: &str, on: bool) -> Value {
+    json!({"type": "frame", "name": label, "target": target, "layout": "horizontal", "padding": 6, "radius": 6,
+           "fill": if on { th.chip_on } else { th.row }, "stroke": if on { th.faint } else { th.line },
+           "children": [text(label, 11, if on { th.text } else { th.dim })]})
+}
+
+fn pill(label: &str, color: &str) -> Value {
+    json!({"type": "frame", "name": "Status", "layout": "horizontal", "padding": 3, "radius": 4, "fill": color,
+           "children": [{"type": "text", "text": label, "size": 9, "bold": true, "color": ON_BADGE}]})
+}
+
+fn row(th: &Theme, r: &Remark, pages: bool, compact: bool, lang: Lang) -> Value {
     let status = r.status.unwrap_or("open");
     let done = closed(Some(status));
-    let badge = json!({"type": "frame", "name": "Badge", "target": format!("t.{}.{}", r.layer, r.index), "layout": "horizontal",
+    let num = r.note.num.unwrap_or(0);
+    let (l, i) = (r.layer, r.index);
+    let badge = json!({"type": "frame", "name": "Badge", "target": format!("t.{l}.{i}"), "layout": "horizontal",
                        "justify": "center", "align": "center", "width": 22, "height": 22, "radius": 11, "fill": status_color(status),
-                       "children": [{"type": "text", "text": if done { glyph(Some(status)).to_string() } else { r.note.num.unwrap_or(0).to_string() },
+                       "children": [{"type": "text", "text": if done { glyph(Some(status)).to_string() } else { num.to_string() },
                                      "size": 10, "bold": true, "color": ON_BADGE}]});
+    let review = status == "review";
     let place = if pages { format!("{} · {}", r.name, r.page_name) } else { r.name.clone() };
-    let mut texts = vec![
-        json!({"type": "text", "name": "Layer", "text": short(&place, 56), "size": 10, "color": FAINT, "width": 368}),
-        json!({"type": "text", "name": "Text", "text": short(&r.note.text, 200), "size": 12, "color": if done { FAINT } else { TEXT }, "width": 368}),
+    let mut head = vec![
+        pill(status_name(status, lang), status_color(status)),
+        text(&short(&place, if review { 22 } else { 48 }), 10, th.faint),
     ];
-    if let Some((a, t)) = r.note.replies.last() {
-        texts.push(json!({"type": "text", "name": "Reply", "text": short(&format!("↳ {a}: {}", reply_text(t)), 160), "size": 10,
-                          "color": if status == "question" { STATUSES[1].3 } else { DIM }, "width": 368}));
+    if review {
+        head.push(chip(th, &format!("t.{l}.{i}"), tr(lang, "✓ Принять"), false));
+        head.push(chip(th, &format!("b.{l}.{i}"), tr(lang, "↩ Вернуть"), false));
     }
-    json!({"type": "frame", "name": format!("#{}", r.note.num.unwrap_or(0)), "target": format!("o.{}.{}", r.layer, r.page),
-           "layout": "horizontal", "gap": 10, "align": "min", "padding": 10, "radius": 8, "fill": ROW,
-           "children": [badge, {"type": "frame", "name": "Texts", "layout": "vertical", "gap": 3, "children": texts}]})
+    let mut body = vec![
+        json!({"type": "frame", "name": "Head", "layout": "horizontal", "gap": 6, "align": "center", "children": head}),
+    ];
+    let color = if done { th.faint } else { th.text };
+    if compact {
+        body.push(json!({"type": "text", "name": "Text", "text": short(&r.note.text, 90), "size": 12, "color": color, "width": BODY}));
+    } else {
+        let full = if r.note.text.is_empty() { "…" } else { r.note.text.as_str() };
+        let mut t = json!({"type": "text", "name": "Text", "text": full, "size": 12, "color": color, "width": BODY});
+        if full.chars().count() <= MAX_FIELD {
+            t["field"] = json!(format!("x.{l}.{i}"));
+        }
+        body.push(t);
+        if let Some((a, t)) = r.note.replies.last() {
+            body.push(json!({"type": "text", "name": "Reply", "text": short(&format!("↳ {a}: {}", reply_text(t)), 200), "size": 10,
+                             "color": if status == "question" { status_color("question") } else { th.dim }, "width": BODY}));
+        }
+    }
+    json!({"type": "frame", "name": format!("#{num}"), "target": format!("o.{l}.{}", r.page),
+           "layout": "horizontal", "gap": 10, "align": "min", "padding": 10, "radius": 8, "fill": th.row,
+           "stroke": if review { status_color("review") } else { th.row },
+           "children": [badge, {"type": "frame", "name": "Body", "layout": "vertical", "gap": 4, "align": "min", "children": body}]})
 }
 
-/// The widget: the document's remarks, open ones first (closed ones only with `show_done`).
-pub fn view(rs: &[Remark], show_done: bool, title: &str, lang: Lang) -> Value {
-    let pages = rs.iter().map(|r| r.page).collect::<std::collections::BTreeSet<_>>().len() > 1;
-    let shown: Vec<&Remark> = ordered(rs).into_iter().filter(|r| show_done || !closed(r.status)).collect();
-    let done = rs.iter().filter(|r| closed(r.status)).count();
+/// The layers in a description, itself included.
+pub fn layers(v: &Value) -> usize {
+    1 + v["children"].as_array().map_or(0, |c| c.iter().map(layers).sum())
+}
+
+/// The widget: a header, the filters, the remarks the view shows (as many as fit in a widget) and a hint.
+pub fn view(rs: &[Remark], v: &View, title: &str, lang: Lang) -> Value {
+    let th = v.theme();
+    let pages = rs.first().is_some_and(|first| rs.iter().any(|r| r.page != first.page));
+    let (mut active, mut review_cnt, mut question_cnt, mut proposal_cnt) = (0usize, 0usize, 0usize, 0usize);
+    for r in rs {
+        if !closed(r.status) {
+            active += 1;
+        }
+        match r.status {
+            Some("review") => review_cnt += 1,
+            Some("question") => question_cnt += 1,
+            Some("proposal") => proposal_cnt += 1,
+            _ => {}
+        }
+    }
+    let done = rs.len() - active;
+    let mut filters = vec![
+        chip(th, "f.active", &fill(tr(lang, "Активные {}"), &[&active]), v.filter == "active"),
+        chip(th, "f.review", &fill(tr(lang, "Проверь {}"), &[&review_cnt]), v.filter == "review"),
+        chip(th, "f.question", &fill(tr(lang, "Вопросы {}"), &[&question_cnt]), v.filter == "question"),
+    ];
+    if proposal_cnt > 0 || v.filter == "proposal" {
+        // the agent's suggestions, only while there are some
+        filters.push(chip(
+            th,
+            "f.proposal",
+            &fill(tr(lang, "Предложения {}"), &[&proposal_cnt]),
+            v.filter == "proposal",
+        ));
+    }
+    filters.push(chip(th, "done", &fill(tr(lang, "+ готовые {}"), &[&done]), v.show_done));
     let mut children = vec![
         json!({"type": "frame", "name": "Header", "layout": "horizontal", "gap": 8, "align": "center", "children": [
-            {"type": "frame", "name": "Heading", "layout": "vertical", "gap": 2, "width": 260, "align": "min", "children": [
-                {"type": "text", "name": "Title", "text": short(title, 32), "size": 13, "bold": true, "color": TEXT},
-                {"type": "text", "name": "Summary", "text": summary(rs, lang), "size": 11, "color": FAINT},
+            {"type": "frame", "name": "Heading", "layout": "vertical", "gap": 2, "width": WIDTH - 2 * PAD - 40, "align": "min", "children": [
+                {"type": "text", "name": "Title", "text": short(title, 40), "size": 14, "bold": true, "color": th.text},
+                {"type": "text", "name": "Summary", "text": summary(rs, lang), "size": 11, "color": th.faint},
             ]},
-            chip("done", &if show_done { tr(lang, "Скрыть готовые").to_string() } else { fill(tr(lang, "Готовые {}"), &[&done]) }, show_done),
-            chip("refresh", "↻", false),
+            chip(th, "refresh", "↻", false),
         ]}),
+        json!({"type": "frame", "name": "Filters", "layout": "horizontal", "gap": 6, "align": "center", "children": filters}),
     ];
-    children.extend(shown.iter().take(MAX_ROWS).map(|r| row(r, pages)));
-    if shown.len() > MAX_ROWS {
-        children.push(
-            json!({"type": "text", "text": fill(tr(lang, "и ещё {}"), &[&(shown.len() - MAX_ROWS)]), "size": 10, "color": FAINT}),
-        );
+    let shown: Vec<&Remark> = ordered(rs).into_iter().filter(|r| v.shows(r)).collect();
+    let hint = text(
+        tr(
+            lang,
+            if v.compact {
+                "Клик по номеру — готово · по строке — к слою · SUPER+ALT+A — агенту"
+            } else {
+                "Двойной клик по тексту — правка · по номеру — готово · SUPER+ALT+A — агенту"
+            },
+        ),
+        10,
+        th.faint,
+    );
+    // The root, the hint and the «and N more» line are left for.
+    let mut used = 3 + children.iter().map(layers).sum::<usize>();
+    let mut drawn = 0;
+    for r in &shown {
+        let row = row(th, r, pages, v.compact, lang);
+        let n = layers(&row);
+        if used + n > MAX_LAYERS {
+            break;
+        }
+        used += n;
+        drawn += 1;
+        children.push(row);
+    }
+    if shown.len() > drawn {
+        children.push(text(&fill(tr(lang, "и ещё {}"), &[&(shown.len() - drawn)]), 10, th.faint));
     }
     if shown.is_empty() {
         let empty = if rs.is_empty() {
             tr(lang, "Выделите слой и нажмите SUPER+ALT+N или откройте «Замечание…»")
-        } else {
+        } else if v.filter == "active" {
             tr(lang, "Все замечания закрыты")
+        } else {
+            tr(lang, "Здесь пусто")
         };
-        children
-            .push(json!({"type": "text", "name": "Empty", "text": empty, "size": 12, "color": FAINT, "width": 408}));
+        children.push(json!({"type": "text", "name": "Empty", "text": empty, "size": 12, "color": th.faint, "width": WIDTH - 2 * PAD}));
     }
-    children.push(
-        json!({"type": "text", "name": "Hint", "text": tr(lang, "SUPER+ALT+A — скопировать для агента · клик по номеру — готово"),
-                         "size": 10, "color": FAINT, "width": 408}),
-    );
-    json!({"type": "frame", "name": "Review", "layout": "vertical", "gap": 8, "padding": 14, "radius": 12, "width": 436, "align": "min",
-           "fill": BG, "stroke": LINE, "children": children})
+    let mut hint = hint;
+    hint["name"] = json!("Hint");
+    hint["width"] = json!(WIDTH - 2 * PAD);
+    children.push(hint);
+    json!({"type": "frame", "name": "Review", "layout": "vertical", "gap": 8, "padding": PAD, "radius": 12, "width": WIDTH, "align": "min",
+           "fill": th.bg, "stroke": th.line, "children": children})
 }
 
 #[cfg(test)]
@@ -335,6 +566,23 @@ mod tests {
         assert_eq!(status_by_name(Some("Другое")), None);
         assert_eq!((name_lang("Готово"), name_lang("Done"), name_lang("x")), (Some(Lang::Ru), Some(Lang::En), None));
         assert_eq!((status_name("open", Lang::Ru), status_name("open", Lang::En)), ("Открыто", "Open"));
+        assert_eq!(
+            (status_by_name(Some("Предложение")), status_by_name(Some("Suggestion"))),
+            (Some("proposal"), Some("proposal"))
+        );
+    }
+
+    #[test]
+    fn suggestions() {
+        let rs = [
+            Remark { status: Some("proposal"), note: Note { num: Some(1), ..Note::default() }, ..Remark::default() },
+            Remark { status: Some("open"), note: Note { num: Some(2), ..Note::default() }, ..Remark::default() },
+        ];
+        assert!(summary(&rs, Lang::Ru).ends_with(" · 1 предложено"), "{}", summary(&rs, Lang::Ru));
+        assert_eq!((toggled(Some("proposal")), glyph(Some("proposal"))), ("open", "✦"));
+        assert_eq!(target("f.proposal"), Some(Target::Filter("proposal")));
+        let v = View { filter: "proposal", ..View::default() };
+        assert_eq!(rs.iter().filter(|r| v.shows(r)).count(), 1);
     }
 
     fn r(num: Option<u64>, status: Option<&'static str>) -> Remark {
@@ -397,22 +645,94 @@ mod tests {
     }
 
     #[test]
-    fn widget_hides_done_and_caps_rows() {
-        let rows = |v: &Value| {
-            v["children"]
-                .as_array()
-                .map_or(0, |c| c.iter().filter(|c| c["target"].as_str().is_some_and(|t| t.starts_with("o."))).count())
-        };
-        let rs = vec![r(Some(1), Some("open")), r(Some(2), Some("done"))];
-        assert_eq!((rows(&view(&rs, false, "design", Lang::Ru)), rows(&view(&rs, true, "design", Lang::Ru))), (1, 2));
-        let many: Vec<Remark> = (1..=40).map(|n| r(Some(n), Some("open"))).collect();
-        assert_eq!(rows(&view(&many, false, "design", Lang::En)), MAX_ROWS);
-        assert_eq!(view(&rs, false, "design", Lang::En)["children"][0]["children"][1]["children"][0]["text"], "Done 1");
-        assert_eq!(row(&rs[1], false)["children"][0]["children"][0]["text"], "✓");
-        assert_eq!(row(&rs[0], false)["children"][0]["children"][0]["text"], "1");
-        assert_eq!(
-            row(&Remark { page_name: "Б".into(), ..rs[0].clone() }, true)["children"][1]["children"][0]["text"],
-            "Header · Б"
-        );
+    fn widget_targets_fields_and_view() {
+        assert_eq!(target("b.42.1"), Some(Target::Back { layer: 42, index: 1 }));
+        assert_eq!((target("f.review"), target("f.zzz")), (Some(Target::Filter("review")), None));
+        assert_eq!((field("x.42.1"), field("t.42.1"), field("x.42")), (Some((42, 1)), None, None));
+        let mut v = View::from_state(&json!({}));
+        assert_eq!(v, View::default());
+        v.apply_menu("theme", &json!("#ffffff"));
+        v.apply_menu("compact", &json!(true));
+        v.apply_menu("done", &Value::Null);
+        assert!(v.light && v.compact && v.show_done);
+        let mut s = v.state();
+        s["x.1.0"] = json!("typed");
+        assert_eq!(View::from_state(&s), v);
+        assert!(v.state().get("x.1.0").is_none(), "field values don't stay in the state");
+        assert_eq!(menu(&v, Lang::En)[3]["value"], "#FFFFFF");
+    }
+
+    fn rows(v: &Value) -> Vec<String> {
+        v["children"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter_map(|c| {
+                c["target"].as_str().filter(|t| t.starts_with("o.")).and(c["name"].as_str()).map(str::to_string)
+            })
+            .collect()
+    }
+
+    #[test]
+    fn widget_filters() {
+        let rs = vec![
+            r(Some(1), Some("open")),
+            r(Some(2), Some("done")),
+            r(Some(3), Some("review")),
+            r(Some(4), Some("question")),
+        ];
+        let at = |filter, show_done| view(&rs, &View { filter, show_done, ..View::default() }, "design", Lang::En);
+        assert_eq!(rows(&at("active", false)), ["#1", "#3", "#4"]);
+        assert_eq!(rows(&at("active", true)), ["#1", "#3", "#4", "#2"]);
+        assert_eq!(rows(&at("review", false)), ["#3"]);
+        assert_eq!(rows(&at("question", false)), ["#4"]);
+        let filters = &at("active", false)["children"][1]["children"];
+        let labels: Vec<&str> = filters.as_array().into_iter().flatten().filter_map(|c| c["name"].as_str()).collect();
+        assert_eq!(labels, ["Active 3", "Check 1", "Questions 1", "+ done 1"]);
+        let empty = view(&rs[..2], &View { filter: "review", ..View::default() }, "design", Lang::En);
+        assert_eq!(empty["children"][2]["text"], "Nothing here");
+    }
+
+    #[test]
+    fn widget_rows() {
+        let th = &DARK;
+        let done = row(th, &r(Some(2), Some("done")), false, false, Lang::En);
+        assert_eq!(done["children"][0]["children"][0]["text"], "✓");
+        let open = row(th, &r(Some(1), Some("open")), false, false, Lang::Ru);
+        assert_eq!(open["children"][0]["children"][0]["text"], "1");
+        let body = &open["children"][1]["children"];
+        assert_eq!(body[0]["children"][0]["children"][0]["text"], "Открыто");
+        assert_eq!(body[1]["field"], "x.5.0", "the text is editable");
+        let compact = row(th, &r(Some(1), Some("open")), false, true, Lang::Ru);
+        assert!(compact["children"][1]["children"][1].get("field").is_none());
+        let check = row(th, &r(Some(3), Some("review")), false, false, Lang::En);
+        let head: Vec<&str> = check["children"][1]["children"][0]["children"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter_map(|c| c["target"].as_str())
+            .collect();
+        assert_eq!(head, ["t.5.0", "b.5.0"], "accept and send back");
+        let paged = row(th, &Remark { page_name: "Б".into(), ..r(Some(1), Some("open")) }, true, false, Lang::En);
+        assert_eq!(paged["children"][1]["children"][0]["children"][1]["text"], "Header · Б");
+    }
+
+    #[test]
+    fn widget_stays_within_256_layers() {
+        let many: Vec<Remark> = (1..=200)
+            .map(|n| {
+                let mut x = r(Some(n), Some("review"));
+                x.note.replies = vec![("Claude".into(), "done".into())];
+                x
+            })
+            .collect();
+        for compact in [false, true] {
+            let v = view(&many, &View { compact, ..View::default() }, "design", Lang::En);
+            assert!(layers(&v) <= MAX_LAYERS, "{} layers", layers(&v));
+            let shown = rows(&v).len();
+            assert!(shown >= 10, "{shown} rows");
+            let more = v["children"].as_array().and_then(|c| c.iter().rev().nth(1)).map(|c| c["text"].clone());
+            assert_eq!(more, Some(json!(format!("and {} more", 200 - shown))));
+        }
     }
 }

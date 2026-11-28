@@ -132,5 +132,34 @@ class Plugin(unittest.TestCase):
         if os.environ.get("SHOT"):
             self.fc.shot(w["id"], os.environ["SHOT"], 700)
 
+    def test_widget_api_4(self):
+        """Text edited on the canvas, a remark to check sent back, the filters and the property menu."""
+        tops = self.fc.tops()
+        a, b = tops[0]["id"], tops[1]["id"]
+        self.fc.cmd("annotation.add", id=a, label="#1 · Первое")
+        self.fc.cmd("annotation.add", id=b, label="#2 · Второе\n↳ Claude: поправил")
+        self.fc.cmd("annotation.edit", id=b, index=0, category="Проверь")
+        w = self.run_command("widget.insert", plugin=review.PLUGIN, x=0, y=-3000)
+        self.assertEqual(sorted(w["fields"]), sorted([f"x.{a}.0", f"x.{b}.0"]))
+        self.assertIn(f"b.{b}.0", w["targets"], "a remark to check can be sent back")
+        self.assertEqual([m["item"] for m in w["menu"]], ["refresh", "done", "compact", "theme"])
+
+        r = self.run_command("widget.setText", id=w["id"], field=f"x.{a}.0", value="Первое, точнее")
+        self.assertEqual(self.notes()[1][0], "Первое, точнее")
+        self.assertNotIn(f"x.{a}.0", r["state"], "the edit is saved, not kept in the state")
+        r = self.run_command("widget.click", id=w["id"], target="f.review")
+        self.assertEqual([t for t in r["targets"] if t.startswith("o.")], [f"o.{b}.{self.fc.doc(0)['currentPage']}"])
+        self.run_command("widget.click", id=w["id"], target=f"b.{b}.0")
+        self.assertEqual(self.notes()[2][1], "Открыто")
+        r = self.run_command("widget.menu", id=w["id"], item="compact", value=True)
+        self.assertTrue(r["state"]["compact"])
+        self.assertEqual(r["fields"], [], "the compact view is read-only")
+        r = self.run_command("widget.menu", id=w["id"], item="theme", value="#FFFFFF")
+        self.assertEqual(r["state"]["theme"], "light")
+        if os.environ.get("SHOT"):
+            self.run_command("widget.menu", id=w["id"], item="compact", value=False)
+            self.run_command("widget.click", id=w["id"], target="f.active")
+            self.fc.shot(w["id"], os.environ["SHOT"].replace(".png", "-light.png"), 700)
+
 if __name__ == "__main__":
     unittest.main()

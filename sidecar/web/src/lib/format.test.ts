@@ -1,6 +1,6 @@
 import {describe, expect, it} from "vitest";
 import type {Part} from "../api";
-import {ago, bytes, fileMeta, groupSteps, md, plural, splitAnswer, tokens} from "./format";
+import {ago, bytes, fileMeta, groupSteps, markGlyph, md, plural, splitAnswer, tokens} from "./format";
 
 const step = (label: string): Part => ({kind: "step", label, status: "ok"});
 const text = (t: string): Part => ({kind: "text", text: t});
@@ -18,6 +18,10 @@ describe("words and numbers", () => {
   });
   it("renders a little Markdown, escaped", () => {
     expect(md("Готово: `x`\n- **a**\n- <b>")).toBe("<p>Готово: <code>x</code></p><ul><li><b>a</b></li><li>&lt;b&gt;</li></ul>");
+  });
+  it("picks an icon or glyph for every agent family", () => {
+    expect([markGlyph("claude"), markGlyph("claude:work"), markGlyph("codex"), markGlyph("antigravity"), markGlyph("pi")])
+      .toEqual(["claude", "claude", "X", "antigravity", "π"]);
   });
 });
 

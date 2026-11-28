@@ -1,22 +1,33 @@
 // What the page does: sending, the queue, remarks, skills, files, the server's events and the keys.
 import {lang, t} from "./i18n";
-import {api, type Chat, type Comment, type Lane, type Message, type Seg, type ServerState, type Skill, type VariantSettings} from "./api";
+import {projectBase, api, uploadFile, type Chat, type Comment, type Effort, type Lane, type Message, type Seg, type ServerState, type Skill, type VariantSettings} from "./api";
+import {canvasControl, showLayers} from "./canvas";
 import * as ed from "./composer";
-import {CATEGORIES, EXCLUSIVE, GROUPS, REMARKS, SOURCE, commentChip, layerChip, originName, originOf, plural, remarkChip, short, skillChip} from "./lib/format";
-import {agentOf, answered, autoOn, get, pinned, running, set, skillOf, waiting, type MenuKind, type State} from "./store";
+import {CATEGORIES, EXCLUSIVE, GROUPS, REMARKS, commentChip, layerChip, plural, remarkChip, short, skillChip} from "./lib/format";
+import {selectedLayers, agentOf, answered, autoOn, get, pinned, running, set, setSync, skillOf, waiting, type MenuKind, type State} from "./store";
 import {commandKey} from "./lib/keyboard";
+import {agentEffortOptions, resolveModelForEffort, visibleModelGroups} from "./lib/models";
 import {rememberSkills, skillCollection} from "./skillPrefs";
 import {sourceEnabled} from "./lib/skillSources";
 import {moveInSkillGrid} from "./lib/skillGrid";
-import {matchesResourceKind, resourceLabels} from "./lib/designResources";
+import {matchesResourceKind} from "./lib/designResources";
+import {indexedOrigin, matchesLibraryQuery} from "./lib/skillSearch";
 
 // Notices that pass: at the top, under the bar, never over the input. An action (Вернуть, Повторить) keeps one longer.
 type Tone = "info" | "ok" | "danger";
+const TOAST_SVG: Record<Tone, string> = {
+  ok: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5 10 17.5 19 7"/></svg>',
+  danger: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>',
+  info: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4m0-3h.01"/></svg>',
+};
 export function toast(text: string, {tone = "info", action}: {tone?: Tone; action?: [string, () => void]} = {}) {
   let box = document.getElementById("toasts");
   if (!box) { box = Object.assign(document.createElement("div"), {id: "toasts"}); document.body.append(box); }
   const t = Object.assign(document.createElement("div"), {className: `toast ${tone}`, role: "status"});
-  t.append(Object.assign(document.createElement("span"), {className: "grow", textContent: text}));
+  const ico = Object.assign(document.createElement("span"), {className: "toast-ico"});
+  ico.setAttribute("aria-hidden", "true");
+  ico.innerHTML = TOAST_SVG[tone];
+  t.append(ico, Object.assign(document.createElement("span"), {className: "grow", textContent: text}));
   if (action) {
     const b = Object.assign(document.createElement("button"), {textContent: action[0]});
     b.onclick = () => { t.remove(); action[1](); };
@@ -32,33 +43,77 @@ export function openMenu(kind: MenuKind) { set({menu: kind, slash: null, mention
 export function closeMenu() { set({menu: null, slash: null, mention: null}); }
 
 const lastModels: Record<string, string> = {};
-export function chooseModel(agent: string, model?: string) {
+export function chooseModel(agent: string, model?: string, source: "pick" | "external" = "external") {
   const s = get();
   if (s.S.settings.agent && s.S.settings.model) lastModels[s.S.settings.agent] = s.S.settings.model;
   if (model) lastModels[agent] = model;
-  set({S: {...s.S, settings: {...s.S.settings, agent, model}}});
+  set({S: {...s.S, settings: {...s.S.settings, agent, model}}, modelPickSource: source});
 }
 export function cycleAgent(direction: number) {
-  const s = get(), agents = s.S.agents.filter((a) => a.ok);
-  if (agents.length < 2) return false;
-  const at = agents.findIndex((a) => a.id === s.S.settings.agent);
-  const next = at < 0 ? (direction > 0 ? 0 : agents.length - 1) : (at + direction + agents.length) % agents.length;
-  const a = agents[next], model = a.models.find((m) => m.id === lastModels[a.id]) || a.models[0];
-  chooseModel(a.id, model?.id);
-  return true;
+  const {agents, settings} = get().S;
+  const available = agents.filter((a) => a.ok);
+  if (available.length < 2) return false;
+  const at = available.findIndex((a) => a.id === settings.agent);
+  const start = at < 0 && direction < 0 ? 0 : at;
+  for (let step = 1; step <= available.length; step++) {
+    const index = (start + direction * step + available.length) % available.length;
+    const agent = available[index];
+    if (agent.id === settings.agent) return false;
+    const models = visibleModelGroups(agent, settings.hiddenModels).flatMap((group) => group.models);
+    if (!models.length && agent.models.length) continue;
+    const model = models.find((m) => m.id === lastModels[agent.id]) || models[0];
+    chooseModel(agent.id, model?.id, "external");
+    return true;
+  }
+  return false;
+}
+
+export function chooseEffort(level: Effort | "") {
+  const s = get();
+  const a = agentOf(s.S.settings.agent, s) || s.S.agents[0];
+  const opts = agentEffortOptions(a, s.S.settings.model);
+  if (opts.mode === "variant" && opts.group && a && level) {
+    const resolved = resolveModelForEffort(opts.group, level);
+    chooseModel(a.id, resolved.id, "pick");
+  } else {
+    set({S: {...s.S, settings: {...s.S.settings, effort: level}}});
+    // Saving a flag must not replace the model picked locally since the last send.
+    void api("/api/settings", {effort: level}).catch(fail);
+  }
 }
 
 // ---- sending; while the agent works, a message waits in the chat's queue ----
 
 let draftEpoch = 0;  // uploads that finish after the draft was sent or dropped don't come back into it
-const sendBody = (segs: Seg[]) => {
+export function modelForSend(s: State, effortOverride?: Effort) {
+  const a = agentOf(s.S.settings.agent, s);
+  const opts = agentEffortOptions(a, s.S.settings.model);
+  let model = s.S.settings.model;
+  let effort: Effort | undefined = effortOverride;
+  if (opts.mode === "variant" && opts.group) {
+    if (effortOverride) model = resolveModelForEffort(opts.group, effortOverride).id;
+  } else if (!effort && s.S.settings.effort) {
+    effort = s.S.settings.effort;
+  }
+  return {agent: s.S.settings.agent, model, ...(effort && s.times === 1 ? {effort} : {})};
+}
+
+const sendBody = (segs: Seg[], effortOverride?: Effort) => {
   const s = get();
-  return {chat: s.chat?.id, segments: segs, agent: s.S.settings.agent, model: s.S.settings.model,
-          ...(s.times > 1 ? {variants: s.times} : {}), ...(s.chat ? {} : {skills: pinned(), autoSkills: s.draftAuto})};
+  const layers = segs.filter((x) => x.kind === "layer").length;
+  return {chat: s.chat?.id, segments: segs, ...modelForSend(s, effortOverride),
+          ...(projectBase && s.canvasPage ? {page: s.canvasPage} : {}),
+          ...(s.times > 1 ? {variants: s.times} : {}),
+          ...(s.draftMode ? {draft: true} : {}),
+          ...(s.parallelMode && s.times === 1 && layers >= 2 ? {parallel: true} : {}),
+          ...(s.chat ? {} : {skills: pinned(), autoSkills: s.draftAuto})};
 };
-const sent = (chat: Chat) => set({chat, draftSkills: null, draftAuto: true, times: 1});  // ×N is for one message
+const sent = (chat: Chat) => set((s) => ({
+  chat, draftSkills: null, draftAuto: true, times: 1, draftMode: false, parallelMode: false,
+  ...(s.canvasOpen && s.workspaceMode === "dock" ? {dockPeek: true} : {}),
+}));  // ×N, draft and parallel are per-message
 export function clearDraft() { draftEpoch++; set({uploads: 0, failed: []}); ed.clearEditor(); }
-export async function send() {
+export async function send(effort?: Effort) {
   if (get().uploads) return toast(t("Дождись загрузки файлов"));
   const segs = ed.segments();
   if (!segs.length) return;
@@ -73,11 +128,24 @@ export async function send() {
     rememberSkills(segs.filter((s) => s.kind === "skill" && s.name).map((s) => s.name!));
     return clearDraft();
   }
-  try { sent(await api("/api/send", sendBody(segs))); rememberSkills(segs.filter((s) => s.kind === "skill" && s.name).map((s) => s.name!)); clearDraft(); } catch (err) { fail(err); }
+  set({lastEffort: effort || "quick"});
+  try { sent(await requestChat("/api/send", sendBody(segs, effort))); rememberSkills(segs.filter((s) => s.kind === "skill" && s.name).map((s) => s.name!)); clearDraft(); } catch (err) { fail(err); }
 }
 export const stop = () => { set({escArmed: false}); return api("/api/stop", {chat: get().chat!.id}).catch(fail); };
 // a broken turn goes on in the same chat: the agent keeps what it did
-export const continueTurn = () => handoff([{kind: "text", text: t("Продолжи с того места, где остановился: не повторяй сделанное")}]);
+export const continueTurn = () => {
+  const chat = get().chat;
+  if (chat?.saveFirstDesign && !chat.session && chat.messages[0]?.segments) {
+    return handoff(chat.messages[0].segments, true);
+  }
+  return handoff([{kind: "text", text: t("Продолжи с того места, где остановился: не повторяй сделанное")}], !!chat?.saveFirstDesign);
+};
+export const polishDraft = () => handoff([{kind: "text", text: t("Набросок утверждён. Доработай до чистовика: добавь детали, компоненты и состояния, проверь lint_frame и сделай финальный screenshot.")}]);
+export function spreadDraft() {
+  ed.clearEditor();
+  ed.insertText(t("Набросок утверждён. Перенеси этот стиль и структуру на остальные экраны: "));
+  ed.editor().focus();
+}
 export const unqueue = (k: number) => set((s) => ({queued: {...s.queued, [s.chat!.id]: s.queued[s.chat!.id].filter((_, i) => i !== k)}}));
 let flushing = false;
 export async function flushQueue() {  // the next queued message once no agent works in this file
@@ -89,13 +157,15 @@ export async function flushQueue() {  // the next queued message once no agent w
   const [segs, ...rest] = s.queued[id];
   set((st) => ({queued: {...st.queued, [id]: rest}}));
   try {
-    const c = await api("/api/send", {chat: id, segments: segs, agent: s.S.settings.agent, model: s.S.settings.model});
+    const c = await requestChat("/api/send", {chat: id, segments: segs, agent: s.S.settings.agent, model: s.S.settings.model});
     if (get().chat?.id === id) set({chat: c});
   } catch (err) { set((st) => ({queued: {...st.queued, [id]: [segs, ...(st.queued[id] || [])]}})); fail(err); }
   finally { flushing = false; }
 }
 export function newChat() {
-  set({chat: null, view: "chat", start: {pick: 0, off: false}, draftSkills: null, draftAuto: true, menu: null, slash: null, mention: null, target: null});
+  chatNavigation++;
+  if (projectBase) localStorage.removeItem(projectBase + "/chat");
+  setSync({chat: null, view: "chat", start: {pick: 0, off: false}, draftSkills: null, draftAuto: true, menu: null, slash: null, mention: null, target: null, draftMode: false, parallelMode: false});
   clearDraft(); ed.editor().focus();
 }
 // A chat whose context grew big goes on in a new one: its last answer, which says what was done, opens the draft.
@@ -105,8 +175,64 @@ export function freshChat(msg: Message) {
   newChat();
   ed.insertText(t("Продолжаем «{0}». Что сделано в прошлом чате:\n{1}\n\nДальше: ", {0: short(title, 60), 1: short(said, 2000)}));
 }
+type ChatUpdate = {type: "chat"; chat: Chat} | {
+  type: "chat-patch"; id: string; seq: number; length: number; rows: [number, Message][];
+  appended?: number; meta?: Omit<Chat, "messages">; session?: string;
+};
+function updateChat(chat: Chat, event: ChatUpdate): Chat | null {
+  if (event.type === "chat") return event.chat;
+  if (event.seq <= (chat.streamSeq ?? 0)) return chat;
+  const appended = event.appended ?? 0, kept = event.length - appended;
+  if (event.seq !== (chat.streamSeq ?? 0) + 1 || kept < 0 || kept > chat.messages.length ||
+      (!appended && kept !== chat.messages.length)) return null;
+  const messages = chat.messages.slice(chat.messages.length - kept);
+  for (const [index, message] of event.rows) {
+    if (index < 0 || index >= event.length || index > messages.length) return null;
+    messages[index] = message;
+  }
+  if (messages.length !== event.length) return null;
+  return {...chat, ...event.meta, messages, session: event.session, streamSeq: event.seq};
+}
+
+const pendingChatRequests = new Set<(update: ChatUpdate) => void>();
+
+// SSE and HTTP use separate connections. Replay events that arrived while a snapshot was in flight.
+export async function requestChat(path: string, body?: unknown): Promise<Chat> {
+  const updates: ChatUpdate[] = [];
+  let overflow = false;
+  const capture = (event: ChatUpdate) => {
+    if (updates.length < 64) updates.push(event);
+    else overflow = true; // a slow request recovers from a fresh snapshot
+  };
+  pendingChatRequests.add(capture);
+  try {
+    let chat = await api<Chat>(path, body);
+    while (true) {
+      let gap = overflow;
+      for (const event of updates) {
+        const id = event.type === "chat" ? event.chat.id : event.id;
+        if (id !== chat.id || (event.type === "chat" && (event.chat.streamSeq ?? 0) < (chat.streamSeq ?? 0))) continue;
+        const next = updateChat(chat, event);
+        if (!next) { gap = true; break; }
+        chat = next;
+      }
+      if (!gap) return chat;
+      updates.length = 0;
+      overflow = false;
+      chat = await api<Chat>("/api/chat?id=" + encodeURIComponent(chat.id));
+    }
+  } finally { pendingChatRequests.delete(capture); }
+}
+
+let chatNavigation = 0;
 export async function openChat(id: string) {
-  try { set({chat: await api("/api/chat?id=" + id), view: "chat", menu: null, target: null}); ed.editor().focus(); } catch (err) { fail(err); }
+  const navigation = ++chatNavigation;
+  try {
+    const chat = await requestChat("/api/chat?id=" + encodeURIComponent(id));
+    if (navigation !== chatNavigation) return;
+    setSync({chat, view: "chat", menu: null, target: null});
+    ed.editor().focus();
+  } catch (err) { if (navigation === chatNavigation) fail(err); }
 }
 // Deleting waits while «Вернуть» is on screen; only then does the server forget the chat.
 export function deleteChat(id: string) {
@@ -122,7 +248,7 @@ export function deleteChat(id: string) {
 export async function renameChat(id: string, title: string) {
   if (!title.trim()) return;
   try {
-    const c: Chat = await api("/api/rename", {chat: id, title: title.trim()});
+    const c: Chat = await requestChat("/api/rename", {chat: id, title: title.trim()});
     set((s) => ({S: {...s.S, chats: s.S.chats.map((x) => x.id === id ? {...x, title: c.title} : x)}, chat: s.chat?.id === id ? c : s.chat}));
   } catch (err) { fail(err); }
 }
@@ -156,12 +282,12 @@ export function copyMessage(segs: Seg[]) {
 export function startChoices(s = get()) {
   const open = s.R.list.filter((r) => r.status === "open").length + s.R.comments.filter((c) => !c.answered).length;
   const w = waiting(s).length + answered(s).length;
-  const sel = (s.S.selection || []).filter((n) => !n.more);
+  const sel = selectedLayers(s).filter((n) => !n.more);
   return [
     {title: t("Пройти по замечаниям"), desc: open || w ? t("{open} открыто · {w} ждёт ответа", {open, w}) : t("Открытых замечаний нет — агент проверит файл"),
      segs: (): Seg[] => [REMARKS, {kind: "text", text: t(" Поправь макет по открытым замечаниям")}]},
-    {title: t("Проверить выделенное"), desc: sel.length ? t("Выделено: {0}{1}", {0: short(sel[0].name, 28), 1: sel.length > 1 ? ` +${sel.length - 1}` : ""}) : t("Ничего не выделено — агент спросит, что смотреть"),
-     segs: (): Seg[] => [{kind: "text", text: t("Проверь выделенное: что не так и что поправить ")}, ...sel.map(layerChip)]},
+    {title: t("Дизайн-ревью"), desc: sel.length ? t("Выделено: {0}{1}", {0: short(sel[0].name, 28), 1: sel.length > 1 ? ` +${sel.length - 1}` : ""}) : t("Весь файл — предложения придут в замечания"),
+     segs: () => reviewSegs(sel)},
     {title: t("Привести к токенам"), desc: t("Цвета и тексты — к переменным и стилям файла"),
      segs: (): Seg[] => [{kind: "text", text: t("Приведи цвета и тексты к переменным и стилям файла ")}, ...sel.map(layerChip)]},
   ];
@@ -170,43 +296,83 @@ export const startShown = (s = get()) => s.view === "chat" && !s.settingsOpen &&
 export async function startPicked(k = get().start.pick) {
   const c = startChoices()[k];
   if (!c) return;
-  try { sent(await api("/api/send", sendBody(c.segs().filter((x) => x.kind !== "text" || x.text!.trim())))); set({start: {pick: 0, off: false}}); }
+  try { sent(await requestChat("/api/send", sendBody(c.segs().filter((x) => x.kind !== "text" || x.text!.trim())))); set({start: {pick: 0, off: false}}); }
   catch (err) { fail(err); }
 }
 
 // ---- remarks ----
 
+let lastRemarksJson = "";
 export async function loadRemarks() {
   const s = get();
   if (!s.S.doc.name || s.S.stale) return;
   try {
     const got = await api("/api/remarks");
-    set((st) => ({R: {...st.R, list: got.remarks || [], comments: got.comments || [], error: null}}));
+    const list = got.remarks || [], comments = got.comments || [];
+    const digest = JSON.stringify([list, comments]);
+    if (digest === lastRemarksJson && !get().R.error) return;
+    lastRemarksJson = digest;
+    set((st) => ({R: {...st.R, list, comments, error: null}}));
   }
-  catch (err) { set((st) => ({R: {...st.R, error: (err as Error).message}})); }
+  catch (err) { lastRemarksJson = ""; set((st) => ({R: {...st.R, error: (err as Error).message}})); }
 }
-export const act = (num: number, action: string, text?: string) => api("/api/remark", {num, action, text}).catch(fail);
-export const actComment = (id: number, action: string, text?: string) => api("/api/comment", {id, action, text}).catch(fail);
+export function act(num: number, action: string, text?: string) {
+  const s = get();
+  const layer = s.R.list.find(r => r.num === num)?.layer;
+  if (s.canvasOpen && action === "go" && layer) return showLayers([layer]);
+  return api("/api/remark", {num, action, text, ...(s.canvasOpen && action === "add" ? {ids: selectedLayers(s).map(l => l.id)} : {})}).catch(fail);
+}
+export function actComment(id: number, action: string, text?: string) {
+  if (projectBase && get().canvasOpen) {
+    const fc = canvasControl();
+    if (!fc) return Promise.resolve(fail(new Error(t("Холст не подключён"))));
+    const command = {go: "comment.open", resolve: "comment.resolve", reply: "comment.reply"}[action];
+    if (command) return fc.execute(command, {id, ...(text ? {text} : {})}).then(() => loadRemarks()).catch(fail);
+  }
+  return api("/api/comment", {id, action, text}).catch(fail);
+}
 export const fixComment = (c: Comment) => handoff([commentChip(c), {kind: "text", text: t(" Поправь по этому комментарию")}]);
 export function showRemarks() { set({view: "remarks", menu: null}); loadRemarks(); }
-export async function handoff(segs: Seg[] = [REMARKS, {kind: "text", text: t(" Поправь макет по открытым замечаниям")}]) {  // to the agent, in the current chat of this file or a new one
-  try { sent(await api("/api/send", sendBody(segs))); set({view: "chat"}); } catch (err) { fail(err); }
+export async function handoff(segs: Seg[] = [REMARKS, {kind: "text", text: t(" Поправь макет по открытым замечаниям")}], draft = false) {  // to the agent, in the current chat of this file or a new one
+  try { sent(await requestChat("/api/send", {...sendBody(segs), ...(draft && {draft})})); set({view: "chat"}); } catch (err) { fail(err); }
+}
+// A design review: the agent looks, leaves suggestions (propose) and changes nothing; the designer answers them in the
+// Remarks tab, then «Продолжить» hands the approved ones back.
+export const REVIEW_SKILL = "review";
+export function reviewSegs(sel = selectedLayers().filter((n) => !n.more)): Seg[] {
+  const skill = skillOf(REVIEW_SKILL);
+  return [...(skill ? [skillChip(skill)] : []),
+    {kind: "text", text: sel.length ? t(" Сделай дизайн-ревью: ") : t(" Сделай дизайн-ревью всех макетов файла")}, ...sel.map(layerChip)];
+}
+export const startReview = () => handoff(reviewSegs());
+// a review's suggestions by what the designer did with them: approved (to do, or done), declined, unanswered
+export function reviewState(nums: number[], s = get()) {
+  const of = nums.map((n) => s.R.list.find((r) => r.num === n)).filter((r): r is NonNullable<typeof r> => !!r);
+  const st = (...k: string[]) => of.filter((r) => k.includes(r.status));
+  return {all: of.length, todo: st("open"), agreed: st("open", "question", "review", "done").length, declined: st("rejected").length, pending: st("proposal").length};
+}
+export function continueReview(nums: number[]) {
+  const {todo} = reviewState(nums);
+  if (!todo.length) return;
+  handoff([{kind: "remarks", nums: todo.map((r) => r.num), label: t("Согласованное · {n}", {n: todo.length}), icon: "alert",
+    title: todo.map((r) => `#${r.num} ${r.text}`).join("\n")}, {kind: "text", text: t(" Сделай согласованное; мои ответы — в репликах")}]);
 }
 export const fixRemark = (n: number) => { const r = get().R.list.find((x) => x.num === n); if (r) handoff([remarkChip(r), {kind: "text", text: t(" Поправь это замечание")}]); };
 export function askRemark(n: number) {  // the remark into the input, for a question of one's own
   const r = get().R.list.find((x) => x.num === n);
   if (!r) return;
-  set({view: "chat"});
+  setSync({view: "chat"});
   ed.insertChips([remarkChip(r)]);
 }
 export function remarkOrder(s = get()) {
   const by = (st: string[]) => s.R.list.filter((r) => st.includes(r.status));
-  const groups = ([["open", t("Открыто"), by(["open"])], ["question", t("Ждёт вашего ответа"), by(["question"])], ["review", t("Проверь"), by(["review"])]] as const)
+  const groups = ([["proposal", t("Предложения агента"), by(["proposal"])], ["open", t("Открыто"), by(["open"])], ["question", t("Ждёт вашего ответа"), by(["question"])],
+    ["review", t("Проверь"), by(["review"])]] as const)
     .filter(([k, , list]) => list.length && (s.R.filter === "all" || s.R.filter === k));
   return {groups, order: groups.flatMap(([, , list]) => list), closed: by(["done", "rejected"]), by};
 }
 const typing = () => document.activeElement?.tagName === "INPUT" && document.activeElement.closest("#remarks");
-function remarkKeys(e: KeyboardEvent) {  // ↑ ↓ move; 1–9 picks an option; Enter fixes, answers or accepts the selected one; A accepts
+function remarkKeys(e: KeyboardEvent) {  // ↑ ↓ move; 1–9 picks an option; Enter fixes, answers, accepts or approves the selected one; A accepts; Y / N take or decline a suggestion
   const {order} = remarkOrder(), R = get().R;
   if (!order.length || typing() || e.ctrlKey || e.altKey || e.metaKey) return;
   const active = Math.min(R.active, order.length - 1), r = order[active];
@@ -217,6 +383,8 @@ function remarkKeys(e: KeyboardEvent) {  // ↑ ↓ move; 1–9 picks an option;
   else if (r?.status === "review" && (e.key === "Enter" || e.key.toLowerCase() === "a" || e.key.toLowerCase() === "ф")) act(r.num, "accept");
   else if (r?.status === "review" && (e.key.toLowerCase() === "r" || e.key.toLowerCase() === "к")) set({R: {...R, reopen: r.num}});
   else if (r?.status === "open" && e.key === "Enter") fixRemark(r.num);
+  else if (r?.status === "proposal" && (e.key === "Enter" || e.key.toLowerCase() === "y" || e.key.toLowerCase() === "н")) act(r.num, "approve");
+  else if (r?.status === "proposal" && (e.key.toLowerCase() === "n" || e.key.toLowerCase() === "т")) act(r.num, "decline");
   else return;
   e.preventDefault();
 }
@@ -227,7 +395,7 @@ export const withSkill = (names: string[], s: Skill) => [...names.filter((n) => 
 export async function setPinned(names?: string[], auto?: boolean) {
   const added = (names || []).filter((n) => !pinned().includes(n));
   const chat = get().chat;
-  if (chat) set({chat: await api("/api/skills", {chat: chat.id, skills: names, auto})});
+  if (chat) set({chat: await requestChat("/api/skills", {chat: chat.id, skills: names, auto})});
   else set((s) => ({draftSkills: names ?? s.draftSkills, draftAuto: auto ?? s.draftAuto}));
   rememberSkills(added);
 }
@@ -236,7 +404,7 @@ export function togglePin(s: Skill) {
   return setPinned(now.includes(s.name) ? now.filter((n) => n !== s.name) : withSkill(now, s));
 }
 export function addSkillToMessage(skill: Skill) {
-  set({library: null, settingsOpen: false, menu: null, mention: null, slash: null});
+  setSync({library: null, settingsOpen: false, menu: null, mention: null, slash: null});
   if (!ed.inMessage().includes(skill.name)) {
     if (EXCLUSIVE.has(skill.group)) {
       ed.inMessage().filter((name) => skillOf(name)?.group === skill.group).forEach(ed.dropSkillChip);
@@ -284,9 +452,28 @@ export function slashKeys(e: {key: string; shiftKey?: boolean; ctrlKey?: boolean
   }
   if (get().slashView === "grid" && ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(e.key) && n) {
     e.preventDefault();
+    if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+      set({slash: {...slash, i: (slash.i + (e.key === "ArrowRight" ? 1 : -1) + n) % n}});
+      return true;
+    }
     const cards = [...document.querySelectorAll<HTMLElement>('.menu[data-kind="slash"] [data-k]')];
-    const i = moveInSkillGrid(cards.map((c) => c.getBoundingClientRect()), slash.i, e.key);
-    set({slash: {...slash, i}});
+    const local = cards.findIndex((c) => Number(c.dataset.k) === slash.i);
+    if (local >= 0 && cards.length === n) {
+      const i = moveInSkillGrid(cards.map((c) => c.getBoundingClientRect()), local, e.key);
+      set({slash: {...slash, i}});
+      return true;
+    }
+    // Virtualized grid (>60 cards): measure columns from rendered cards and step cleanly by visual row.
+    const nextLocal = local >= 0 ? moveInSkillGrid(cards.map((c) => c.getBoundingClientRect()), local, e.key) : -1;
+    const targetK = nextLocal >= 0 ? Number(cards[nextLocal]?.dataset.k) : NaN;
+    const isWrapEdge = local >= 0 && ((e.key === "ArrowDown" && targetK < slash.i) || (e.key === "ArrowUp" && targetK > slash.i));
+    let next = Number.isFinite(targetK) && !isWrapEdge ? targetK : slash.i + (e.key === "ArrowDown" ? 1 : -1);
+    if (isWrapEdge) {
+      const firstTop = cards[0] ? Math.round(cards[0].getBoundingClientRect().top) : 0;
+      const cols = Math.max(1, cards.filter((c) => Math.abs(c.getBoundingClientRect().top - firstTop) < 4).length);
+      next = (slash.i + (e.key === "ArrowDown" ? cols : -cols) + n) % n;
+    }
+    set({slash: {...slash, i: Math.max(0, Math.min(n - 1, next))}});
     return true;
   }
   if ((e.key === "ArrowDown" || e.key === "ArrowUp") && n) {
@@ -325,16 +512,22 @@ export function openLibrary() {
 export function libraryBack() {
   const lib = get().library!;
   if (lib.screen !== "catalog") { skillRequest++; set({library: {...lib, screen: "catalog", detail: null}}); }
-  else { set({library: null}); if (!get().settingsOpen) ed.editor().focus(); }
+  else { setSync({library: null}); if (!get().settingsOpen) ed.editor().focus(); }
 }
 export function librarySkills(s = get()) {
-  const lib = s.library!, q = lib.q.toLowerCase().trim();
-  const matching = skillCollection(s.S.skills || [], lib.collection).filter((k) => (lib.group === "all" || k.group === lib.group)
-    && sourceEnabled(lib.sources ?? null, originOf(k))
+  const lib = s.library!, q = lib.q.toLowerCase().trim(), catalog = s.S.skills || [];
+  const matching = skillCollection(catalog, lib.collection).filter((k) => (lib.group === "all" || k.group === lib.group)
+    && sourceEnabled(lib.sources ?? null, indexedOrigin(k, catalog))
     && matchesResourceKind(k, lib.category, lib.resourceKind)
     && (!lib.category || lib.category === "all" || k.category === lib.category)
-    && (!q || `${k.name} ${k.title} ${k.summary} ${k.description || ""} ${SOURCE[k.source] || k.source} ${originName(k)} ${CATEGORIES[k.category || ""] || k.category || ""} ${k.style || ""} ${resourceLabels(k).join(" ")}`.toLowerCase().includes(q)));
-  return lib.collection === "recent" ? matching : Object.keys(GROUPS).flatMap((g) => matching.filter((k) => k.group === g));
+    && matchesLibraryQuery(k, q, catalog));
+  if (lib.collection === "recent") return matching;
+  const buckets = new Map<string, Skill[]>();
+  for (const g of Object.keys(GROUPS)) buckets.set(g, []);
+  for (const k of matching) buckets.get(k.group)?.push(k);
+  const out: Skill[] = [];
+  for (const list of buckets.values()) if (list.length) out.push(...list);
+  return out;
 }
 function stepSkill(delta: number) {
   const list = librarySkills(), index = list.findIndex((s) => s.name === get().library!.name);
@@ -364,8 +557,7 @@ export async function addFile(file: File) {
   const epoch = draftEpoch, image = file.type.startsWith("image/");
   set((s) => ({uploads: s.uploads + 1}));
   try {
-    const data = await new Promise<string>((ok, no) => { const f = new FileReader(); f.onload = () => ok(f.result as string); f.onerror = () => no(new Error(t("Не удалось прочитать файл"))); f.readAsDataURL(file); });
-    const up = await api("/api/upload", {data, type: file.type, name: file.name || ""});
+    const up = await uploadFile(file);
     if (epoch !== draftEpoch) return;
     if (image) {
       const used = [...(get().chat?.messages || []).flatMap((m) => m.segments || []), ...ed.segments()].filter((s) => s.kind === "image");
@@ -405,9 +597,9 @@ export function insertMention() { ed.focusAtCaret(); ed.insertText(" @"); ed.upd
 // ---- variants after the run (VF–VI): a lane goes on or runs again, one is taken, the run compared again ----
 
 export const laneAct = (body: {run: string; n: number; kind: "more" | "retry" | "spread" | "adapt"; segments?: Seg[]; agent?: string; model?: string}) =>
-  api<Chat>("/api/lane", {chat: get().chat!.id, ...body});
+  requestChat("/api/lane", {chat: get().chat!.id, ...body});
 export async function runAct(path: "/api/lane" | "/api/pick" | "/api/compare", body: Record<string, unknown>, done?: string) {
-  try { set({chat: await api<Chat>(path, {chat: get().chat!.id, ...body})}); if (done) toast(done); } catch (err) { fail(err); }
+  try { set({chat: await requestChat(path, {chat: get().chat!.id, ...body})}); if (done) toast(done); } catch (err) { fail(err); }
 }
 export function aimAt(t: State["target"]) {  // «Доработать»: the next message goes into this lane
   set({target: t, menu: null});
@@ -448,46 +640,156 @@ export function setLane(i: number, lane: Lane | null) {
 export async function saveSettings(patch: Record<string, unknown>) {
   try { const r = await api("/api/settings", patch); set((s) => ({S: {...s.S, settings: {...s.S.settings, ...r}}})); } catch (err) { fail(err); }
 }
+let modelVisibilitySave = Promise.resolve();
+export function saveModelVisibility(agent: string, models: string | string[], visible: boolean) {
+  const selection = typeof models === "string" ? {key: models} : {keys: models};
+  modelVisibilitySave = modelVisibilitySave.then(() => saveSettings({modelVisibility: {agent, ...selection, visible}}));
+  return modelVisibilitySave;
+}
+
+// ---- skills catalog fetched separately from SSE state (cached by ETag + gzip) ----
+
+let skillsVersionLoaded: string | undefined;
+let skillsFetchSeq = 0;
+
+export async function loadSkills(version?: string) {
+  if (version && version === skillsVersionLoaded && get().S.skills) return;
+  const seq = ++skillsFetchSeq;
+  try {
+    const list = await api<Skill[]>("/api/skills");
+    if (seq !== skillsFetchSeq || !Array.isArray(list)) return;
+    skillsVersionLoaded = version ?? get().S.skillsVersion;
+    set((st) => ({S: {...st.S, skills: list}}));
+    if (get().slash) {
+      const cur = get().slash!;
+      set({slash: {...cur, items: ed.slashItems(cur.q, cur.open, cur.category, cur.sources, cur.resourceKind)}});
+    }
+  } catch { /* retry on next skillsVersion change or reconnect */ }
+}
 
 // ---- the server's events ----
 
-export function connect() {
-  const es = new EventSource("/api/events");
-  es.onmessage = (m) => {
-    const e = JSON.parse(m.data), s = get();
-    if (e.type === "state") {
-      const next: ServerState = e.state;
-      if (next.lang && next.lang !== lang && !new URLSearchParams(location.search).has("lang")) return location.reload();  // texts are read once
-      const docChanged = s.S.doc.path !== next.doc.path;
-      if (s.S.settings.agent) next.settings = {...next.settings, agent: s.S.settings.agent, model: s.S.settings.model};
-      next.selection ||= [];
-      set({S: next});
-      if (docChanged) {
-        skillRequest++;
-        set((st) => ({library: st.library && {...st.library, screen: "catalog", detail: null}, gallery: null, chat: null,
-                      draftSkills: null, draftAuto: true, R: {...st.R, list: []}}));
-        clearDraft(); loadRemarks();
-      }
-      const chat = get().chat;
-      if (chat && !next.chats.some((c) => c.id === chat.id)) set({chat: null});
-    } else if (e.type === "selection") set((st) => ({S: {...st.S, selection: e.selection || []}}));
-    else if (e.type === "running") { set((st) => ({S: {...st.S, running: e.running}})); flushQueue(); }
-    else if (e.type === "skills") set((st) => ({S: {...st.S, skills: e.skills}}));
-    else if (e.type === "remarks") loadRemarks();
-    else if (e.type === "chat") {
-      const c: Chat = e.chat, sum = {id: c.id, title: c.title, agent: c.agent, model: c.model, updated: c.updated};
-      set((st) => {
-        const chats = [...st.S.chats], i = chats.findIndex((x) => x.id === c.id);
-        if (c.file === st.S.doc.path) { if (i >= 0) chats[i] = sum; else chats.unshift(sum); }
-        return {S: {...st.S, chats}, chat: st.chat?.id === c.id ? c : st.chat};
-      });
+// The server's state, from an event or from the page's own /api/state after a reconnect.
+function applyState(next: ServerState) {
+  const s = get();
+  if (next.lang && next.lang !== lang && !new URLSearchParams(location.search).has("lang")) return location.reload();  // texts are read once
+  const docChanged = s.S.doc.path !== next.doc.path;
+  if (s.S.settings.agent) next.settings = {...next.settings, agent: s.S.settings.agent, model: s.S.settings.model};
+  next.selection ||= [];
+  // Keep already-loaded skills when state only announces skillsVersion (1.2 MB saved per SSE state event).
+  if (next.skills !== undefined) {
+    skillsVersionLoaded = next.skillsVersion;
+  } else if (s.S.skills !== undefined) {
+    next = {...next, skills: s.S.skills};
+  }
+  set({S: next, ...(docChanged ? {canvasLayers: []} : {})});
+  if (next.skillsVersion && (next.skillsVersion !== skillsVersionLoaded || !get().S.skills)) {
+    void loadSkills(next.skillsVersion);
+  }
+  if (docChanged) {
+    chatNavigation++;
+    lastRemarksJson = "";
+    if (projectBase) document.title = (next.doc.name || "Project") + " · FigCraft Review";
+    skillRequest++;
+    set((st) => ({library: st.library && {...st.library, screen: "catalog", detail: null}, gallery: null, chat: null,
+                  draftSkills: null, draftAuto: true, R: {...st.R, list: []}}));
+    clearDraft(); loadRemarks();
+    const url = new URL(location.href);
+    const requested = projectBase && url.searchParams.get("chat");
+    const last = requested && next.chats.some(c => c.id === requested) ? requested : projectBase && localStorage.getItem(projectBase + "/chat");
+    if (requested) {
+      url.searchParams.delete("chat");
+      history.replaceState(history.state, "", url);
     }
-  };
-  es.onerror = () => { es.close(); setTimeout(connect, 2000); };
+    if (last && next.chats.some(c => c.id === last)) void openChat(last);
+  }
+  const chat = get().chat;
+  if (chat && !next.chats.some((c) => c.id === chat.id)) set({chat: null});
+}
+
+export function connect() {
+  function openStream() {
+    const id = get().chat?.id;
+    const es = new EventSource(projectBase + "/api/events" + (id ? "?chat=" + encodeURIComponent(id) : ""));
+    function reconnect() {
+      es.onmessage = null;
+      es.onerror = null;
+      es.close();
+      setTimeout(openStream, 2000);
+    }
+    es.onerror = reconnect;
+    es.onmessage = (m) => {
+      const e = JSON.parse(m.data);
+      if (e.type === "state") applyState(e.state);
+      else if (e.type === "model-visibility") {
+        set((st) => ({S: {...st.S, settings: {...st.S.settings, hiddenModels: e.hiddenModels}}}));
+      }
+      else if (e.type === "downloads") {
+        set((st) => ({S: {...st.S, downloads: e.downloads}}));
+      }
+      else if (e.type === "skill-mode") {
+        skillsVersionLoaded = e.skillsVersion ?? skillsVersionLoaded;
+        set((st) => ({S: {...st.S, skillsVersion: e.skillsVersion ?? st.S.skillsVersion,
+          skills: (st.S.skills || []).map((k) => k.name === e.name ? {...k, mode: e.mode} : k)}}));
+      }
+      else if (e.type === "selection") set((st) => ({S: {...st.S, selection: e.selection || []}}));
+      else if (e.type === "running") { set((st) => ({S: {...st.S, running: e.running}})); flushQueue(); }
+      else if (e.type === "skills") {
+        if (Array.isArray(e.skills)) {
+          skillsVersionLoaded = e.skillsVersion;
+          set((st) => ({S: {...st.S, skills: e.skills, skillsVersion: e.skillsVersion ?? st.S.skillsVersion}}));
+        } else {
+          set((st) => ({S: {...st.S, skillsVersion: e.skillsVersion ?? st.S.skillsVersion}}));
+          void loadSkills(e.skillsVersion);
+        }
+      }
+      else if (e.type === "remarks") loadRemarks();
+      else if (e.type === "chat" || e.type === "chat-patch") {
+        const event: ChatUpdate = e;
+        const meta = event.type === "chat" ? event.chat : event.meta;
+        const id = event.type === "chat" ? event.chat.id : event.id;
+        for (const capture of pendingChatRequests) capture(event);
+        const st = get();
+        if (meta && meta.file !== st.S.doc.path) return;
+        const chat = st.chat?.id === id ? updateChat(st.chat, event) : st.chat;
+        if (st.chat?.id === id && !chat) return reconnect();
+        if (meta) {
+          const {title, agent, model, updated} = meta, sum = {id, title, agent, model, updated};
+          const chats = [...st.S.chats], i = chats.findIndex((x) => x.id === id);
+          if (i >= 0) chats[i] = sum; else chats.unshift(sum);
+          set({S: {...st.S, chats}, chat});
+        } else if (chat !== st.chat) set({chat});
+      }
+    };
+  }
+  openStream();
   setInterval(() => { if (!document.hidden) loadRemarks(); }, 8000);  // the agent changes them through review.py
 }
 
 // ---- keys for the whole page ----
+
+export function toggleWorkspaceMode() {
+  const s = get();
+  if (!s.canvasOpen) return;
+  const next = s.workspaceMode === "dock" ? "side" : "dock";
+  setSync({
+    workspaceMode: next,
+    menu: null,
+    ...(next === "dock" ? {settingsOpen: false, library: null, view: "chat", dockPeek: false} : {}),
+  });
+  ed.editor()?.focus();
+}
+
+export function focusAgentInput() {
+  const s = get();
+  if (s.settingsOpen || s.library || s.view !== "chat") {
+    setSync({settingsOpen: false, library: null, view: "chat", menu: null});
+  } else if (s.menu) {
+    closeMenu();
+  }
+  window.focus();
+  ed.editor()?.focus();
+}
 
 export function onKey(e: KeyboardEvent) {
   const s = get();
@@ -501,6 +803,8 @@ export function onKey(e: KeyboardEvent) {
     }
     return;
   }
+  if (s.canvasOpen && commandKey(e) && !e.shiftKey && !e.altKey && (e.code === "KeyJ" || (!e.code && ["j", "о"].includes(e.key.toLowerCase())))) { e.preventDefault(); return toggleWorkspaceMode(); }
+  if (s.canvasOpen && commandKey(e) && !e.shiftKey && !e.altKey && (e.code === "KeyK" || (!e.code && ["k", "л"].includes(e.key.toLowerCase())))) { e.preventDefault(); return focusAgentInput(); }
   if (commandKey(e) && !e.shiftKey && !e.altKey && (e.code === "KeyN" || (!e.code && ["n", "т"].includes(e.key.toLowerCase())))) { e.preventDefault(); return newChat(); }
   if (commandKey(e) && !e.shiftKey && !e.altKey && (e.code === "Comma" || (!e.code && [",", "б"].includes(e.key)))) { e.preventDefault(); return set({settingsOpen: !s.settingsOpen, menu: null}); }
   if (s.menu === "chats" && ["ArrowDown", "ArrowUp", "Enter"].includes(e.key)) return chatsKeys(e);
@@ -508,7 +812,8 @@ export function onKey(e: KeyboardEvent) {
   if (s.menu) closeMenu();
   else if (s.settingsOpen) set({settingsOpen: false});
   else if (s.target) set({target: null});  // the next message goes to the chat again
-  else if (s.view === "remarks") { set({view: "chat"}); ed.editor().focus(); }
+  else if (s.view === "remarks") { setSync({view: "chat"}); ed.editor().focus(); }
+  else if (s.canvasOpen && s.workspaceMode === "dock" && s.dockPeek && !running()) set({dockPeek: false});
   else if (running()) {  // one Esc is easy to press by chance: the second, within a moment, stops the agent
     if (s.escArmed) return stop();
     set({escArmed: true});

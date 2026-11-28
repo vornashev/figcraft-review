@@ -13,7 +13,7 @@ use figcraft_plugin_sdk::{
     show_ui,
 };
 use i18n::{Lang, fill, tr};
-use review::{Note, Remark, STATUSES, Target};
+use review::{Note, Remark, STATUSES, Target, View};
 
 /// What a run works with: the interface language and the document's name for each status category.
 struct Ctx {
@@ -98,9 +98,12 @@ fn go_to(r: &Remark) -> Result<()> {
 /// The open document's name (the widget's title).
 fn doc_name(lang: Lang) -> String {
     let docs = call("doc.list", &json!({})).unwrap_or(Value::Null);
-    let list = docs["documents"].as_array().or(docs.as_array()).cloned().unwrap_or_default();
-    list.iter()
-        .find(|d| d["current"].as_bool() == Some(true) || d["active"].as_bool() == Some(true))
+    docs["documents"]
+        .as_array()
+        .or_else(|| docs.as_array())
+        .and_then(|list| {
+            list.iter().find(|d| d["current"].as_bool() == Some(true) || d["active"].as_bool() == Some(true))
+        })
         .and_then(|d| d["name"].as_str().map(str::to_string))
         .unwrap_or_else(|| tr(lang, "Ревью").into())
 }
@@ -108,25 +111,47 @@ fn doc_name(lang: Lang) -> String {
 // ---- widget ----
 
 fn on_widget(cx: &Ctx, w: Widget) -> Result<Value> {
-    let mut show_done = w.state["showDone"].as_bool().unwrap_or(false);
+    let mut v = View::from_state(&w.state);
     let mut rs = load(cx)?;
-    match w.target.as_deref().and_then(review::target) {
-        Some(Target::ShowDone) => show_done = !show_done,
-        Some(Target::Toggle { layer, index }) => {
-            if let Some(r) = rs.iter_mut().find(|r| r.layer == layer && r.index == index) {
-                r.status = Some(review::toggled(r.status));
-                save(cx, r)?;
-            }
+    let find = |rs: &mut [Remark], layer, index| rs.iter_mut().position(|r| r.layer == layer && r.index == index);
+    if let Some((layer, index)) = w.field.as_deref().and_then(review::field) {
+        // Text edited on the canvas (its value is already the field's text; an empty one is ignored).
+        let text = w.value.as_str().unwrap_or_default().trim();
+        if let Some(i) = find(&mut rs, layer, index)
+            && !text.is_empty()
+            && rs[i].note.text != text
+        {
+            rs[i].note.text = text.into();
+            save(cx, &rs[i])?;
         }
-        Some(Target::Open { layer, page }) => {
-            if let Some(r) = rs.iter().find(|r| r.layer == layer && r.page == page) {
-                go_to(r)?;
+    } else if let Some(item) = w.menu.as_deref() {
+        v.apply_menu(item, &w.value);
+    } else {
+        match w.target.as_deref().and_then(review::target) {
+            Some(Target::ShowDone) => v.show_done = !v.show_done,
+            Some(Target::Filter(f)) => v.filter = f,
+            Some(Target::Toggle { layer, index }) => {
+                if let Some(i) = find(&mut rs, layer, index) {
+                    rs[i].status = Some(review::toggled(rs[i].status));
+                    save(cx, &rs[i])?;
+                }
             }
+            Some(Target::Back { layer, index }) => {
+                if let Some(i) = find(&mut rs, layer, index) {
+                    rs[i].status = Some("open");
+                    save(cx, &rs[i])?;
+                }
+            }
+            Some(Target::Open { layer, page }) => {
+                if let Some(r) = rs.iter().find(|r| r.layer == layer && r.page == page) {
+                    go_to(r)?;
+                }
+            }
+            Some(Target::Refresh) | None => {}
         }
-        Some(Target::Refresh) | None => {}
     }
-    let root = review::view(&rs, show_done, &doc_name(cx.lang), cx.lang);
-    render_widget(&json!({"state": {"showDone": show_done}, "root": root}))?;
+    let root = review::view(&rs, &v, &doc_name(cx.lang), cx.lang);
+    render_widget(&json!({"state": v.state(), "root": root, "menu": review::menu(&v, cx.lang)}))?;
     Ok(json!({"summary": review::summary(&rs, cx.lang)}))
 }
 
@@ -136,7 +161,7 @@ fn on_widget(cx: &Ctx, w: Widget) -> Result<Value> {
 fn selected_note(rs: &[Remark], lang: Lang) -> String {
     let ids = selection();
     let Some(first) = ids.first() else { return tr(lang, "Выделите слой на холсте").into() };
-    let n = call("node.get", &json!({"id": first})).unwrap_or(Value::Null);
+    let n = call("node.get", &json!({"id": first, "depth": 0, "fields": ["name", "type"]})).unwrap_or(Value::Null);
     let more = if ids.len() > 1 { fill(tr(lang, " и ещё {}"), &[&(ids.len() - 1)]) } else { String::new() };
     let on: Vec<String> =
         rs.iter().filter(|r| ids.contains(&r.layer)).map(|r| format!("#{}", r.note.num.unwrap_or(0))).collect();

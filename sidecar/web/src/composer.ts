@@ -2,12 +2,13 @@
 // never re-renders; these functions edit it and bump `draft` so the rest of the composer follows.
 import {t} from "./i18n";
 import {api, type Layer, type Remark, type Seg} from "./api";
-import {CATEGORIES, EXCLUSIVE, esc, layerChip, originName, originOf, remarkChip, skillChip} from "./lib/format";
+import {CATEGORIES, EXCLUSIVE, esc, layerChip, originOf, remarkChip, skillChip} from "./lib/format";
 import {iconSvg, isIcon} from "./lib/icons";
-import {get, pinned, set, skillOf, type MentionItem, type SkillList} from "./store";
+import {selectedLayers, get, pinned, set, skillOf, type MentionItem, type SkillList} from "./store";
 import {rememberSkills, setSkillSources, skillCollection} from "./skillPrefs";
 import {skillOrigins, sourceEnabled, type SkillSources} from "./lib/skillSources";
-import {matchesResourceKind, resourceLabels} from "./lib/designResources";
+import {matchesResourceKind} from "./lib/designResources";
+import {indexedOrigin, matchesSlashQuery} from "./lib/skillSearch";
 
 let ed: HTMLDivElement = document.createElement("div");
 let caret: Range | null = null;
@@ -119,7 +120,7 @@ export function segments(): Seg[] {
 }
 export const filled = () => segments().length > 0;
 const inEditor = () => new Set(segments().filter((s) => s.kind === "layer").map((s) => s.id));
-export const suggested = () => (get().S.selection || []).filter((n) => !n.more && !inEditor().has(n.id));
+export const suggested = () => selectedLayers().filter((n) => !n.more && !inEditor().has(n.id));
 export const insertSelection = () => insertChips(suggested().map(layerChip));
 
 export function changed() {
@@ -150,7 +151,7 @@ export function updateMention() {
   if (!at) return closeMention();
   clearTimeout(mentionTimer);
   mentionTimer = setTimeout(async () => {
-    const r = await api("/api/search?q=" + encodeURIComponent(at.q)).catch(() => null);
+    const r = await api("/api/search?q=" + encodeURIComponent(at.q) + (get().canvasOpen && get().canvasPage ? "&page=" + get().canvasPage : "")).catch(() => null);
     const cur = mentionAt();
     if (!r || !cur || cur.q !== at.q) return;
     const items: MentionItem[] = [
@@ -222,17 +223,24 @@ export function setSlashView(view: "list" | "grid" | "preview") {
 }
 export function slashItems(q: string, open = new Set<string>(), category = slashCategory(), sources = get().slashSources, resourceKind = get().slash?.resourceKind): SkillList {  // without a query a big group shows a few, the chosen ones and «ещё N»
   q = q.toLowerCase();
-  const all = skillCollection(get().S.skills || [], category).filter((s) => s.mode !== "always"
-    && sourceEnabled(sources, originOf(s))
+  const catalog = get().S.skills || [];
+  const all = skillCollection(catalog, category).filter((s) => s.mode !== "always"
+    && sourceEnabled(sources, indexedOrigin(s, catalog))
     && matchesResourceKind(s, category, resourceKind)
     && (["all", "recent", "favorites"].includes(category) || (category === "general" ? !s.category || !CATEGORIES[s.category] : s.category === category))
-    && (!q || `${s.name} ${s.title} ${s.summary} ${originName(s)} ${CATEGORIES[s.category || ""] || ""} ${s.style || ""} ${resourceLabels(s).join(" ")} ${q.length > 2 ? s.description || "" : ""}`.toLowerCase().includes(q)));
+    && matchesSlashQuery(s, q, catalog));
   if (q || category === "recent" || category === "favorites") return all;
   const keep = new Set([...inMessage(), ...pinned()]), out: SkillList = [];
   out.more = {};
-  for (const g of new Set(all.map((s) => s.group))) {
-    const of = all.filter((s) => s.group === g);
-    const shown = get().slashView === "list" && of.length > 7 && !open.has(g) ? of.filter((s, k) => k < 5 || keep.has(s.name)) : of;
+  const byGroup = new Map<string, typeof all>();
+  for (const s of all) {
+    let bucket = byGroup.get(s.group);
+    if (!bucket) { bucket = []; byGroup.set(s.group, bucket); }
+    bucket.push(s);
+  }
+  const listView = get().slashView === "list";
+  for (const [g, of] of byGroup) {
+    const shown = listView && of.length > 7 && !open.has(g) ? of.filter((s, k) => k < 5 || keep.has(s.name)) : of;
     out.push(...shown);
     if (shown.length < of.length) out.more[g] = of.length - shown.length;
   }

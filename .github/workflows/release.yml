@@ -12,13 +12,56 @@ jobs:
   ci:
     uses: ./.github/workflows/ci.yml
 
+  native-cli:
+    strategy:
+      matrix:
+        include:
+          - {os: ubuntu-22.04, system: linux}
+          - {os: windows-latest, system: windows}
+          - {os: macos-15, system: macos}
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: python scripts/build_figcraft_cli.py
+      - name: Exercise the packaged CLI on copies of a real project
+        shell: bash
+        run: |
+          python - <<'PYTHON'
+          import os, pathlib, subprocess, sys
+          cli, = pathlib.Path("dist/native").rglob("figcraft-cli*")
+          env = dict(os.environ, FIGCRAFT_CLI=str(cli.resolve()),
+                     FIGCRAFT_TEST_FILE=str(pathlib.Path("design/review-ux.figcraft").resolve()))
+          subprocess.run([sys.executable, "-m", "unittest", "discover", "-s", "sidecar", "-p", "test_projects.py"], env=env, check=True)
+          PYTHON
+      - uses: actions/upload-artifact@v7
+        with:
+          name: cli-${{ matrix.system }}
+          path: dist/native/${{ matrix.system }}/
+          if-no-files-found: error
+
   build:
-    needs: ci
+    needs: [ci, native-cli]
     runs-on: ubuntu-latest
     outputs:
       version: ${{ steps.version.outputs.version }}
     steps:
       - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: cli-linux
+          path: dist/native/linux
+      - uses: actions/download-artifact@v8
+        with:
+          name: cli-windows
+          path: dist/native/windows
+      - uses: actions/download-artifact@v8
+        with:
+          name: cli-macos
+          path: dist/native/macos
       - name: The tag matches every version and the CHANGELOG
         id: version
         run: |
@@ -42,7 +85,9 @@ jobs:
       - uses: actions/upload-artifact@v7
         with:
           name: dist
-          path: dist/*
+          path: |
+            dist/*.zip
+            dist/*.tar.gz
       - name: The plugin and the page, for the app installers
         uses: actions/upload-artifact@v7
         with:
@@ -50,12 +95,17 @@ jobs:
           path: |
             target/wasm32-unknown-unknown/release/figcraft_review.wasm
             sidecar/web/dist/index.html
+            dist/web-engine/
 
   windows-app:
     needs: build
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: cli-windows
+          path: dist/native/windows
       - uses: actions/setup-python@v7
         with:
           python-version: "3.13"
@@ -95,6 +145,10 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: cli-macos
+          path: dist/native/macos
       - uses: actions/setup-python@v7
         with:
           python-version: "3.13"

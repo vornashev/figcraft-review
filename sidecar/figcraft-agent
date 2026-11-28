@@ -1,5 +1,12 @@
 #!/bin/sh
-# Opens the FigCraft Agent chat beside FigCraft; starts its server when it isn't running (see launch.py).
-# Bind it to a key (SUPER+ALT+I here); --server only starts the server.
-HERE=$(cd "$(dirname "$(readlink -f "$0" 2>/dev/null || echo "$0")")" && pwd)
-exec python3 "$HERE/launch.py" "$@"
+# Open the project picker or a file, also when installed as a symlink on macOS.
+script=$0
+while [ -L "$script" ]; do
+    target=$(readlink "$script") || exit 1
+    case "$target" in
+        /*) script=$target ;;
+        *) script=$(dirname "$script")/$target ;;
+    esac
+done
+script_dir=$(cd "$(dirname "$script")" && pwd) || exit 1
+exec python3 "$script_dir/launch.py" "$@"

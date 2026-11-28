@@ -92,14 +92,7 @@ class App:
     # ---- what one click starts ----
 
     def start(self):
-        self.ensure_figcraft()
-        self.ensure_cli()
-        state = launch.server_state()
-        if state is not None:
-            state = launch.restart_if_stale(state)
-        if state is None:
-            launch.start_server()
-        launch.open_chat()
+        launch.main([])
 
     def ensure_figcraft(self):
         """FigCraft with its control port, which the CLI and the chat attach to."""
@@ -252,7 +245,7 @@ class App:
                 self.ensure_plugin()
             self.plugin_checked = up
             if self.icon:
-                self.icon.title = NAME if up else tr("{name} · FigCraft не подключён", name=NAME)
+                self.icon.title = NAME
             if time.time() - last > 3600:
                 last = time.time()
                 self.check_update()
@@ -262,7 +255,7 @@ class App:
         item, sep = pystray.MenuItem, pystray.Menu.SEPARATOR
         later = lambda f: lambda: threading.Thread(target=f, daemon=True).start()  # noqa: E731
         return pystray.Menu(
-            item(lambda _: tr("Открыть чат"), later(self.start), default=True),  # texts are read again for the language
+            item(lambda _: tr("Открыть проект"), later(self.start), default=True),  # texts are read again for the language
             item(lambda _: tr("Скопировать замечания"), later(lambda: self.review("--copy"))),
             item(lambda _: tr("Добавить замечание"), later(lambda: self.review("annotate"))),
             sep,
