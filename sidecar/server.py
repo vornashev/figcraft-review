@@ -431,6 +431,10 @@ def key_of(path):
     return hashlib.sha1((path or "").encode()).hexdigest()[:16]
 
 
+def project_path(path):
+    return os.path.normcase(os.path.realpath(os.path.expanduser(path)))
+
+
 def chat_file(path):
     return os.path.join(CHATS_DIR, key_of(path) + ".json")
 
@@ -529,6 +533,14 @@ class App:
         self.update = None  # a newer release: {version, url, auto}, auto when the app installs it in one click
         self.ctl = None  # the control channel: what the designer does to comments must not be signed as an agent
 
+    def same_file(self, left, right):
+        # Standalone projects resolve aliases. The attached desktop uses FigCraft's own document paths.
+        return left == right or bool(self.owner and left and right and project_path(left) == project_path(right))
+
+    def window_chat(self, chat):
+        # The page matches incoming chat events against the open document's path.
+        return {**chat, "file": self.doc["path"]} if self.owner else chat
+
     # ---- storage ----
 
     @staticmethod
@@ -573,7 +585,7 @@ class App:
                 self.pending_replies.pop((chat["id"], id(reply)), None)
             fields = ("id", "title", "updated", "agent", "model", "file", "skills", "autoSkills", "saveFirstDesign")
             meta = {k: chat[k] for k in fields if k in chat}
-            self.publish_rows(chat, rows, appended=appended, meta=meta)
+            self.publish_rows(chat, rows, appended=appended, meta=self.window_chat(meta))
 
     def publish_rows(self, chat, rows, **details):
         chat["streamSeq"] = chat.get("streamSeq", 0) + 1
@@ -610,7 +622,7 @@ class App:
 
     def state(self):
         with self.lock:
-            here = [self.summary(c) for c in self.chats.values() if c["file"] == self.doc["path"]]
+            here = [self.summary(c) for c in self.chats.values() if self.same_file(c["file"], self.doc["path"])]
         return {
             "doc": self.doc,
             "selection": self.selection,
@@ -855,7 +867,8 @@ class App:
 
     def running(self):
         return [
-            {"chat": k.split(":")[0], "file": v[1], **({"lane": v[2]} if v[2] else {})} for k, v in self.procs.copy().items()
+            {"chat": k.split(":")[0], "file": self.doc["path"] if self.owner else v[1], **({"lane": v[2]} if v[2] else {})}
+            for k, v in self.procs.copy().items()
         ]
 
     def model_window(self, agent_id, model_id):
@@ -1634,7 +1647,7 @@ class App:
         with self.lock:
             self.check_free(self.doc["path"], body.get("chat"))
             chat = self.chats.get(body.get("chat") or "")
-            if chat is None or chat["file"] != self.doc["path"]:
+            if chat is None or not self.same_file(chat["file"], self.doc["path"]):
                 chat = {
                     "id": uuid.uuid4().hex[:12],
                     "file": self.doc["path"],
@@ -1668,7 +1681,7 @@ class App:
         return self.start_turn(chat, agent, model, segs, variants=n, draft=draft, extra=extra)
 
     def check_free(self, path, chat_id=None):
-        busy = next((k.split(":")[0] for k, v in self.procs.items() if v[1] == path), None)
+        busy = next((k.split(":")[0] for k, v in self.procs.items() if self.same_file(v[1], path)), None)
         if busy:
             raise ValueError(
                 tr("агент ещё отвечает")
@@ -1826,6 +1839,7 @@ class App:
                             BRIDGE,
                             "--doc",
                             key_of(chat["file"]),
+                            *(["--project", key_of(self.path)] if isinstance(self, ProjectApp) else []),
                             "--slot",
                             str(slot),
                             "--turn",
@@ -2123,7 +2137,7 @@ class App:
             self.save_design_md(chat, reply)
         if guest and not error and not lane:
             self.apply_marks(reply, guest.run)
-            if reply.get("marked") and self.doc.get("path") == chat["file"]:
+            if reply.get("marked") and self.same_file(self.doc.get("path"), chat["file"]):
                 try:  # the plugin runs in the app only: redraw its widgets there
                     self.call(review.refresh_widgets)
                 except Exception:
@@ -2705,7 +2719,7 @@ class App:
             old = self.lanes_of(chat, run_id).get(n) if run_id else None
             if old is None:
                 raise ValueError(tr("нет варианта {n}", n=n))
-            busy = [k for k, v in self.procs.items() if v[1] == chat["file"]]
+            busy = [k for k, v in self.procs.items() if self.same_file(v[1], chat["file"])]
             if any(k.split(":")[0] != chat["id"] for k in busy):
                 raise ValueError(tr("в этом файле работает агент другого чата: дождитесь или остановите его"))
             if f"{chat['id']}:{n}" in busy:
@@ -2787,7 +2801,7 @@ class App:
             reply.setdefault("proposed", []).append(num)
             self.push_message(chat, reply, soon=False)
         self.push({"type": "remarks"})
-        if self.doc.get("path") == chat["file"]:
+        if self.same_file(self.doc.get("path"), chat["file"]):
             try:  # the plugin runs in the app only: redraw its widgets there
                 self.call(review.refresh_widgets)
             except Exception:
@@ -2950,7 +2964,7 @@ class App:
 
         def do(fc):
             docs = fc.docs()  # the chat's file to the front: the designer asked to see it
-            idx = next((i for i, d in enumerate(docs) if d.get("path") == chat["file"]), None)
+            idx = next((i for i, d in enumerate(docs) if self.same_file(d.get("path"), chat["file"])), None)
             if idx is None:
                 raise ValueError(tr("файл чата закрыт в FigCraft"))
             if not docs[idx].get("active"):
@@ -2977,7 +2991,7 @@ class App:
         if ch.get("undone"):
             raise ValueError(tr("уже отменено"))
         slot = (msg.get("lane") or {}).get("n", 0)
-        if any(v[1] == chat["file"] and v[2] == slot for v in self.procs.values()):
+        if any(self.same_file(v[1], chat["file"]) and v[2] == slot for v in self.procs.values()):
             raise ValueError(tr("в этом файле работает агент: дождитесь конца"))
         guest = self.guests.known(chat["file"], slot)
         if guest is None:
@@ -3053,7 +3067,7 @@ class App:
         selection and the other files stay as they are."""
 
         def do(fc):
-            here = next((d for d in fc.docs() if d.get("path") == path), None)
+            here = next((d for d in fc.docs() if self.same_file(d.get("path"), path)), None)
             if not here or not here.get("active"):
                 return
             boxes = []
@@ -3319,7 +3333,7 @@ class ProjectApp(App):
         self.guests = Guests(self.call, link_for=lambda requested: self.link(requested))
 
     def link(self, path):
-        if path != self.path:
+        if not self.same_file(path, self.path):
             raise ValueError(tr("Открытый файл изменился"))
         return self.session["link"]
 
@@ -3449,11 +3463,13 @@ def recent_entries():
 
 def record_open(path):
     recent = recent_entries()
+    # Retain the original spelling so bookmarks made by v0.6.0 still resolve after a restart.
+    path = next((r["path"] for r in recent if project_path(r["path"]) == path), path)
     store(RECENTS, [{"path": path, "opened": time.time()}] + [r for r in recent if r["path"] != path][:99])
 
 
 def open_project(path, *, remember=True):
-    path = os.path.normcase(os.path.realpath(os.path.expanduser(path)))
+    path = project_path(path)
     if not path.lower().endswith(".figcraft") or not os.path.isfile(path):
         raise ValueError(tr("Выберите файл .figcraft"))
     key = key_of(path)
@@ -3477,21 +3493,25 @@ def project_folder():
 
 
 def known_project_path(key):
-    for entry in recent_entries():
-        if key_of(entry["path"]) == key:
-            return entry["path"]
+    paths = {entry["path"] for entry in recent_entries()}
     # Before standalone projects, Review knew a document by its saved chats.
     with APP.lock:
-        paths = {c.get("file") for c in APP.chats.values()}
-    return next((p for p in paths if p and key_of(p) == key), None)
+        paths.update(c["file"] for c in APP.chats.values() if c.get("file"))
+    # Most paths already match. v0.6.0 links also use these raw spellings.
+    for path in paths:
+        if key_of(path) == key:
+            return path
+    return next((path for path in paths if key_of(project_path(path)) == key), None)
 
 
 def dashboard():
-    entries = recent_entries()
+    # Preserve the most recent spelling for the picker and relocation dialog.
+    entries = {}
+    for entry in recent_entries():
+        entries.setdefault(project_path(entry["path"]), entry)
     with APP.lock:
         chats = sorted(({"id": c["id"], "path": c["file"], "title": c["title"], "updated": c["updated"], "agent": c.get("agent")}
                         for c in APP.chats.values() if c.get("file")), key=lambda c: -c["updated"])
-    seen = {entry["path"] for entry in entries}
     exists = {}
     history = []
     for chat in chats:
@@ -3501,14 +3521,13 @@ def dashboard():
         ok = exists.get(path)
         if ok is None:
             ok = exists[path] = os.path.isfile(path)
+            if ok and len(entries) < 100:
+                entries.setdefault(project_path(path), {"path": path, "opened": None, "fromHistory": True})
         if not ok:
             continue
         if len(history) < 20:
             history.append(chat)
-        if path not in seen and len(entries) < 100:
-            entries.append({"path": path, "opened": None, "fromHistory": True})
-            seen.add(path)
-    cards = [projects.card(entry, key_of(entry["path"])) for entry in entries]
+    cards = [projects.card(entry, key_of(path)) for path, entry in entries.items()]
     return {"projects": cards, "chats": history, "folder": project_folder(),
             "canvasAssets": live_canvas.prefetch_urls(STATE)}
 
@@ -3527,7 +3546,8 @@ def create_project(body):
         with APP.lock:
             existing = next((c for c in APP.chats.values() if c.get("creationId") == request_id), None)
             if existing and existing.get("messages"):
-                return {"url": f"/p/{key_of(existing['file'])}/?chat={existing['id']}", "path": existing["file"]}
+                path = project_path(existing["file"])
+                return {"url": f"/p/{key_of(path)}/?chat={existing['id']}", "path": path}
         agent, model = body.get("agent"), body.get("model")
         if not any(a["ok"] and a["id"] == agent and any(m["id"] == model for m in a["models"]) for a in APP.agent_list()):
             raise ValueError(tr("Выберите доступную модель"))
@@ -3561,16 +3581,20 @@ def reopen_project(path, previous):
         known = [entry["path"] for entry in recent_entries()]
         if previous not in known or os.path.exists(previous):
             raise ValueError(tr("Выберите перемещённый проект"))
-        old = PROJECTS.get(key_of(previous))
+        previous_path = project_path(previous)
+        old = PROJECTS.get(key_of(previous_path))
         if old:
             old.check_free(previous)
         opened = open_project(path)
+        previous_spellings = set()
         for chat in APP.chats.values():
-            if chat.get("file") == previous:
+            if chat.get("file") and project_path(chat["file"]) == previous_path:
+                previous_spellings.add(chat["file"])
                 chat.update(file=opened["path"], fileName=os.path.basename(opened["path"]))
         APP.save(opened["path"])
-        APP.save(previous)
-        store(RECENTS, [entry for entry in recent_entries() if entry["path"] != previous])
+        for spelling in previous_spellings:
+            APP.save(spelling)
+        store(RECENTS, [entry for entry in recent_entries() if project_path(entry["path"]) != previous_path])
         return opened
 
 
@@ -3646,7 +3670,8 @@ class Handler(BaseHTTPRequestHandler):
                     path = known_project_path(key)
                     if not path:
                         raise ValueError(tr("Выберите файл .figcraft"))
-                    open_project(path, remember=False)
+                    opened = open_project(path, remember=False)
+                    key = key_of(opened["path"])
                 self.app = PROJECTS[key]
                 self.project_request = self.app
                 self.app.requests += 1
@@ -3731,9 +3756,9 @@ class Handler(BaseHTTPRequestHandler):
             if url.path == "/api/chat":
                 with self.app.lock:
                     chat = self.app.chats.get(q.get("id", ""))
-                    if isinstance(self.app, ProjectApp) and chat and chat["file"] != self.app.path:
+                    if isinstance(self.app, ProjectApp) and chat and not self.app.same_file(chat["file"], self.app.path):
                         chat = None
-                    data = json.dumps(chat, ensure_ascii=False).encode() if chat else None
+                    data = json.dumps(self.app.window_chat(chat), ensure_ascii=False).encode() if chat else None
                 return self.reply(200 if data else 404, data or {"error": tr("нет такого чата")})
             if url.path == "/api/remarks":
                 raw = json.dumps(
@@ -3794,9 +3819,10 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(400, {"error": str(e)})
         url = urlparse(self.path)
         if url.path == "/api/mcp":  # from bridge.py, not the page
-            project = PROJECTS.get(parse_qs(url.query).get("doc", [""])[0])
-            if project and self.headers.get("X-Agent-Token") == project.token:
-                self.app = project
+            if self.app is APP:  # older bridges send the project key on the unscoped route
+                project = PROJECTS.get(parse_qs(url.query).get("doc", [""])[0])
+                if project and self.headers.get("X-Agent-Token") == project.token:
+                    self.app = project
             if self.headers.get("X-Agent-Token") != self.app.token:
                 return self.reply(403, {"error": tr("нет ключа агента")})
             try:
@@ -3841,13 +3867,13 @@ class Handler(BaseHTTPRequestHandler):
                 return self.reply(200, reopen_project(path, body.get("previous")) if path else {})
             if isinstance(self.app, ProjectApp):
                 chat = self.app.chats.get(body.get("chat") or "")
-                if chat and chat["file"] != self.app.path:
+                if chat and not self.app.same_file(chat["file"], self.app.path):
                     raise ValueError(tr("нет такого чата"))
                 if self.path == "/api/project/save":
                     result = self.app.save_project(body)
                     with self.app.lock:
                         for c in self.app.chats.values():
-                            if c["file"] == self.app.path and any(m.get("saveError") for m in c["messages"]):
+                            if self.app.same_file(c["file"], self.app.path) and any(m.get("saveError") for m in c["messages"]):
                                 changed = [m for m in c["messages"] if m.pop("saveError", None)]
                                 for message in changed:
                                     message["projectSaved"] = True
@@ -3921,8 +3947,8 @@ class Handler(BaseHTTPRequestHandler):
         q = queue.Queue()
         with self.app.lock:
             chat = self.app.chats.get(chat_id)
-            if chat and chat["file"] == self.app.doc["path"]:
-                q.put(json.dumps({"type": "chat", "chat": chat}, ensure_ascii=False))
+            if chat and self.app.same_file(chat["file"], self.app.doc["path"]):
+                q.put(json.dumps({"type": "chat", "chat": self.app.window_chat(chat)}, ensure_ascii=False))
             self.app.listeners.append(q)
         try:
             self.wfile.write(

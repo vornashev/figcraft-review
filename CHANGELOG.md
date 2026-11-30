@@ -4,6 +4,11 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Fixed
+
+- Windows opens the project picker and individual projects in a separate Chromium app window when a supported browser is installed.
+- Projects and chats from history reopen when the stored path uses different casing or another spelling of the same file. Existing project links resolve to the same live session.
+
 ## [0.6.0] - 2026-11-29
 
 ### Added

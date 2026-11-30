@@ -249,13 +249,15 @@ def hypr_window(cls, field):
     return None
 
 
-def open_chat():
+def open_window(route):
     exe = browser()
+    url = f"http://127.0.0.1:{PORT}{route}"
     if not exe:
-        webbrowser.open(f"http://127.0.0.1:{PORT}/")
+        webbrowser.open(url)
         return
-    app = [exe, f"--app=http://{HOST}:{PORT}/"]
-    if not shutil.which("hyprctl"):
+    # Keep projects on their existing browser origin. The desktop chat has its own window class on Hyprland.
+    app = [exe, "--app=" + (f"http://{HOST}:{PORT}/" if route == "/" else url)]
+    if WINDOWS or not shutil.which("hyprctl"):
         desktop.detach(app)
         return
     win = hypr_window(CLASS, "address")
@@ -332,12 +334,14 @@ def main(args):
     if options.server:
         return
     if options.chat and not options.orca:
-        return open_chat()
+        return open_window("/")
     route = project_url(options.file) if options.file else "/" if options.chat else "/projects"
     url = f"http://127.0.0.1:{PORT}" + route
     if options.orca:
         with launcher_lock("orca-tabs"):
             open_orca(url, options.worktree)
+    elif WINDOWS:
+        open_window(route)
     else:
         webbrowser.open(url)
 

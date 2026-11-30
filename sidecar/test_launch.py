@@ -12,6 +12,40 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import launch  # noqa: E402
 
 
+class WindowsWindow(unittest.TestCase):
+    def setUp(self):
+        self.enterContext(mock.patch.object(launch, "WINDOWS", True))
+        self.enterContext(mock.patch.object(launch, "launcher_lock"))
+        self.enterContext(mock.patch.object(launch, "build_page"))
+        self.enterContext(mock.patch.object(launch, "server_state", return_value={}))
+        self.enterContext(mock.patch.object(launch, "restart_if_stale", return_value={}))
+        self.enterContext(mock.patch.object(launch, "MAC", False))
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.edge = root / "Microsoft/Edge/Application/msedge.exe"
+        self.edge.parent.mkdir(parents=True)
+        self.edge.touch()
+        self.enterContext(mock.patch.dict(os.environ, {"PATH": str(root), "ProgramFiles(x86)": str(root),
+                                                       "ProgramFiles": str(root), "LOCALAPPDATA": str(root)}))
+        self.detach = self.enterContext(mock.patch.object(launch.desktop, "detach"))
+        self.tab = self.enterContext(mock.patch.object(launch.webbrowser, "open"))
+
+    def test_tray_opens_project_picker_in_an_app_window(self):
+        import app
+        app.App().start()
+        self.detach.assert_called_once_with([str(self.edge), f"--app=http://127.0.0.1:{launch.PORT}/projects"])
+        self.tab.assert_not_called()
+
+    def test_direct_file_keeps_its_route_in_the_window_and_browser_fallback(self):
+        route = "/p/1234567890abcdef/"
+        with mock.patch.object(launch, "project_url", return_value=route):
+            launch.main(["Design.figcraft"])
+            self.edge.unlink()
+            launch.main(["Design.figcraft"])
+        url = f"http://127.0.0.1:{launch.PORT}{route}"
+        self.detach.assert_called_once_with([str(self.edge), "--app=" + url])
+        self.tab.assert_called_once_with(url)
+
+
 class OrcaCli(unittest.TestCase):
     def test_linux_plugin_worker_uses_the_appimages_cli_wrapper(self):
         with tempfile.TemporaryDirectory() as folder:

@@ -1,11 +1,16 @@
 """Save barriers, project isolation and the agent's MCP path to an autonomous document."""
 import base64
+import json
 import os
 import shutil
+import subprocess
 import sys
 import tempfile
 import threading
 import unittest
+import urllib.error
+import urllib.request
+from http.server import ThreadingHTTPServer
 from pathlib import Path
 from unittest import mock
 
@@ -211,3 +216,49 @@ class LiveProject(unittest.TestCase):
         self.assertEqual([r["path"] for r in after], [self.second, self.first])
         self.assertIsInstance(after[0]["opened"], float)
         self.assertEqual(server.dashboard()["projects"], after)
+
+    def test_history_card_and_legacy_link_reopen_the_same_project(self):
+        server = self.server
+        alias = os.path.join(os.path.dirname(self.first), ".", os.path.basename(self.first))
+        if os.name == "nt":
+            alias = alias.upper()
+        history = {"id": "past", "file": alias, "title": "Earlier", "agent": "codex",
+                   "model": "test", "updated": 1, "messages": []}
+        self.enterContext(mock.patch.object(server.APP, "chats", {"past": history, "other": {
+            **history, "id": "other", "file": self.second}}))
+        self.enterContext(mock.patch.object(server.APP, "settings", server.APP.settings.copy()))
+        self.enterContext(mock.patch.object(server.ProjectApp, "watch"))
+        page = b"<html>Review</html>"
+        self.enterContext(mock.patch.object(server, "page_cached", return_value=(200, page, None, None)))
+        httpd = self.enterContext(ThreadingHTTPServer(("127.0.0.1", 0), server.Handler))
+        threading.Thread(target=httpd.serve_forever, daemon=True).start()
+        self.addCleanup(httpd.shutdown)
+        base = f"http://127.0.0.1:{httpd.server_port}"
+        with urllib.request.urlopen(base + "/api/dashboard") as response:
+            card, = (p for p in json.load(response)["projects"] if p["path"] == alias)
+        canonical = server.key_of(self.first)
+        self.assertEqual(card["key"], canonical)
+        for key in (card["key"], server.key_of(alias)):
+            prefix = f"{base}/p/{key}/"
+            with urllib.request.urlopen(prefix + "?chat=past") as response:
+                self.assertEqual(response.read(), page)
+            with urllib.request.urlopen(prefix + "api/chat?id=past") as response:
+                chat = json.load(response)
+                self.assertEqual((chat["id"], chat["file"]), ("past", self.first))
+            with self.assertRaises(urllib.error.HTTPError) as missing:
+                urllib.request.urlopen(prefix + "api/chat?id=other")
+            self.assertEqual(missing.exception.code, 404)
+            missing.exception.close()
+        self.assertEqual(list(self.hosts), [canonical])
+        self.assertEqual(len(server.dashboard()["projects"]), 2)
+
+        app = self.hosts[canonical]
+        guest = app.guests.get(alias)
+        with mock.patch.object(app, "start_turn") as start, mock.patch.object(server, "store"):
+            app.send({"chat": "past", "text": "Continue"})
+        self.assertIs(start.call_args.args[0], history)
+        bridge = subprocess.run([sys.executable, server.BRIDGE, "--project", canonical, "--doc", server.key_of(alias),
+                                 "--port", str(httpd.server_port), "--token", app.token],
+                                input='{"id":1,"method":"initialize"}\n', capture_output=True, text=True,
+                                encoding="utf-8", timeout=15, check=True)
+        self.assertEqual(json.loads(bridge.stdout)["result"], guest.init)

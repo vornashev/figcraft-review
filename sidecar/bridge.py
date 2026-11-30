@@ -784,6 +784,9 @@ def main():
     slot = arg("--slot", "0")
     port = int(arg("--port"))
     target = f"/api/mcp?doc={arg('--doc')}&slot={slot}&turn={arg('--turn', '')}"
+    if project := arg("--project"):
+        # A historical chat's guest uses the original spelling of its file path.
+        target = f"/p/{project}{target}"
     extra = tools_for(slot)
     token = arg("--token")
     headers = {"Content-Type": "application/json", "X-Agent-Token": token, "Connection": "keep-alive"}
