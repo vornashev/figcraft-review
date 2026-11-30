@@ -4,6 +4,8 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.6.1] - 2026-11-30
+
 ### Fixed
 
 - Windows opens the project picker and individual projects in a separate Chromium app window when a supported browser is installed.
@@ -90,6 +92,7 @@ First public release.
 - Windows: agents, figcraft-cli and the MCP bridge no longer open console windows.
 - Windows: the chat's agents got no FigCraft tools ("No such tool available") because the MCP bridge wrote in the system code page and crashed on the first non-ASCII tool description (in 0.5.0-rc.1).
 
-[Unreleased]: https://github.com/vornashev/figcraft-review/compare/v0.6.0...HEAD
+[Unreleased]: https://github.com/vornashev/figcraft-review/compare/v0.6.1...HEAD
+[0.6.1]: https://github.com/vornashev/figcraft-review/compare/v0.6.0...v0.6.1
 [0.6.0]: https://github.com/vornashev/figcraft-review/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/vornashev/figcraft-review/releases/tag/v0.5.0
