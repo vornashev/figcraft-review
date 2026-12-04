@@ -150,6 +150,7 @@ class LiveProject(unittest.TestCase):
     def test_dashboard_request_is_idempotent_and_first_result_autosaves(self):
         import time
         server = self.server
+        self.enterContext(mock.patch.dict(os.environ, {"FIGCRAFT_REVIEW_LANG": "en"}))
         folder = Path(self.first).parent
         self.enterContext(mock.patch.multiple(server, STATE=str(folder), CHATS_DIR=str(folder / "chats"),
                                              SETTINGS=str(folder / "settings.json"), IMAGES=str(folder / "images")))
@@ -191,7 +192,7 @@ class LiveProject(unittest.TestCase):
         self.assertTrue(draft_chat["messages"][-1].get("draft"))
         self.assertEqual(seen_draft, [False, True])
         self.assertTrue(draft_created["url"].endswith("?chat=" + draft_chat["id"]))
-        self.assertIn("Дашборд", chat["messages"][0]["text"])
+        self.assertIn("Creation guide — Dashboard", chat["messages"][0]["text"])
         self.assertTrue(os.path.samefile(chat["messages"][0]["segments"][-1]["path"], ref["path"]))
         self.assertTrue(first["url"].endswith("?chat=" + chat["id"]))
         self.assertEqual(len(list((folder / "output").glob("*.figcraft"))), 2)
