@@ -5,20 +5,20 @@ Object.defineProperty(exports, "__esModule", {
 function _export(target, all) {
     for(var name in all)Object.defineProperty(target, name, {
         enumerable: true,
-        get: all[name]
+        get: Object.getOwnPropertyDescriptor(all, name).get
     });
 }
 _export(exports, {
-    brandOffice: function() {
+    get brandOffice () {
         return brandOffice;
     },
-    brandTeams: function() {
+    get brandTeams () {
         return brandTeams;
     },
-    brandTeamsV21: function() {
+    get brandTeamsV21 () {
         return brandTeamsV21;
     },
-    brandWeb: function() {
+    get brandWeb () {
         return brandWeb;
     }
 });

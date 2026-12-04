@@ -8,7 +8,8 @@
     "Landing Page Pattern": "Event Grid + Seat Map",
     "Dashboard Style (if applicable)": "Sales Analytics Dashboard",
     "Color Palette Focus": "Event theme colors + available green + sold-out red + seat map neutral",
-    "Key Considerations": "Event cards with date/venue. Interactive seat map. Cart with countdown. QR code ticket. Will-call pickup. Group discounts. Refund policy."
+    "Key Considerations": "Event cards with date/venue. Interactive seat map. Cart with countdown. QR code ticket. Will-call pickup. Group discounts. Refund policy.",
+    "rtl_level": "caveats"
   },
   "palette": {
     "No": "192",

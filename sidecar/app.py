@@ -190,6 +190,19 @@ class App:
             return self.say(tr("Обновлений нет"), tr("Версия {version}", version=update.current()))
         if not update.summary(found)["auto"]:
             return webbrowser.open(found["url"])
+        if update.linux_install():
+            try:
+                launch.main(["--server"])
+                request = urllib.request.Request(f"http://127.0.0.1:{launch.PORT}/api/update", data=b"{}",
+                                                 headers={"Content-Type": "application/json"})
+                with urllib.request.urlopen(request, timeout=900) as response:
+                    if json.load(response).get("restarting"):
+                        os.execv(sys.executable, [sys.executable, os.path.join(HERE, "app.py")])
+            except urllib.error.HTTPError as e:
+                self.say(tr("Обновление не установлено"), json.load(e).get("error") or str(e))
+            except (OSError, ValueError) as e:
+                self.say(tr("Обновление не установлено"), str(e))
+            return
         if (launch.server_state() or {}).get("running"):
             return self.say(tr("Обновление подождёт"), tr("Агент ещё работает: обновите, когда он закончит"))
         if not self.busy.acquire(blocking=False):

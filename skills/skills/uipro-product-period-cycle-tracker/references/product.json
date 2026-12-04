@@ -8,7 +8,8 @@
     "Landing Page Pattern": "Social Proof-Focused + Trust",
     "Dashboard Style (if applicable)": "Healthcare Analytics",
     "Color Palette Focus": "Rose/blush + lavender + fertility green + soft calendar tones",
-    "Key Considerations": "Cycle prediction. Symptom logging. Fertility window. Personalized insights. Privacy-first. Partner sharing option."
+    "Key Considerations": "Cycle prediction. Symptom logging. Fertility window. Personalized insights. Privacy-first. Partner sharing option.",
+    "rtl_level": "partial"
   },
   "palette": {
     "No": "144",

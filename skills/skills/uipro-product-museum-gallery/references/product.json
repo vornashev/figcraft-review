@@ -8,7 +8,8 @@
     "Landing Page Pattern": "Storytelling-Driven + Feature-Rich",
     "Dashboard Style (if applicable)": "Visitor Analytics",
     "Color Palette Focus": "Art-appropriate neutrals + Exhibition accents",
-    "Key Considerations": "Exhibitions. Collections. Tickets. Events. Virtual tours. Educational content. Art-focused design."
+    "Key Considerations": "Exhibitions. Collections. Tickets. Events. Virtual tours. Educational content. Art-focused design.",
+    "rtl_level": "full"
   },
   "palette": {
     "No": "76",

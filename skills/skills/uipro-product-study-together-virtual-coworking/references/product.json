@@ -8,7 +8,8 @@
     "Landing Page Pattern": "Social Proof-Focused + Feature-Rich",
     "Dashboard Style (if applicable)": "User Behavior Analytics",
     "Color Palette Focus": "Calm focus blue + session progress indicator + ambient warm neutrals",
-    "Key Considerations": "Live study rooms with video/avatar presence. Shared focus timer. Ambient music. Goals sharing. Streak accountability."
+    "Key Considerations": "Live study rooms with video/avatar presence. Shared focus timer. Ambient music. Goals sharing. Streak accountability.",
+    "rtl_level": "full"
   },
   "palette": {
     "No": "150",

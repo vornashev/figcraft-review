@@ -8,7 +8,8 @@
     "Landing Page Pattern": "Trust & Authority + Minimal",
     "Dashboard Style (if applicable)": "Case Management Dashboard",
     "Color Palette Focus": "Navy Blue (#1E3A5F) + Gold + White",
-    "Key Considerations": "Credibility paramount. Practice areas. Attorney profiles. Case results. Contact forms. Professional imagery."
+    "Key Considerations": "Credibility paramount. Practice areas. Attorney profiles. Case results. Contact forms. Professional imagery.",
+    "rtl_level": "full"
   },
   "palette": {
     "No": "40",

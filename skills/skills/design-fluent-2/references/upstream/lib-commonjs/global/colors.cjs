@@ -5,203 +5,203 @@ Object.defineProperty(exports, "__esModule", {
 function _export(target, all) {
     for(var name in all)Object.defineProperty(target, name, {
         enumerable: true,
-        get: all[name]
+        get: Object.getOwnPropertyDescriptor(all, name).get
     });
 }
 _export(exports, {
-    anchor: function() {
+    get anchor () {
         return anchor;
     },
-    beige: function() {
+    get beige () {
         return beige;
     },
-    berry: function() {
+    get berry () {
         return berry;
     },
-    black: function() {
+    get black () {
         return black;
     },
-    blackAlpha: function() {
+    get blackAlpha () {
         return blackAlpha;
     },
-    blue: function() {
+    get blue () {
         return blue;
     },
-    brass: function() {
+    get brass () {
         return brass;
     },
-    bronze: function() {
+    get bronze () {
         return bronze;
     },
-    brown: function() {
+    get brown () {
         return brown;
     },
-    burgundy: function() {
+    get burgundy () {
         return burgundy;
     },
-    charcoal: function() {
+    get charcoal () {
         return charcoal;
     },
-    cornflower: function() {
+    get cornflower () {
         return cornflower;
     },
-    cranberry: function() {
+    get cranberry () {
         return cranberry;
     },
-    cyan: function() {
+    get cyan () {
         return cyan;
     },
-    darkBlue: function() {
+    get darkBlue () {
         return darkBlue;
     },
-    darkBrown: function() {
+    get darkBrown () {
         return darkBrown;
     },
-    darkGreen: function() {
+    get darkGreen () {
         return darkGreen;
     },
-    darkOrange: function() {
+    get darkOrange () {
         return darkOrange;
     },
-    darkPurple: function() {
+    get darkPurple () {
         return darkPurple;
     },
-    darkRed: function() {
+    get darkRed () {
         return darkRed;
     },
-    darkTeal: function() {
+    get darkTeal () {
         return darkTeal;
     },
-    forest: function() {
+    get forest () {
         return forest;
     },
-    gold: function() {
+    get gold () {
         return gold;
     },
-    grape: function() {
+    get grape () {
         return grape;
     },
-    green: function() {
+    get green () {
         return green;
     },
-    grey: function() {
+    get grey () {
         return grey;
     },
-    grey10Alpha: function() {
+    get grey10Alpha () {
         return grey10Alpha;
     },
-    grey12Alpha: function() {
+    get grey12Alpha () {
         return grey12Alpha;
     },
-    grey14Alpha: function() {
+    get grey14Alpha () {
         return grey14Alpha;
     },
-    hcButtonFace: function() {
+    get hcButtonFace () {
         return hcButtonFace;
     },
-    hcButtonText: function() {
+    get hcButtonText () {
         return hcButtonText;
     },
-    hcCanvas: function() {
+    get hcCanvas () {
         return hcCanvas;
     },
-    hcCanvasText: function() {
+    get hcCanvasText () {
         return hcCanvasText;
     },
-    hcDisabled: function() {
+    get hcDisabled () {
         return hcDisabled;
     },
-    hcHighlight: function() {
+    get hcHighlight () {
         return hcHighlight;
     },
-    hcHighlightText: function() {
+    get hcHighlightText () {
         return hcHighlightText;
     },
-    hcHyperlink: function() {
+    get hcHyperlink () {
         return hcHyperlink;
     },
-    hotPink: function() {
+    get hotPink () {
         return hotPink;
     },
-    lavender: function() {
+    get lavender () {
         return lavender;
     },
-    lightBlue: function() {
+    get lightBlue () {
         return lightBlue;
     },
-    lightGreen: function() {
+    get lightGreen () {
         return lightGreen;
     },
-    lightTeal: function() {
+    get lightTeal () {
         return lightTeal;
     },
-    lilac: function() {
+    get lilac () {
         return lilac;
     },
-    lime: function() {
+    get lime () {
         return lime;
     },
-    magenta: function() {
+    get magenta () {
         return magenta;
     },
-    marigold: function() {
+    get marigold () {
         return marigold;
     },
-    mink: function() {
+    get mink () {
         return mink;
     },
-    navy: function() {
+    get navy () {
         return navy;
     },
-    orange: function() {
+    get orange () {
         return orange;
     },
-    orchid: function() {
+    get orchid () {
         return orchid;
     },
-    peach: function() {
+    get peach () {
         return peach;
     },
-    pink: function() {
+    get pink () {
         return pink;
     },
-    platinum: function() {
+    get platinum () {
         return platinum;
     },
-    plum: function() {
+    get plum () {
         return plum;
     },
-    pumpkin: function() {
+    get pumpkin () {
         return pumpkin;
     },
-    purple: function() {
+    get purple () {
         return purple;
     },
-    red: function() {
+    get red () {
         return red;
     },
-    royalBlue: function() {
+    get royalBlue () {
         return royalBlue;
     },
-    seafoam: function() {
+    get seafoam () {
         return seafoam;
     },
-    silver: function() {
+    get silver () {
         return silver;
     },
-    steel: function() {
+    get steel () {
         return steel;
     },
-    teal: function() {
+    get teal () {
         return teal;
     },
-    white: function() {
+    get white () {
         return white;
     },
-    whiteAlpha: function() {
+    get whiteAlpha () {
         return whiteAlpha;
     },
-    yellow: function() {
+    get yellow () {
         return yellow;
     }
 });

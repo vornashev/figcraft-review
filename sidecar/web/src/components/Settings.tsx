@@ -1,12 +1,13 @@
 // L: settings for all files: the agents, their access, the skills, the file's chats.
 import {t} from "../i18n";
-import {useMemo, useState} from "react";
+import {useEffect, useMemo, useState} from "react";
 import {api, type Agent} from "../api";
 import {openLibrary, saveModelVisibility, saveSettings, toast} from "../actions";
 import {familyOf, plural, shortPath} from "../lib/format";
 import {groupModels, matchesModel, type ModelGroup} from "../lib/models";
 import {get, set, useApp} from "../store";
 import {Icon, Mark} from "./bits";
+import {ReleaseUpdate} from "./ReleaseUpdate";
 import {AccessRadios, Lbl} from "./Menus";
 import {GlideMenu, ThemeSelector} from "./primitives";
 
@@ -86,8 +87,26 @@ function ModelVisibility({agent, models, hidden}: {agent: string; models: ModelG
   </div>;
 }
 
-export function Settings({hidden}: {hidden?: boolean}) {
-  const {S} = useApp(s => [s.S.settings, s.S.agents, s.S.chats, s.S.skills, s.S.doc]), here = S.chats.length, [asking, setAsking] = useState(false), [listing, setListing] = useState(false);
+export function Settings({
+  hidden,
+  onClose,
+  dashboardFolder,
+  onFolderSaved,
+  reloadOnLanguageChange = false,
+}: {
+  hidden?: boolean;
+  onClose?: () => void;
+  dashboardFolder?: string;
+  onFolderSaved?: (folder: string) => void;
+  reloadOnLanguageChange?: boolean;
+}) {
+  const {S} = useApp(s => [s.S.settings, s.S.agents, s.S.chats, s.S.skills, s.S.doc, s.S.update]), here = S.chats.length, [asking, setAsking] = useState(false), [listing, setListing] = useState(false);
+  const [folder, setFolder] = useState(dashboardFolder ?? "");
+  const [folderBusy, setFolderBusy] = useState(false);
+  const [folderError, setFolderError] = useState("");
+  useEffect(() => {
+    if (dashboardFolder !== undefined) setFolder(dashboardFolder);
+  }, [dashboardFolder]);
   const relist = async () => {  // the models an agent's CLI lists now: pi's were updated while the app ran
     setListing(true);
     try {
@@ -102,10 +121,32 @@ export function Settings({hidden}: {hidden?: boolean}) {
     for (const c of [...get().S.chats]) await api("/api/delete", {chat: c.id});
     set({chat: null});
   };
+  const saveFolder = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setFolderBusy(true);
+    setFolderError("");
+    try {
+      const r = await api<{folder: string}>("/api/projects/folder", {folder: folder.trim()});
+      setFolder(r.folder);
+      onFolderSaved?.(r.folder);
+      toast(t("Папка проектов сохранена"), {tone: "ok"});
+    } catch (err) {
+      setFolderError((err as Error).message);
+    } finally {
+      setFolderBusy(false);
+    }
+  };
+  const pickLanguage = async (k: string) => {
+    const prev = S.settings.language || "system";
+    await saveSettings({language: k});
+    if (reloadOnLanguageChange && prev !== k) location.reload();
+  };
+  const inDashboard = dashboardFolder !== undefined;
   return (
     <div className="settings page" id="settings" hidden={hidden}>
-      <BackTop title={t("Настройки")} sub={t("для всех файлов")} onBack={() => set({settingsOpen: false})} />
+      <BackTop title={t("Настройки")} sub={t("для всех файлов")} onBack={onClose || (() => set({settingsOpen: false}))} />
       <div className="body" style={{gap: 8, padding: "8px 12px 16px"}}>
+        {S.update && <ReleaseUpdate update={S.update} />}
         <Lbl right={<button className="btn" id="agentsRefresh" disabled={listing} onClick={relist}>
           {listing ? t("Обновляю…") : t("Обновить")}</button>}>{t("Агенты")}</Lbl>
         <div className="card">
@@ -118,7 +159,7 @@ export function Settings({hidden}: {hidden?: boolean}) {
         <Lbl>{t("Язык")}</Lbl>
         <div className="card" id="language"><GlideMenu rowSelector=".rradio">{LANGUAGES.map(([k, n, d]) => {
           const on = (S.settings.language || "system") === k;
-          return <button key={k} className={`rradio ${on ? "on" : ""}`} role="radio" aria-checked={on} data-lang={k} onClick={() => saveSettings({language: k})}>
+          return <button key={k} className={`rradio ${on ? "on" : ""}`} role="radio" aria-checked={on} data-lang={k} onClick={() => void pickLanguage(k)}>
             <span className="r" /><span>{n}</span><span className="desc">{d}</span></button>;
         })}</GlideMenu></div>
         <Lbl>{t("Навыки")}</Lbl>
@@ -126,19 +167,42 @@ export function Settings({hidden}: {hidden?: boolean}) {
           <button className="crow" id="libraryBtn" onClick={openLibrary}><span className="lead"><Icon n="puzzle" /></span>
             <span className="txt"><span>{t("Все навыки")}</span><small>{t("библиотека · {length} · группы и режимы", {length: (S.skills || []).length})}</small></span><span className="lead">›</span></button>
         </div>
-        <Lbl>{t("Чаты")}</Lbl>
-        {asking ? (
-          <div className="card confirm" id="clearConfirm">
-            <b>{t("Удалить {1} файла {name}?", {1: chats(here), name: S.doc.name})}</b>
-            <small>{t("Вместе с историей сообщений. Правки на холсте останутся.")}</small>
-            <div className="row"><span className="grow" /><button className="btn" onClick={() => setAsking(false)}>{t("Отмена")}</button>
-              <button className="btn danger solid" id="clearYes" onClick={clear}>{t("Удалить {1}", {1: chats(here)})}</button></div>
-          </div>
+        {inDashboard ? (
+          <>
+            <Lbl>{t("Папка новых проектов")}</Lbl>
+            <div className="card settings-folder-card">
+              <form className="settings-folder-form" onSubmit={(e) => void saveFolder(e)}>
+                <label htmlFor="projectPath" className="sr-only">{t("Путь к папке")}</label>
+                <input
+                  id="projectPath"
+                  value={folder}
+                  placeholder={dashboardFolder}
+                  onChange={(e) => { setFolder(e.target.value); if (folderError) setFolderError(""); }}
+                />
+                <button className="btn primary" disabled={folderBusy || !folder.trim() || folder.trim() === dashboardFolder}>
+                  {t("Сохранить")}
+                </button>
+              </form>
+              {folderError && <p className="error" role="alert">{folderError}</p>}
+            </div>
+          </>
         ) : (
-          <div className="card">
-            <div className="crow"><span className="txt"><span>{S.doc.name ? t("У этого файла {0}", {0: chats(here)}) : t("Файл не открыт")}</span><small>~/.local/state/figcraft-agent</small></span>
-              <button className="btn danger" id="clear" disabled={!here} onClick={() => setAsking(true)}>{t("Очистить")}</button></div>
-          </div>
+          <>
+            <Lbl>{t("Чаты")}</Lbl>
+            {asking ? (
+              <div className="card confirm" id="clearConfirm">
+                <b>{t("Удалить {1} файла {name}?", {1: chats(here), name: S.doc.name})}</b>
+                <small>{t("Вместе с историей сообщений. Правки на холсте останутся.")}</small>
+                <div className="row"><span className="grow" /><button className="btn" onClick={() => setAsking(false)}>{t("Отмена")}</button>
+                  <button className="btn danger solid" id="clearYes" onClick={clear}>{t("Удалить {1}", {1: chats(here)})}</button></div>
+              </div>
+            ) : (
+              <div className="card">
+                <div className="crow"><span className="txt"><span>{S.doc.name ? t("У этого файла {0}", {0: chats(here)}) : t("Файл не открыт")}</span><small>~/.local/state/figcraft-agent</small></span>
+                  <button className="btn danger" id="clear" disabled={!here} onClick={() => setAsking(true)}>{t("Очистить")}</button></div>
+              </div>
+            )}
+          </>
         )}
         <div className="caption" style={{padding: "0 4px"}}>{t("Агенты работают через свои CLI и ваши подписки — ключи не нужны. Чат продолжает сессию агента.")}</div>
       </div>

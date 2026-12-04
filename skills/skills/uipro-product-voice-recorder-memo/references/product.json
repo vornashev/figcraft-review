@@ -8,7 +8,8 @@
     "Landing Page Pattern": "Interactive Product Demo + Minimal",
     "Dashboard Style (if applicable)": "N/A - Recording focused",
     "Color Palette Focus": "Clean white + recording red + waveform accent",
-    "Key Considerations": "Waveform display. Background recording. Auto-transcription (AI). Tag/organize. Cloud sync."
+    "Key Considerations": "Waveform display. Background recording. Auto-transcription (AI). Tag/organize. Cloud sync.",
+    "rtl_level": "partial"
   },
   "palette": {
     "No": "113",

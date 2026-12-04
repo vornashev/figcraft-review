@@ -8,7 +8,8 @@
     "Landing Page Pattern": "Health Summary Dashboard",
     "Dashboard Style (if applicable)": "Healthcare Analytics",
     "Color Palette Focus": "Clinical blue + health green + alert red + calm white + accessible contrast",
-    "Key Considerations": "Labs and results timeline. Medication list with refill. Appointment scheduling. Message care team. Immunization records. Allergy alerts. Family access proxy."
+    "Key Considerations": "Labs and results timeline. Medication list with refill. Appointment scheduling. Message care team. Immunization records. Allergy alerts. Family access proxy.",
+    "rtl_level": "partial"
   },
   "palette": {
     "No": "182",

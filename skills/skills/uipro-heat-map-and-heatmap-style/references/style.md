@@ -107,3 +107,7 @@ data-dense-dashboard
 ## Preferred Mode
 
 auto
+
+## rtl_level
+
+full

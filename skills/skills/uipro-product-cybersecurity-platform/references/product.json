@@ -8,7 +8,8 @@
     "Landing Page Pattern": "Trust & Authority + Real-Time",
     "Dashboard Style (if applicable)": "Real-Time Monitoring + Heat Map",
     "Color Palette Focus": "Matrix Green + Deep Black + Terminal feel",
-    "Key Considerations": "Data density. Threat visualization. Dark mode default."
+    "Key Considerations": "Data density. Threat visualization. Dark mode default.",
+    "rtl_level": "partial"
   },
   "palette": {
     "No": "80",

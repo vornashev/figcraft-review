@@ -1447,9 +1447,25 @@ try {
   await send("Page.addScriptToEvaluateOnNewDocument", {source: `
     __replies["${projectUrl}api/live-canvas"] = {url:"test"};
     __replies["/api/dashboard/models"] = {agents: [], settings: {}};
+    __replies["/api/skills"] = [
+      {name: "design-shadcn-ui", title: "shadcn/ui", summary: "нейтральные токены", group: "system", mode: "manual", source: "builtin", preview: {colors: ["#09090B", "#FFFFFF", "#71717A", "#2563EB"], font: "Inter"}},
+      {name: "hallmark-coral", title: "Coral", summary: "тёплый коралл", group: "style", mode: "manual", source: "builtin", origin: "hallmark", preview: {colors: ["#F7F5F2", "#E85D4A", "#1C1917", "#E85D4A"], font: "Golos Text"}}
+    ];
     __replies["/api/dashboard"] = {projects: [${JSON.stringify(project)}], chats: [], folder: ""};`});
   await send("Page.navigate", {url: "http://127.0.0.1:" + fixture.address().port + "/projects"});
   await waitForElement("a.dashboard-card");
+  await waitForElement("#styleBtn");
+  await js("document.getElementById('styleBtn').click(); true");
+  await waitForElement(".dashboard-style-pop");
+  check("dashboard style picker lists design systems before styles", await js("[...document.querySelectorAll('.dashboard-style-card b')].map(el => el.textContent)"), ["shadcn/ui", "Coral"]);
+  await js("document.querySelectorAll('.dashboard-style-card')[1].click(); true");
+  await waitForElement("a.dashboard-card");
+  check("picking a dashboard style updates the button and persists in session draft", await js("[document.getElementById('styleBtn')?.textContent?.trim(), JSON.parse(sessionStorage.getItem('figcraft.review.newProject') || '{}').style, !!document.querySelector('.dashboard-style-clear')]"), ["Coral", "hallmark-coral", true]);
+  await js("document.querySelector('.dashboard-style-clear').click(); true");
+  check("clearing a dashboard style resets it", await js("[document.getElementById('styleBtn')?.textContent?.trim(), JSON.parse(sessionStorage.getItem('figcraft.review.newProject') || '{}').style]"), ["Стиль", ""]);
+  check("dashboard draft toggle starts off", await js("document.getElementById('draftBtn')?.getAttribute('aria-pressed')"), "false");
+  await js("document.getElementById('draftBtn').click(); true");
+  check("dashboard draft toggle turns on and persists in session draft", await js("[document.getElementById('draftBtn')?.getAttribute('aria-pressed'), JSON.parse(sessionStorage.getItem('figcraft.review.newProject') || '{}').draft]"), ["true", true]);
   await js(`const card = document.querySelector('a.dashboard-card');
     requestAnimationFrame(() => {
       if (card.querySelector('.loading-status')?.getBoundingClientRect().width) navigator.sendBeacon('/card-progress');
@@ -1531,6 +1547,300 @@ try {
   await js(`document.getElementById("panelSideBtn").click(); true`);
   await sleep(30);
   check("panel side toggle moves the floating panel to the right edge", await js(`document.querySelector(".review-chat.in-side").getBoundingClientRect().right > 1400`), true);
+
+  // ---- Cross-project badges, custom top-layer notifications, custom <dialog> confirm, and clean exit to /projects ----
+  await js(`__emit({type: "other-running", projects: [{key: "fedcba9876543210", name: "Второй проект", chat: "c2", title: "Карта", agent: "claude", step: "build", steps: 4, started: Date.now() / 1000 - 30, lanes: 0}]}); true`);
+  await sleep(30);
+  check("workspace Projects pill shows a live badge when another project has a running agent",
+    await js(`[document.querySelector("#projectsLink .wpill-live-badge")?.textContent?.trim(), document.getElementById("projectsLink")?.title.includes("Второй проект")]`),
+    ["1", true]);
+
+  await js(`__emit({type: "notify", notification: {id: "n-done-1", tone: "ok", title: "Второй проект", body: "5 шаг. правок · Карта", projectKey: "fedcba9876543210", chatId: "c2", url: "/p/fedcba9876543210/?chat=c2"}}); true`);
+  await sleep(240);
+  check("server completion event renders a custom top-layer notification with Open and Close buttons",
+    await js(`(() => {
+      const box = document.getElementById("toasts");
+      const last = box?.querySelector(".toast:last-child");
+      return [
+        box?.getAttribute("popover"),
+        box?.matches(":popover-open"),
+        last?.querySelector(".toast-title")?.textContent,
+        last?.querySelector(".toast-act")?.textContent,
+        !!last?.querySelector(".toast-close"),
+      ];
+    })()`),
+    ["manual", true, "Второй проект", "Открыть", true]);
+  if (shot) { const r = await send("Page.captureScreenshot", {format: "png"}); fs.writeFileSync(shot + ".workspace-notify.png", Buffer.from(r.data, "base64")); }
+  await js(`document.querySelector("#toasts .toast:last-child .toast-close").click(); true`);
+  await sleep(220);
+  check("closing the notification dismisses it from the stack", await js(`document.querySelectorAll("#toasts .toast").length`), 0);
+
+  // Mark canvas dirty + running agent; clicking Projects navigates smoothly without native beforeunload dialog.
+  await js(`window.__beforeUnloadPrevented = false;
+    window.addEventListener("beforeunload", (e) => { if (e.defaultPrevented) window.__beforeUnloadPrevented = true; });
+    window.dispatchEvent(new MessageEvent("message", {origin: location.origin, source: document.getElementById("projectCanvas").contentWindow, data: {type: "figcraft:dirty", dirty: true}}));
+    __emit({type: "running", running: [{chat: "c1", file: ${JSON.stringify(project.path)}}]}); true`);
+  await sleep(40);
+  check("dirty canvas marks the document dot without blocking clean navigation to /projects",
+    await js(`!!document.querySelector(".unsaved-dot")`), true);
+
+  // Verify custom <dialog> confirmation replaces native window.confirm when save failed before leaving.
+  await js(`__t.set({canvasSaveFailed: true}); window.confirm = () => { throw new Error("native confirm must not be used"); }; true`);
+  await js(`document.getElementById("projectsLink").click(); true`);
+  await waitForElement("dialog.confirm-dialog[open]");
+  await sleep(240);
+  check("failed save opens custom native <dialog> instead of window.confirm",
+    await js(`[document.querySelector("dialog.confirm-dialog h1")?.textContent, document.querySelector("dialog.confirm-dialog")?.getAttribute("closedby"), document.activeElement?.getAttribute("value")]`),
+    ["Сохранение не удалось", "any", "cancel"]);
+  if (shot) { const r = await send("Page.captureScreenshot", {format: "png"}); fs.writeFileSync(shot + ".confirm-dialog.png", Buffer.from(r.data, "base64")); }
+  await js(`document.querySelector('dialog.confirm-dialog button[value="cancel"]').click(); true`);
+  await sleep(220);
+  check("cancelling the confirm dialog keeps the user on the workspace", await js(`!document.querySelector("dialog.confirm-dialog[open]") && location.pathname === ${JSON.stringify(projectUrl)}`), true);
+
+  // Clear saveFailed (still dirty + agent running!) and click Projects -> navigates cleanly to /projects and shows live running card + handoff toast!
+  const runningProject = {
+    ...project,
+    name: "Приложение 2д и 3д.figcraft",
+    active: {chat: "c1", title: "Планировка", agent: "pi", model: "amazon/ergo-1.0", started: Date.now() / 1000 - 125, steps: 11, step: "build · пишу · слоёв: 0", lanes: 0},
+    unsaved: true,
+  };
+  const idleProject = {name: "Второй проект.figcraft", key: "fedcba9876543210", path: "/d/second.figcraft", opened: Date.now() / 1000 - 3600, available: true, preview: null, unsaved: true};
+  await send("Page.addScriptToEvaluateOnNewDocument", {source: `
+    __replies["/api/dashboard"] = {
+      projects: [${JSON.stringify(idleProject)}, ${JSON.stringify(runningProject)}],
+      chats: [{id: "c1", title: "Планировка квартир", path: ${JSON.stringify(project.path)}, agent: "pi", running: true}],
+      folder: "",
+    };`});
+  await js(`__t.set({canvasSaveFailed: false}); document.getElementById("projectsLink").click(); true`);
+  await waitForElement(".dashboard-card.running");
+  await sleep(240);
+  check("leaving a running dirty project goes straight to /projects and shows the handoff toast",
+    await js(`[location.pathname, document.querySelector("#toasts .toast-title")?.textContent]`),
+    ["/projects", "Агент продолжает работу"]);
+  check("dashboard pins the running project first with live status pill, step, count and chat badge",
+    await js(`(() => {
+      const cards = [...document.querySelectorAll(".dashboard-card")];
+      const first = cards[0];
+      return [
+        cards.length,
+        first.classList.contains("running"),
+        first.querySelector(".dashboard-live-pill")?.textContent?.includes("Агент работает"),
+        first.querySelector(".dashboard-card-step")?.textContent,
+        first.querySelector(".dashboard-card-steps")?.textContent,
+        document.querySelector(".dashboard-active-count")?.textContent,
+        !!cards[1].querySelector(".dashboard-unsaved-pill"),
+        !!document.querySelector(".dashboard-chat.running .dashboard-chat-live"),
+      ];
+    })()`),
+    [2, true, true, "build · пишу · слоёв: 0", "11 шагов", "Работает в 1 проекте", true, true]);
+  if (shot) { const r = await send("Page.captureScreenshot", {format: "png"}); fs.writeFileSync(shot + ".dashboard-running.png", Buffer.from(r.data, "base64")); }
+  // Dashboard live SSE updates when the agent finishes and sends a notification.
+  const finishedProject = {...project, name: "Приложение 2д и 3д.figcraft"};
+  await js(`__replies["/api/dashboard"] = {projects: [${JSON.stringify(idleProject)}, ${JSON.stringify(finishedProject)}], chats: [{id: "c1", title: "Планировка квартир", path: ${JSON.stringify(project.path)}, agent: "pi"}], folder: ""};
+    __emit({type: "activity", active: {}, unsaved: [], runningChats: []});
+    __emit({type: "notify", notification: {id: "n-dash-1", tone: "ok", title: "Приложение 2д и 3д", body: "11 шаг. правок · Планировка", projectKey: ${JSON.stringify(project.key)}, chatId: "c1", url: ${JSON.stringify(projectUrl + "?chat=c1")}}}); true`);
+  await sleep(240);
+  check("dashboard clears running state and shows custom completion notification on SSE",
+    await js(`[document.querySelectorAll(".dashboard-card.running").length, document.querySelector("#toasts .toast:last-child .toast-title")?.textContent, document.querySelector("#toasts .toast:last-child .toast-act")?.textContent]`),
+    [0, "Приложение 2д и 3д", "Открыть"]);
+
+  // ---- Turn 2: Full-width visual Style Gallery, Dashboard full Settings drawer, and Project card context menu / hover actions ----
+  const svgCard = (bg, accent, label) =>
+    "data:image/svg+xml;utf8," + encodeURIComponent(
+      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400"><rect width="640" height="400" fill="${bg}"/><rect x="36" y="34" width="568" height="48" rx="12" fill="#ffffff14"/><circle cx="64" cy="58" r="10" fill="${accent}"/><rect x="36" y="108" width="356" height="248" rx="18" fill="#ffffff12"/><rect x="412" y="108" width="192" height="114" rx="18" fill="${accent}"/><rect x="412" y="242" width="192" height="114" rx="18" fill="#ffffff10"/><text x="92" y="65" fill="#ffffff" font-family="sans-serif" font-size="22" font-weight="700">${label}</text></svg>`,
+    );
+  const gallerySkills = [
+    {name: "design-shadcn-ui", title: "shadcn/ui", summary: "нейтральные токены и чистые компоненты", group: "system", mode: "manual", source: "builtin", origin: "builtin", preview: {colors: ["#09090B", "#18181B", "#F4F4F5", "#FF5F2E"], font: "Inter"}},
+    {name: "uipro-midnight-saas", title: "Midnight SaaS", summary: "контрастный тёмный дашборд с бирюзовым акцентом", group: "style", mode: "manual", source: "builtin", origin: "uipro", category: "SaaS", thumbnail: svgCard("#0B1120", "#38BDF8", "Midnight SaaS"), preview: {colors: ["#0B1120", "#1E293B", "#F8FAFC", "#38BDF8"], font: "Plus Jakarta Sans"}},
+    {name: "opendesign-editorial", title: "Editorial Magazine", summary: "журнальный шаблон с крупной типографикой", group: "task", mode: "manual", source: "builtin", origin: "opendesign", category: "Editorial", thumbnail: svgCard("#1C1917", "#F97316", "Editorial"), preview: {colors: ["#1C1917", "#292524", "#FAFAF9", "#F97316"], font: "Instrument Serif"}},
+    {name: "hallmark-coral", title: "Coral Paper", summary: "тёплая бумажная палитра с коралловым акцентом", group: "style", mode: "manual", source: "builtin", origin: "hallmark", preview: {colors: ["#FAF7F2", "#FFFFFF", "#1C1917", "#E85D4A"], font: "Golos Text"}},
+  ];
+  const archivedProject = {name: "Архивный макет.figcraft", key: "aaaabbbbccccdddd", path: "/d/archived.figcraft", opened: Date.now() / 1000 - 86400, available: true, preview: null, archived: true};
+  await send("Page.addScriptToEvaluateOnNewDocument", {source: `
+    __replies["/api/skills"] = ${JSON.stringify(gallerySkills)};
+    __replies["/api/skill"] = {
+      ...${JSON.stringify(gallerySkills[1])},
+      body: "## Midnight SaaS\\nКонтрастный интерфейс для аналитических панелей.",
+      images: [{file: "desktop.svg", url: ${JSON.stringify(gallerySkills[1].thumbnail)}, label: "Компьютер"}],
+      references: [],
+    };
+    __replies["/api/state"] = ${JSON.stringify(STATE)};
+    __replies["/api/dashboard"] = {
+      projects: [${JSON.stringify(finishedProject)}, ${JSON.stringify(idleProject)}, ${JSON.stringify(archivedProject)}],
+      chats: [{id: "c1", title: "Планировка квартир", path: ${JSON.stringify(project.path)}, agent: "pi"}],
+      folder: "/home/tema/Documents/FigCraft Review",
+    };
+    __replies["/api/projects/manage"] = {ok: true, archived: true, name: "Новое имя.figcraft", trashed: true};
+  `});
+  await send("Page.navigate", {url: "http://127.0.0.1:" + fixture.address().port + "/projects"});
+  await waitForElement("a.dashboard-card");
+  await waitForElement("#styleBtn");
+
+  // 1. Full-width Style Gallery replaces .dashboard-library smoothly and shows images + palette specimens + preview lightbox.
+  await js(`document.getElementById("styleBtn").click(); true`);
+  await waitForElement("#styleGallery .dashboard-style-card");
+  await sleep(280);
+  check("opening style gallery replaces the lower library panel full-width with images and palette specimens",
+    await js(`(() => {
+      const gal = document.getElementById("styleGallery");
+      const lib = document.querySelector(".dashboard-library");
+      const cards = [...document.querySelectorAll(".dashboard-style-card")];
+      return [
+        !!gal,
+        !lib,
+        gal ? gal.getBoundingClientRect().width > 900 : false,
+        cards.length,
+        document.querySelectorAll("#styleGallery .style-card-media img").length,
+        document.querySelectorAll("#styleGallery .style-specimen").length,
+        !!document.querySelector("#styleGallery .style-visual-toggle"),
+        document.querySelectorAll("#styleGallery .style-origin-pill").length > 2,
+      ];
+    })()`),
+    [true, true, true, 4, 2, 2, true, true]);
+  if (shot) { const r = await send("Page.captureScreenshot", {format: "png"}); fs.writeFileSync(shot + ".style-gallery.png", Buffer.from(r.data, "base64")); }
+
+  // Filter to visual-only ("С картинками") and open preview modal for Midnight SaaS.
+  await js(`document.querySelector("#styleGallery .style-visual-toggle").click(); true`);
+  await sleep(40);
+  check("visual filter narrows gallery to screenshot-backed skills",
+    await js(`document.querySelectorAll("#styleGallery .dashboard-style-card").length`), 2);
+  await js(`document.querySelector('#styleGallery .style-card-slot:has([data-style-name="uipro-midnight-saas"]) .style-card-act[title="Открыть превью"]').click(); true`);
+  await waitForElement("dialog.style-preview-dialog[open]");
+  await sleep(260);
+  check("preview button opens full-resolution style preview modal",
+    await js(`[document.querySelector(".style-preview-dialog h1")?.textContent, document.querySelector(".style-preview-dialog")?.getAttribute("closedby"), document.querySelectorAll(".style-palette-chip").length]`),
+    ["Midnight SaaS", "any", 4]);
+  if (shot) { const r = await send("Page.captureScreenshot", {format: "png"}); fs.writeFileSync(shot + ".style-preview.png", Buffer.from(r.data, "base64")); }
+  await js(`document.querySelector(".style-preview-dialog .btn.primary").click(); true`);
+  await waitForElement("a.dashboard-card");
+  await sleep(280);
+  check("applying style from preview closes gallery, updates composer button, and restores project grid",
+    await js(`[document.getElementById("styleBtn")?.textContent?.trim(), !document.getElementById("styleGallery"), !!document.querySelector(".dashboard-library")]`),
+    ["Midnight SaaS", true, true]);
+
+  // 2. Full FigCraft Review Settings drawer opens from dashboard gear button and hosts Settings + Skills Library.
+  await js(`document.getElementById("dashboardSettingsBtn").click(); true`);
+  await waitForElement("dialog#dashboardSettingsDrawer[open] #settings");
+  await sleep(280);
+  check("dashboard settings gear opens full Settings drawer with agents, access, theme, language, skills library and projects folder",
+    await js(`(() => {
+      const d = document.getElementById("dashboardSettingsDrawer");
+      return [
+        !!d?.open,
+        !!d?.querySelector("#agentsRefresh"),
+        !!d?.querySelector("#language"),
+        !!d?.querySelector("#libraryBtn"),
+        d?.querySelector("#projectPath")?.value,
+      ];
+    })()`),
+    [true, true, true, true, "/home/tema/Documents/FigCraft Review"]);
+  if (shot) { const r = await send("Page.captureScreenshot", {format: "png"}); fs.writeFileSync(shot + ".dashboard-settings.png", Buffer.from(r.data, "base64")); }
+  await js(`document.querySelector("#dashboardSettingsDrawer #libraryBtn").click(); true`);
+  await waitForElement("#dashboardSettingsDrawer #skillLibrary");
+  await sleep(60);
+  check("skills library opens inside dashboard settings drawer without chat-only controls",
+    await js(`[!!document.querySelector("#dashboardSettingsDrawer #skillLibrary"), document.querySelectorAll("#dashboardSettingsDrawer .skill-entry").length]`),
+    [true, 4]);
+  await key("Escape", "Escape", 27);
+  await sleep(80);
+  check("first Escape in dashboard settings returns from Skills Library back to Settings",
+    await js(`[!!document.getElementById("dashboardSettingsDrawer")?.open, !document.querySelector("#dashboardSettingsDrawer #settings")?.hidden, !document.querySelector("#dashboardSettingsDrawer #skillLibrary")]`),
+    [true, true, true]);
+  await key("Escape", "Escape", 27);
+  await sleep(280);
+  check("second Escape closes the dashboard settings drawer",
+    await js(`!document.getElementById("dashboardSettingsDrawer")?.open`), true);
+
+  // 3. Project cards support hover quick actions, right-click context menu (ПКМ), archive tabs, rename dialog, and delete confirm dialog.
+  check("dashboard shows Active and Archive tabs when archived projects exist",
+    await js(`[document.querySelectorAll(".dashboard-card").length, document.querySelector('[data-projects-tab="active"] small')?.textContent, document.querySelector('[data-projects-tab="archived"] small')?.textContent]`),
+    [2, "2", "1"]);
+  await js(`document.querySelector('[data-projects-tab="archived"]').click(); true`);
+  await sleep(40);
+  check("switching to Archive tab shows archived projects",
+    await js(`[document.querySelectorAll(".dashboard-card").length, document.querySelector(".dashboard-card h3")?.textContent]`),
+    [1, "Архивный макет.figcraft"]);
+  await js(`document.querySelector('[data-projects-tab="active"]').click(); true`);
+  await sleep(40);
+
+  // Open context menu via right-click (ПКМ) on the first project card slot.
+  await js(`(() => {
+    const slot = document.querySelector(".dashboard-card-slot");
+    const r = slot.getBoundingClientRect();
+    slot.dispatchEvent(new MouseEvent("contextmenu", {bubbles: true, cancelable: true, clientX: Math.round(r.left + r.width * 0.65), clientY: Math.round(r.top + r.height * 0.55)}));
+    return true;
+  })()`);
+  await waitForElement("#projectContextMenu:popover-open");
+  await sleep(160);
+  check("right-clicking a project card opens the top-layer context menu with project actions",
+    await js(`[...document.querySelectorAll("#projectContextMenu .project-ctx-item")].map(b => b.dataset.projectAct)`),
+    ["open", "open-tab", "rename", "duplicate", "reveal", "archive", "forget", "delete"]);
+  if (shot) { const r = await send("Page.captureScreenshot", {format: "png"}); fs.writeFileSync(shot + ".project-menu.png", Buffer.from(r.data, "base64")); }
+
+  // Trigger Archive from context menu -> calls /api/projects/manage and shows undo toast.
+  await js(`document.querySelector('#projectContextMenu [data-project-act="archive"]').click(); true`);
+  await sleep(120);
+  check("archiving a project calls /api/projects/manage and shows an undo toast",
+    await js(`(() => {
+      const call = __api.filter(([u]) => u === "/api/projects/manage").at(-1)?.[1];
+      const lastToast = document.querySelector("#toasts .toast:last-child");
+      return [call?.action, call?.archived, lastToast?.querySelector(".toast-title")?.textContent, lastToast?.querySelector(".toast-act")?.textContent];
+    })()`),
+    ["archive", true, "Проект отправлен в архив", "Вернуть"]);
+
+  // Hover quick action: Rename via menu and Delete via card icon -> custom ConfirmDialog.
+  await js(`document.querySelector('[data-card-menu]').click(); true`);
+  await waitForElement("#projectContextMenu:popover-open");
+  await js(`document.querySelector('#projectContextMenu [data-project-act="rename"]').click(); true`);
+  await waitForElement("dialog.dashboard-dialog[open] #renameProjectInput");
+  check("rename action opens the rename project dialog prefilled with the stem",
+    await js(`[document.getElementById("renameProjectInput")?.value, document.activeElement?.id]`),
+    ["Приложение 2д и 3д", "renameProjectInput"]);
+  await type("Планировка 2.0");
+  await sleep(40);
+  await js(`document.querySelector('dialog.dashboard-dialog[open] .btn.primary').click(); true`);
+  await sleep(220);
+  check("submitting rename sends the rename request and closes the dialog",
+    await js(`[__api.filter(([u]) => u === "/api/projects/manage").at(-1)?.[1]?.action, __api.filter(([u]) => u === "/api/projects/manage").at(-1)?.[1]?.name, !document.querySelector("dialog.dashboard-dialog[open]")]`),
+    ["rename", "Планировка 2.0", true]);
+
+  await js(`document.querySelector('.dashboard-card-slot [data-card-act="delete"]').click(); true`);
+  await waitForElement("dialog.confirm-dialog[open]");
+  await sleep(160);
+  check("hover delete icon opens the custom confirmation dialog with Delete File and Remove from List",
+    await js(`[document.querySelector("dialog.confirm-dialog h1")?.textContent?.includes("Удалить проект"), [...document.querySelectorAll("dialog.confirm-dialog .confirm-dialog-actions button")].map(b => b.textContent)]`),
+    [true, ["Отмена", "Убрать из списка", "Удалить файл"]]);
+  await js(`document.querySelector('dialog.confirm-dialog button[value="cancel"]').click(); true`);
+  await sleep(220);
+
+  // Capture dark-mode visual verification shots of gallery, settings drawer, and project context menu.
+  if (shot) {
+    await send("Emulation.setEmulatedMedia", {features: [{name: "prefers-color-scheme", value: "dark"}]});
+    await sleep(60);
+    await js(`document.getElementById("styleBtn").click(); true`);
+    await waitForElement("#styleGallery .dashboard-style-card");
+    await sleep(280);
+    fs.writeFileSync(shot + ".dark-gallery.png", Buffer.from((await send("Page.captureScreenshot", {format: "png"})).data, "base64"));
+    await js(`document.getElementById("styleGalleryBack").click(); true`);
+    await waitForElement("a.dashboard-card");
+    await sleep(280);
+    await js(`(() => {
+      const slot = document.querySelector(".dashboard-card-slot");
+      const r = slot.getBoundingClientRect();
+      slot.dispatchEvent(new MouseEvent("contextmenu", {bubbles: true, cancelable: true, clientX: Math.round(r.left + r.width * 0.55), clientY: Math.round(r.top + r.height * 0.5)}));
+      return true;
+    })()`);
+    await waitForElement("#projectContextMenu:popover-open");
+    await sleep(180);
+    fs.writeFileSync(shot + ".dark-project-menu.png", Buffer.from((await send("Page.captureScreenshot", {format: "png"})).data, "base64"));
+    await key("Escape", "Escape", 27);
+    await sleep(120);
+    await js(`document.getElementById("dashboardSettingsBtn").click(); true`);
+    await waitForElement("dialog#dashboardSettingsDrawer[open] #settings");
+    await sleep(280);
+    fs.writeFileSync(shot + ".dark-settings.png", Buffer.from((await send("Page.captureScreenshot", {format: "png"})).data, "base64"));
+    await send("Emulation.setEmulatedMedia", {features: []});
+  }
 } finally {
   fixture.closeAllConnections();
   fixture.close();

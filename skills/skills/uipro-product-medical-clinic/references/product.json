@@ -8,7 +8,8 @@
     "Landing Page Pattern": "Trust & Authority + Conversion",
     "Dashboard Style (if applicable)": "Healthcare Analytics",
     "Color Palette Focus": "Medical Blue (#0077B6) + Trust White + Calm Green",
-    "Key Considerations": "Services. Doctor profiles. Online booking. Patient portal. Insurance info. HIPAA compliant. Trust signals."
+    "Key Considerations": "Services. Doctor profiles. Online booking. Patient portal. Insurance info. HIPAA compliant. Trust signals.",
+    "rtl_level": "partial"
   },
   "palette": {
     "No": "58",

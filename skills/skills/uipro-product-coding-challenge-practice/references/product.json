@@ -8,7 +8,8 @@
     "Landing Page Pattern": "Feature-Rich Showcase + Social Proof",
     "Dashboard Style (if applicable)": "Student Analytics",
     "Color Palette Focus": "Code editor dark + success green + difficulty gradient (easy green / medium amber / hard red)",
-    "Key Considerations": "Code editor with syntax highlight. Multiple languages. Hint system. Solution explanation. Company tags. Contest mode."
+    "Key Considerations": "Code editor with syntax highlight. Multiple languages. Hint system. Solution explanation. Company tags. Contest mode.",
+    "rtl_level": "caveats"
   },
   "palette": {
     "No": "151",

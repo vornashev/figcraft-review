@@ -8,7 +8,8 @@
     "Landing Page Pattern": "Interactive Product Demo",
     "Dashboard Style (if applicable)": "AI/ML Analytics Dashboard",
     "Color Palette Focus": "Neutral + AI Purple (#6366F1)",
-    "Key Considerations": "Conversational UI. Streaming text. Context awareness. Minimal chrome."
+    "Key Considerations": "Conversational UI. Streaming text. Context awareness. Minimal chrome.",
+    "rtl_level": "partial"
   },
   "palette": {
     "No": "18",

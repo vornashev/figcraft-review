@@ -99,3 +99,7 @@ active
 ## Preferred Mode
 
 dark
+
+## rtl_level
+
+full

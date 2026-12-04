@@ -8,7 +8,8 @@
     "Landing Page Pattern": "Conversion-Optimized + Trust",
     "Dashboard Style (if applicable)": "Inventory Dashboard",
     "Color Palette Focus": "Pharmacy Green + Trust Blue + Clean White",
-    "Key Considerations": "Product catalog. Prescription upload. Refill reminders. Health info. Store locator. Safety certifications."
+    "Key Considerations": "Product catalog. Prescription upload. Refill reminders. Health info. Store locator. Safety certifications.",
+    "rtl_level": "partial"
   },
   "palette": {
     "No": "59",

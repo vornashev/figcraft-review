@@ -8,7 +8,8 @@
     "Landing Page Pattern": "Minimal & Direct + Demo",
     "Dashboard Style (if applicable)": "N/A - Game focused",
     "Color Palette Focus": "Clean white + warm letter tiles + success green + shake red",
-    "Key Considerations": "Daily challenge with shareable results. Physical keyboard feel. Difficulty levels. Dictionary hints. Streak stats."
+    "Key Considerations": "Daily challenge with shareable results. Physical keyboard feel. Difficulty levels. Dictionary hints. Streak stats.",
+    "rtl_level": "caveats"
   },
   "palette": {
     "No": "124",

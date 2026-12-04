@@ -5,14 +5,14 @@ Object.defineProperty(exports, "__esModule", {
 function _export(target, all) {
     for(var name in all)Object.defineProperty(target, name, {
         enumerable: true,
-        get: all[name]
+        get: Object.getOwnPropertyDescriptor(all, name).get
     });
 }
 _export(exports, {
-    horizontalSpacings: function() {
+    get horizontalSpacings () {
         return horizontalSpacings;
     },
-    verticalSpacings: function() {
+    get verticalSpacings () {
         return verticalSpacings;
     }
 });

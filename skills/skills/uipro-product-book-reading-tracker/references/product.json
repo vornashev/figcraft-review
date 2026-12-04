@@ -8,7 +8,8 @@
     "Landing Page Pattern": "Social Proof-Focused + Feature-Rich",
     "Dashboard Style (if applicable)": "N/A - Library focused",
     "Color Palette Focus": "Warm paper white + ink brown + reading progress green + book cover colors",
-    "Key Considerations": "Barcode scan to add. Progress percentage. Annual reading goal. Notes and quotes. Friends activity. Genre stats."
+    "Key Considerations": "Barcode scan to add. Progress percentage. Annual reading goal. Notes and quotes. Friends activity. Genre stats.",
+    "rtl_level": "partial"
   },
   "palette": {
     "No": "135",

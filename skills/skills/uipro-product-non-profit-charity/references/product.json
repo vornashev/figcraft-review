@@ -8,7 +8,8 @@
     "Landing Page Pattern": "Storytelling-Driven + Trust",
     "Dashboard Style (if applicable)": "Donation Analytics Dashboard",
     "Color Palette Focus": "Cause-related colors + Trust + Warm",
-    "Key Considerations": "Impact stories. Donation flow. Transparency reports. Volunteer signup. Event calendar. Emotional connection."
+    "Key Considerations": "Impact stories. Donation flow. Transparency reports. Volunteer signup. Event calendar. Emotional connection.",
+    "rtl_level": "full"
   },
   "palette": {
     "No": "44",

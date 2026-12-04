@@ -8,7 +8,8 @@
     "Landing Page Pattern": "Trust & Authority + Feature-Rich",
     "Dashboard Style (if applicable)": "N/A - Schedule focused",
     "Color Palette Focus": "Medical trust blue + missed alert red + taken green + clean white",
-    "Key Considerations": "Multi-medication schedule. Caregiver sharing. Refill reminders. Drug interaction warnings. Large touch targets."
+    "Key Considerations": "Multi-medication schedule. Caregiver sharing. Refill reminders. Drug interaction warnings. Large touch targets.",
+    "rtl_level": "full"
   },
   "palette": {
     "No": "145",

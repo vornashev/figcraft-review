@@ -8,7 +8,8 @@
     "Landing Page Pattern": "Trust & Authority + Conversion-Optimized",
     "Dashboard Style (if applicable)": "N/A - Connection focused",
     "Color Palette Focus": "Dark shield blue + connected green + disconnected red + trust accent",
-    "Key Considerations": "One-tap connect. Server selection by country. No-log policy prominent. Speed indicator. Kill switch. Protocol choice."
+    "Key Considerations": "One-tap connect. Server selection by country. No-log policy prominent. Speed indicator. Kill switch. Protocol choice.",
+    "rtl_level": "partial"
   },
   "palette": {
     "No": "157",

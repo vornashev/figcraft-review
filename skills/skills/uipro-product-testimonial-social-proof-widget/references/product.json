@@ -8,7 +8,8 @@
     "Landing Page Pattern": "Wall-of-Love Grid",
     "Dashboard Style (if applicable)": "Engagement Analytics Dashboard",
     "Color Palette Focus": "Brand primary + quote accent + star gold + verified blue",
-    "Key Considerations": "Testimonial cards with photo. Star ratings. Video testimonials. Case study summaries. Filter by industry/product. Embeddable widget code. Auto-rotate carousel."
+    "Key Considerations": "Testimonial cards with photo. Star ratings. Video testimonials. Case study summaries. Filter by industry/product. Embeddable widget code. Auto-rotate carousel.",
+    "rtl_level": "full"
   },
   "palette": {
     "No": "191",

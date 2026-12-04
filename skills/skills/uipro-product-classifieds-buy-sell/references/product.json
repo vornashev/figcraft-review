@@ -8,7 +8,8 @@
     "Landing Page Pattern": "Filter-Heavy Grid + Map",
     "Dashboard Style (if applicable)": "N/A - Listing focused",
     "Color Palette Focus": "Neutral bg + price green + category chips + verified seller badge",
-    "Key Considerations": "Category tree. Photo-first listing cards. Price negotiation. Location radius filter. Saved searches. Seller reputation. Flag/report."
+    "Key Considerations": "Category tree. Photo-first listing cards. Price negotiation. Location radius filter. Saved searches. Seller reputation. Flag/report.",
+    "rtl_level": "partial"
   },
   "palette": {
     "No": "171",

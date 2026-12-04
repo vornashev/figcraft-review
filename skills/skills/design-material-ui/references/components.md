@@ -1,6 +1,6 @@
 # Material UI · component rules
 
-Use Material UI components and the configured theme together. The bundled theme is createTheme from @mui/material 9.5.0; keep the installed project version when it differs. Material UI is not the Google Material 3 kit.
+Use Material UI components and the configured theme together. The bundled theme is createTheme from @mui/material 9.6.0; keep the installed project version when it differs. Material UI is not the Google Material 3 kit.
 
 | Component | Properties / anatomy | Local baseline and bindings |
 |---|---|---|

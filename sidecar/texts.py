@@ -12,6 +12,10 @@ import i18n  # noqa: E402
 from prompts_en import PROMPTS  # noqa: E402
 
 EN = {
+    "Сохраните изменения в открытых проектах и повторите обновление.":
+        "Save changes in your open projects and try updating again.",
+    "Закройте открытые холсты и повторите обновление в настройках списка проектов.":
+        "Close the open canvases and retry the update from the project dashboard settings.",
     "Укажите полный путь к папке проектов": "Enter the full path to the projects folder",
     "Выберите доступную модель": "Choose an available model",
     "Опишите макет": "Describe your design",
@@ -61,6 +65,11 @@ EN = {
     "Рамки страницы ({n}; свободно справа x={x}, y={y}): ": "Page frames ({n}; free spot right x={x}, y={y}): ",
     "Страница пуста (старт x=0, y=0).": "Page is empty (start at x=0, y=0).",
     "Шрифты файла: ": "File fonts: ",
+    "Шрифты системы: ": "System fonts: ",
+    "гротеск": "sans",
+    "антиква": "serif",
+    "моно": "mono",
+    "рукописный": "handwritten",
     "дети": "children",
     "apply_tokens: передайте style, colors, numbers, strings или textStyles":
         "apply_tokens: pass style, colors, numbers, strings or textStyles",
@@ -270,6 +279,12 @@ EN = {
     "Сохраните файл": "Save the file",
     "Открытый файл изменился": "The open file changed",
     "Live-сессия недоступна": "Live session unavailable",
+    "Проект не найден": "Project not found",
+    "Укажите корректное имя проекта": "Enter a valid project name",
+    "Проект с таким именем уже существует": "A project with this name already exists",
+    "Остановите агента перед переименованием проекта": "Stop the agent before renaming the project",
+    "Остановите агента перед удалением проекта": "Stop the agent before deleting the project",
+    "копия": "copy",
     "FigCraft агента закрылся": "the agent's FigCraft closed",
     "(без параметров — те, где фильтр только в описании, или их много: list_commands с filter = id команды)":
         "(without parameters: those where the filter is only in the description, or too many: list_commands with "

@@ -49,10 +49,18 @@ index b65a827..b1b3923 100644
  
  #[cfg(not(target_arch = "wasm32"))]
 diff --git a/apps/figcraft-web/src/web.rs b/apps/figcraft-web/src/web.rs
-index 81bd91d..19d1f99 100644
+index 81bd91d6..6cf2525e 100644
 --- a/apps/figcraft-web/src/web.rs
 +++ b/apps/figcraft-web/src/web.rs
-@@ -101,7 +101,7 @@ pub fn start() {
+@@ -38,6 +38,7 @@ pub fn start() {
+         // page in instead: it runs FigCraft in its own document and talks over DOM `CustomEvent`s on
+         // the canvas.
+         let bridge = crate::host::Bridge::connect(&canvas);
++        install_canvas_shortcuts(&canvas);
+         let app_bridge = bridge.clone();
+         // Files the host sends, on their way into the app's own open queue each frame.
+         let opens: crate::host::OpenQueue = std::rc::Rc::default();
+@@ -101,7 +102,7 @@ pub fn start() {
                      if let Some(bridge) = &app_bridge {
                          bridge.listen(opens.clone(), cc.egui_ctx.clone());
                      }
@@ -61,12 +69,29 @@ index 81bd91d..19d1f99 100644
                  }),
              )
              .await;
-@@ -175,7 +175,15 @@ fn query_param(key: &str) -> Option<String> {
+@@ -175,7 +176,32 @@ fn query_param(key: &str) -> Option<String> {
      web_sys::UrlSearchParams::new_with_str(&query()).ok()?.get(key)
  }
  
-+#[wasm_bindgen::prelude::wasm_bindgen(inline_js = "export function publishZoom(zoom) { window.dispatchEvent(new CustomEvent('figcraft:zoom', {detail: zoom})); }")]
++#[wasm_bindgen::prelude::wasm_bindgen(inline_js = r#"
++export function publishZoom(zoom) {
++    window.dispatchEvent(new CustomEvent('figcraft:zoom', {detail: zoom}));
++}
++
++export function installCanvasShortcuts(canvas) {
++    // The browser can select the canvas element itself, then cancel its pointer
++    // stream to start an HTML drag. Let egui handle Select All on the canvas.
++    canvas.addEventListener('keydown', event => {
++        if ((event.ctrlKey || event.metaKey) && !event.altKey && !event.shiftKey && !event.isComposing
++            && (event.key.toLowerCase() === 'a' || event.code === 'KeyA')) {
++            event.preventDefault();
++        }
++    });
++}
++"#)]
 +extern "C" {
++    #[wasm_bindgen::prelude::wasm_bindgen(js_name = installCanvasShortcuts)]
++    fn install_canvas_shortcuts(canvas: &web_sys::HtmlCanvasElement);
 +    #[wasm_bindgen::prelude::wasm_bindgen(js_name = publishZoom)]
 +    fn publish_zoom(zoom: f64);
 +}
@@ -77,7 +102,7 @@ index 81bd91d..19d1f99 100644
      fig: FigApp,
      /// The host bridge, when the page hosts the app (`?host=parent` or `data-host="page"`).
      host: Option<crate::host::Bridge>,
-@@ -219,12 +227,22 @@ impl eframe::App for WebShell {
+@@ -219,12 +245,22 @@ impl eframe::App for WebShell {
          // and its promise never settled.
          let events = figcraft_ui_egui::windows::take_input(&mut self.fig, raw_input.viewport_id);
          raw_input.events.extend(events);
@@ -651,10 +676,16 @@ index 78447d7..d314da1 100644
 +wasm-bindgen = "0.2"
 +js-sys = "0.3"
 diff --git a/crates/ui-egui/src/canvas.rs b/crates/ui-egui/src/canvas.rs
-index 02d0415..e690dda 100644
+index 02d0415f..6ce704a6 100644
 --- a/crates/ui-egui/src/canvas.rs
 +++ b/crates/ui-egui/src/canvas.rs
-@@ -16,8 +16,14 @@ use crate::theme::{COMPONENT, Tokens, doc_c32, regular, semibold};
+@@ -11,13 +11,19 @@ use serde_json::json;
+ 
+ use crate::FigApp;
+ use crate::i18n::{tr, trf, trn};
+-use crate::render_worker::{Done, Job, Worker};
++use crate::render_worker::{CanvasBackground, Done, Job, Worker};
+ use crate::theme::{COMPONENT, Tokens, doc_c32, regular, semibold};
  
  mod builder;
  mod input;
@@ -724,15 +755,39 @@ index 02d0415..e690dda 100644
      let own_cursor = input(app, ui, &resp);
      // A browser names no dragged file until the drop, so documents there still say "import", or
      // in Dev Mode show the Dev Mode note, though they open when dropped.
-@@ -304,16 +337,47 @@ pub fn show(app: &mut FigApp, ui: &mut Ui, worker: &mut Worker) {
-         })
-         .unwrap_or(t.canvas);
-     let dots = crate::board_bar::dots(app, bg, &t);
+@@ -294,26 +327,66 @@ pub fn show(app: &mut FigApp, ui: &mut Ui, worker: &mut Worker) {
+     let max_texture_side = (ctx.input(|i| i.max_texture_side).min(16_384) as u32).saturating_sub(1).max(1);
+     let t = Tokens::get(&ctx);
+     // Page background (also behind a stale/partial texture).
+-    let bg = app
++    let page_color = app
+         .session
+         .ds()
+         .ok()
+         .and_then(|ds| match ds.doc.node(ds.page).map(|n| &n.kind) {
+-            Some(NodeKind::Page { background, .. }) => Some(doc_c32(&ctx, *background)),
++            Some(NodeKind::Page { background, .. }) => Some(*background),
+             _ => None,
+-        })
+-        .unwrap_or(t.canvas);
+-    let dots = crate::board_bar::dots(app, bg, &t);
 -    request_render(app, worker, ppp, max_texture_side, dots);
++        });
++    // Both stock page colours follow the local editor theme, including in older files.
++    // Custom page colours, document history and exports still use the authored value.
++    let color = page_color.map(|color| {
++        if color == figcraft_color::Color::DEFAULT_PAGE || color == figcraft_color::Color::DARK_PAGE {
++            app.session.new_page_background()
++        } else {
++            color
++        }
++    });
++    let bg = color.map_or(t.canvas, |color| doc_c32(&ctx, color));
++    let background = CanvasBackground { color, dots: crate::board_bar::dots(app, bg, &t) };
 +    #[cfg(target_arch = "wasm32")]
 +    let (preview, wheel_refill, lead) = {
 +        let mut motion = std::mem::take(&mut app.canvas.motion);
-+        let active = motion.prepare(app, &ctx, ppp, dots, worker);
++        let active = motion.prepare(app, &ctx, ppp, background, worker);
 +        app.canvas.wheel_glide.panned = false;
 +        // Keep the worker at most one overscan behind the wheel. request_render
 +        // coalesces camera changes inside that buffer and supersedes outgrown jobs
@@ -750,7 +805,7 @@ index 02d0415..e690dda 100644
 +        let mixed = app.canvas.wheel_glide.mixed(ctx.input(|i| i.time));
 +        #[cfg(not(target_arch = "wasm32"))]
 +        let mixed = false;
-+        request_render(app, worker, ppp, max_texture_side, dots, lead, mixed);
++        request_render(app, worker, ppp, max_texture_side, background, lead, mixed);
 +    }
 +    #[cfg(target_arch = "wasm32")]
 +    worker.cover_zoom(app.canvas.tex_view.as_ref());
@@ -774,29 +829,47 @@ index 02d0415..e690dda 100644
              app.canvas.render_work = Some(done.work);
              app.ui.render_ms = done.ms;
          }
-@@ -340,6 +404,15 @@ pub fn show(app: &mut FigApp, ui: &mut Ui, worker: &mut Worker) {
+@@ -323,6 +396,10 @@ pub fn show(app: &mut FigApp, ui: &mut Ui, worker: &mut Worker) {
+         } else {
+             egui::TextureOptions::LINEAR
+         };
++        #[cfg(target_arch = "wasm32")]
++        if app.canvas.texture.as_ref().is_some_and(|t| app.canvas.motion.holds_texture(t)) {
++            app.canvas.texture = None;
++        }
+         match &mut app.canvas.texture {
+             Some(t) => t.set(done.image, filter),
+             None => app.canvas.texture = Some(ctx.load_texture("figcraft-canvas", done.image, filter)),
+@@ -340,8 +417,21 @@ pub fn show(app: &mut FigApp, ui: &mut Ui, worker: &mut Worker) {
      }
      let painter = ui.painter_at(rect);
      painter.rect_filled(rect, CornerRadius::ZERO, bg);
 +    #[cfg(target_arch = "wasm32")]
-+    app.canvas.motion.behind(app, &painter);
++    let draw_canvas = !app.canvas.motion.paints_page();
++    #[cfg(not(target_arch = "wasm32"))]
++    let draw_canvas = true;
 +    #[cfg(target_arch = "wasm32")]
-+    if let Ok(ds) = app.session.ds()
++    if draw_canvas { app.canvas.motion.behind(app, &painter); }
++    #[cfg(target_arch = "wasm32")]
++    if draw_canvas && let Ok(ds) = app.session.ds()
 +        && let Some((view, texture)) = worker.zoom_backdrop(ds.uid, ds.page, &ds.doc)
 +    {
 +        let rect = presented_image_rect(app.to_screen(view.origin.0, view.origin.1), view, ds.view.zoom, ppp, false);
 +        painter.image(texture.id(), rect, Rect::from_min_max(Pos2::ZERO, pos2(1.0, 1.0)), Color32::WHITE);
 +    }
      crate::theme::set_canvas_page(&ctx, bg);
-     if let (Some(tex), Some(v), true) = (&app.canvas.texture, &app.canvas.tex_view, shown.is_some() && app.canvas.tex_of == shown) {
+-    if let (Some(tex), Some(v), true) = (&app.canvas.texture, &app.canvas.tex_view, shown.is_some() && app.canvas.tex_of == shown) {
++    if draw_canvas && let (Some(tex), Some(v), true) = (&app.canvas.texture, &app.canvas.tex_view, shown.is_some() && app.canvas.tex_of == shown) {
          // Re-project the last render onto the current view.
-@@ -349,6 +422,16 @@ pub fn show(app: &mut FigApp, ui: &mut Ui, worker: &mut Worker) {
+         let tl = app.to_screen(v.origin.0, v.origin.1);
+         let zoom = app.session.ds().map(|d| d.view.zoom).unwrap_or(1.0);
+@@ -349,6 +439,16 @@ pub fn show(app: &mut FigApp, ui: &mut Ui, worker: &mut Worker) {
          let image_rect = presented_image_rect(tl, v, zoom, ppp, pixel_preview);
          painter.image(tex.id(), image_rect, Rect::from_min_max(pos2(0.0, 0.0), pos2(1.0, 1.0)), Color32::WHITE);
      }
 +    #[cfg(target_arch = "wasm32")]
 +    {
-+        if !preview && let Ok(ds) = app.session.ds() {
++        if draw_canvas && !preview && let Ok(ds) = app.session.ds() {
 +            for (v, tex) in worker.pan_strips(ds.uid, ds.page, &ds.doc) {
 +                let rect = presented_image_rect(app.to_screen(v.origin.0, v.origin.1), v, ds.view.zoom, ppp, false);
 +                painter.image(tex.id(), rect, Rect::from_min_max(Pos2::ZERO, pos2(1.0, 1.0)), Color32::WHITE);
@@ -807,7 +880,7 @@ index 02d0415..e690dda 100644
      crate::dev_mode::refresh_measurements(app);
      app.session.tool.labels = overlays(app, &painter, &t);
      crate::frame_labels::rename_field(app, ui);
-@@ -391,20 +474,21 @@ pub fn show(app: &mut FigApp, ui: &mut Ui, worker: &mut Worker) {
+@@ -391,20 +491,21 @@ pub fn show(app: &mut FigApp, ui: &mut Ui, worker: &mut Worker) {
      }
  }
  
@@ -937,18 +1010,19 @@ index 5187fe8..27eade3 100644
          // the release too, so the press's gesture ends — a quick click with a shape tool still
 diff --git a/crates/ui-egui/src/canvas/motion.rs b/crates/ui-egui/src/canvas/motion.rs
 new file mode 100644
-index 0000000..6d0b49a
+index 00000000..6d309b90
 --- /dev/null
 +++ b/crates/ui-egui/src/canvas/motion.rs
-@@ -0,0 +1,229 @@
+@@ -0,0 +1,361 @@
 +//! Short-lived raster layers used while the web renderer shares the input thread.
 +use super::*;
 +use figcraft_geom::Rect as Area;
-+use figcraft_render::{Dots, Options, View};
-+use std::time::Duration;
++use figcraft_render::{Options, View};
++use std::{collections::HashSet, time::Duration};
 +
 +#[derive(Default)]
 +pub(super) struct Motion {
++    paint_background: CanvasBackground,
 +    center: Option<((f64, f64), f64)>,
 +    pub(super) wheel_lead: (f64, f64),
 +    pan_until: f64,
@@ -963,8 +1037,8 @@ index 0000000..6d0b49a
 +}
 +
 +impl Surface {
-+    fn new(ctx: &egui::Context, doc: &Document, area: Area, pix: figcraft_render::Pixmap) -> Self {
-+        let image = render_worker::screen_image(&pix, doc.color_profile);
++    fn new(ctx: &egui::Context, doc: &Document, area: Area, pix: &figcraft_render::Pixmap) -> Self {
++        let image = render_worker::screen_image(pix, doc.color_profile);
 +        Self { area, texture: ctx.load_texture("gesture-preview", image, egui::TextureOptions::LINEAR) }
 +    }
 +
@@ -977,61 +1051,172 @@ index 0000000..6d0b49a
 +
 +struct Drag {
 +    base: Arc<Document>,
-+    id: NodeId,
-+    background: Surface,
-+    layer: Surface,
++    selection: Vec<NodeId>,
++    image: DragImage,
 +    offset: (f64, f64),
-+    drop_doc: Option<Arc<Document>>,
++    displayed: Arc<Document>,
++    dropped: bool,
 +    uid: u64,
 +    page: NodeId,
 +}
 +
-+impl Drag {
-+    fn prepare(
-+        ctx: &egui::Context,
-+        doc: Arc<Document>,
-+        id: NodeId,
-+        uid: u64,
-+        page: NodeId,
-+        scale: f64,
-+        dots: Option<Dots>,
-+        backdrop: Option<&View>,
-+    ) -> Option<Self> {
-+        // Draw the layer with its own alpha and the exposed background just once.
-+        // Oversized selections use the normal renderer instead of allocating unbounded textures.
-+        if scale > 64.0 || doc.node(id)?.is_mask {
-+            return None;
++enum DragImage {
++    Scene { renderer: Box<figcraft_render::Retained>, surface: Option<Surface> },
++    Page {
++        fixed: Vec<Area>,
++        sharp: Option<(View, egui::TextureHandle)>,
++        refill: Option<Surface>,
++    },
++}
++
++impl DragImage {
++    fn scene() -> Self {
++        Self::Scene { renderer: Box::default(), surface: None }
++    }
++
++    fn cover(&mut self, app: &FigApp, ctx: &egui::Context, base: &Document, offset: (f64, f64), background: CanvasBackground) -> bool {
++        let Ok(ds) = app.session.ds() else { return false };
++        let (x, y) = ds.view.origin();
++        let visible = Area::from_origin_size((x, y), (ds.view.vw / ds.view.zoom, ds.view.vh / ds.view.zoom));
++        let wanted = visible - figcraft_geom::Vec2::new(offset.0, offset.1);
++        // Both rectangles matter: a fixed layer must neither disappear from its
++        // actual position nor enter the viewport in the translated snapshot.
++        if let Self::Page { fixed, .. } = self
++            && fixed.iter().any(|b| !b.intersect(visible).is_zero_area() || !b.intersect(wanted).is_zero_area()) {
++            *self = Self::scene();
 +        }
-+        let b = figcraft_render::raster_bounds(&doc, id)?.inflate(2.0 / scale, 2.0 / scale);
-+        let width = (b.width() * scale).ceil();
-+        let height = (b.height() * scale).ceil();
-+        if !(1.0..=4096.0).contains(&width) || !(1.0..=4096.0).contains(&height) || width * height > 4_000_000.0 {
-+            return None;
++        let opts = Options { lod: true, background: background.color, dots: background.dots, ..Default::default() };
++        let side = ctx.input(|i| i.max_texture_side.saturating_sub(1).min(1024)) as f64;
++        let native = ds.view.zoom * f64::from(ctx.pixels_per_point());
++        match self {
++            Self::Scene { renderer, surface } => {
++                // Use the ordinary page compositor for mixed selections. It owns
++                // stacking order, masks, ancestor clipping, opacity and blend modes.
++                // Keep its damage cache across moves and bound work to the viewport.
++                let Some(view) = preview_view(visible, native, side) else { return false };
++                let Some((view, pix, work)) = renderer.render(&ds.doc, ds.page, &view, &opts) else { return false };
++                if let Some(s) = surface {
++                    s.area = view.page_rect();
++                    if work != figcraft_render::Work::Reused {
++                        s.texture.set(render_worker::screen_image(pix, ds.doc.color_profile), egui::TextureOptions::LINEAR);
++                    }
++                } else {
++                    *surface = Some(Surface::new(ctx, &ds.doc, view.page_rect(), pix));
++                }
++            }
++            Self::Page { sharp, refill, .. } => {
++                if sharp.as_ref().is_some_and(|(v, _)| v.page_rect().contains_rect(wanted))
++                    || refill.as_ref().is_some_and(|s| s.area.contains_rect(wanted)) {
++                    return true;
++                }
++                let area = wanted.inflate(wanted.width() * 0.25, wanted.height() * 0.25);
++                let Some(view) = preview_view(area, native / 2.0, side) else { return false };
++                let Some(pix) = figcraft_render::render_view(base, ds.page, &view, &opts) else { return false };
++                *refill = Some(Surface::new(ctx, base, view.page_rect(), &pix));
++            }
 +        }
-+        let view = View { origin: (b.x0, b.y0), scale, width: width as u32, height: height as u32 };
-+        let area = view.page_rect();
-+        let opts = Options { skip: vec![id], lod: true, dots, ..Default::default() };
-+        let coarse = backdrop.map(render_worker::coarse_view);
-+        let back_view = coarse.as_ref().unwrap_or(&view);
-+        let back = figcraft_render::render_view(&doc, page, back_view, &opts)?;
-+        let mut front = figcraft_render::Pixmap::new(view.width, view.height)?;
-+        figcraft_render::render_nodes_into(&doc, &[id], &view, &mut front);
-+        Some(Self {
-+            id,
-+            background: Surface::new(ctx, &doc, back_view.page_rect(), back),
-+            layer: Surface::new(ctx, &doc, area, front),
-+            base: doc,
-+            offset: (0.0, 0.0), drop_doc: None, uid, page,
-+        })
++        true
++    }
++
++    fn paint(&self, app: &FigApp, painter: &egui::Painter, offset: (f64, f64)) {
++        let (dx, dy) = offset;
++        match self {
++            Self::Scene { surface, .. } => {
++                if let Some(s) = surface { s.paint(app, painter, 0.0, 0.0); }
++            }
++            Self::Page { sharp, refill, .. } => {
++                if let Some(surface) = refill { surface.paint(app, painter, dx, dy); }
++                if let Some((view, tex)) = sharp {
++                    let top = app.to_screen(view.origin.0 + dx, view.origin.1 + dy);
++                    let zoom = app.session.ds().map_or(1.0, |ds| ds.view.zoom);
++                    let rect = presented_image_rect(top, view, zoom, painter.ctx().pixels_per_point(), false);
++                    painter.image(tex.id(), rect, Rect::from_min_max(Pos2::ZERO, pos2(1.0, 1.0)), Color32::WHITE);
++                }
++            }
++        }
 +    }
 +}
 +
++fn preview_view(area: Area, scale: f64, max_side: f64) -> Option<View> {
++    let scale = scale.min(max_side / area.width().max(area.height()));
++    if !(area.is_finite() && scale.is_finite() && scale > 0.0 && area.width() > 0.0 && area.height() > 0.0) {
++        return None;
++    }
++    Some(View {
++        origin: (area.x0, area.y0), scale,
++        width: (area.width() * scale).ceil() as u32,
++        height: (area.height() * scale).ceil() as u32,
++    })
++}
++
++impl Drag {
++    fn prepare(app: &FigApp, base: Arc<Document>, scale: f64,
++        background: CanvasBackground, worker: &Worker, matches: bool) -> Option<Self> {
++        let ds = app.session.ds().ok()?;
++        let fixed = background.color.filter(|color| color.a == 1.0 && background.dots.is_none())
++            .and_then(|_| ds.interaction.as_ref()?.moved_by)
++            .and_then(|_| stationary_bounds(&base, ds.page, &ds.selection, scale));
++        let image = if let Some(fixed) = fixed {
++            let sharp = if matches && !app.canvas.tex_coarse && app.canvas.tex_seq == worker.latest_sequence() {
++                app.canvas.tex_view.clone().zip(app.canvas.texture.clone())
++            } else { None };
++            DragImage::Page { fixed, sharp, refill: None }
++        } else {
++            DragImage::scene()
++        };
++        Some(Self { base, selection: ds.selection.clone(), image, offset: (0.0, 0.0), displayed: ds.doc.clone(), dropped: false, uid: ds.uid, page: ds.page })
++    }
++}
++
++/// A translated page snapshot is only valid for independently moving page roots.
++/// Bound stationary ink (including effects and their backdrop sampling reach) once per gesture.
++fn stationary_bounds(doc: &Document, page: NodeId, selected: &[NodeId], scale: f64) -> Option<Vec<Area>> {
++    if !selected.iter().all(|id| doc.node(*id).is_some_and(|n| n.parent == Some(page) && n.visible && !n.locked)) {
++        return None;
++    }
++    let moving: HashSet<_> = selected.iter().copied().collect();
++    let mut fixed = Vec::new();
++    let mut mask = false;
++    let reach = 2.0 / scale + doc.max_backdrop_radius() * 1.5;
++    for &id in &doc.node(page)?.children {
++        let node = doc.node(id)?;
++        if !node.visible { continue; }
++        mask |= node.is_mask;
++        if !moving.contains(&id) {
++            let ink = figcraft_render::paint_bounds(doc, id)?;
++            if !ink.is_finite() { return None; }
++            fixed.push(ink.inflate(reach, reach));
++        }
++    }
++    // A stationary mask can affect a selected sibling even outside the mask bounds.
++    (!mask || fixed.is_empty()).then_some(fixed)
++}
++
++/// A single preview can follow these layers only while every box makes the same translation.
++fn selection_offset(base: &Document, doc: &Document, selection: &[NodeId]) -> Option<(f64, f64)> {
++    let mut offset = None;
++    for &id in selection {
++        let before = base.world_bounds(id)?;
++        let after = doc.world_bounds(id)?;
++        let (dx, dy) = *offset.get_or_insert((after.x0 - before.x0, after.y0 - before.y0));
++        let shift = figcraft_geom::Vec2::new(dx, dy);
++        let expected = before + shift;
++        if (expected.origin() - after.origin()).hypot() > 1e-6 || (before.size() - after.size()).to_vec2().hypot() > 1e-6 {
++            return None;
++        }
++    }
++    offset
++}
++
 +impl Motion {
-+    pub(super) fn prepare(&mut self, app: &FigApp, ctx: &egui::Context, ppp: f32, dots: Option<Dots>, worker: &Worker) -> bool {
++    pub(super) fn prepare(&mut self, app: &FigApp, ctx: &egui::Context, ppp: f32, background: CanvasBackground, worker: &Worker) -> bool {
 +        let Ok(ds) = app.session.ds() else {
 +            *self = Self::default();
 +            return false;
 +        };
++        if self.paint_background != background {
++            *self = Self { paint_background: background, ..Default::default() };
++        }
 +        let center = (ds.view.cx, ds.view.cy);
 +        let now = ctx.input(|i| i.time);
 +        let previous = self.center.replace((center, now));
@@ -1054,40 +1239,46 @@ index 0000000..6d0b49a
 +            self.pan_until = now + 0.045;
 +        }
 +        let moved = ds.interaction.as_ref().and_then(|gesture| {
-+            let [id] = ds.selection.as_slice() else { return None };
 +            if gesture.label != "Move" || gesture.selection != ds.selection || Arc::ptr_eq(&gesture.doc, &ds.doc) {
 +                return None;
 +            }
-+            let before = gesture.doc.world_bounds(*id)?;
-+            let after = ds.doc.world_bounds(*id)?;
-+            if before.size() != after.size() {
-+                return None;
-+            }
-+            Some((gesture.doc.clone(), (after.x0 - before.x0, after.y0 - before.y0)))
++            let page_drag = self.drag.as_ref().is_some_and(|d| matches!(d.image, DragImage::Page { .. })
++                && Arc::ptr_eq(&d.base, &gesture.doc) && d.selection == ds.selection);
++            let offset = gesture.moved_by.filter(|_| page_drag)
++                .or_else(|| selection_offset(&gesture.doc, &ds.doc, &ds.selection))?;
++            Some((gesture.doc.clone(), offset))
 +        });
 +        let base = moved.as_ref().map_or(&ds.doc, |(base, _)| base);
 +        let scale = ds.view.zoom * f64::from(ppp);
-+        let matches = app.canvas.submitted.as_ref().is_some_and(|key| key.matches_motion(base, scale, dots));
++        let matches = app.canvas.submitted.as_ref().is_some_and(|key| key.matches_motion(base, scale, background));
 +        // Keep the last composited position visible while the final layout is
-+        // rendering. An edit, another gesture, or a page switch retires this overlay.
++        // rendering, including a new press before the next gesture has moved any pixels.
 +        if let Some(d) = &mut self.drag
-+            && moved.is_none() && ds.interaction.is_none() && d.uid == ds.uid && d.page == ds.page
-+            && ds.selection.as_slice() == [d.id] && !ds.view.outlines && !ds.view.outlines_selection
-+            && !ds.view.proof_srgb && ds.focused().is_none() && ds.view.pixel_preview_scale().is_none()
-+            && app.canvas.tex_of == Some((ds.uid, ds.page)) && !app.canvas.tex_coarse
-+            && app.canvas.tex_view.as_ref().is_some_and(|v| super::native_scale(v, scale))
-+            && d.drop_doc.as_ref().is_none_or(|doc| Arc::ptr_eq(doc, &ds.doc))
++            && moved.is_none() && d.uid == ds.uid && d.page == ds.page
++            && !ds.view.outlines && !ds.view.outlines_selection && !ds.view.proof_srgb
++            && ds.focused().is_none() && ds.view.pixel_preview_scale().is_none()
++            && app.canvas.tex_of == Some((ds.uid, ds.page))
 +        {
-+            if let (Some(before), Some(after)) = (d.base.world_bounds(d.id), ds.doc.world_bounds(d.id))
-+                && before.size() == after.size() && !Arc::ptr_eq(&d.base, &ds.doc)
-+            {
-+                d.offset = (after.x0 - before.x0, after.y0 - before.y0);
-+                d.drop_doc = Some(ds.doc.clone());
++            // The live host may acknowledge the same scene in a fresh Arc. A
++            // second press, including on a different layer, can also select
++            // something without changing the displayed document.
++            let same = Arc::ptr_eq(&d.displayed, &ds.doc) || (d.dropped && d.displayed == ds.doc);
++            let released = !d.dropped && ds.interaction.is_none() && ds.selection == d.selection
++                && !Arc::ptr_eq(&d.base, &ds.doc);
++            if same || released {
++                // A drop can reparent or lay out layers. Compose that actual
++                // document if it differs from the last preview.
++                if !same && d.displayed != ds.doc { d.image = DragImage::scene(); }
++                if !d.image.cover(app, ctx, &d.base, d.offset, background) {
++                    self.drag = None;
++                    return false;
++                }
++                d.displayed = ds.doc.clone();
++                d.dropped = true;
 +                return false;
 +            }
 +        }
-+        if (moved.is_none() && !matches)
-+            || app.canvas.tex_coarse
++        if (moved.is_none() && (!matches || app.canvas.tex_coarse))
 +            || app.canvas.tex_of != Some((ds.uid, ds.page))
 +            || ds.view.outlines
 +            || ds.view.outlines_selection
@@ -1099,15 +1290,21 @@ index 0000000..6d0b49a
 +            self.drag = None;
 +            return false;
 +        }
-+        if let (Some((base, offset)), [id]) = (moved, ds.selection.as_slice()) {
++        if let Some((base, offset)) = moved {
 +            self.tiles.clear();
-+            if !self.drag.as_ref().is_some_and(|d| Arc::ptr_eq(&d.base, &base) && d.id == *id) {
-+                let backdrop = (!matches || worker.in_flight()).then_some(app.canvas.tex_view.as_ref()).flatten();
-+                self.drag = Drag::prepare(ctx, base, *id, ds.uid, ds.page, scale, dots, backdrop);
++            if !self.drag.as_ref().is_some_and(|d| Arc::ptr_eq(&d.base, &base) && d.selection == ds.selection) {
++                self.drag = Drag::prepare(app, base, scale, background, worker, matches);
 +            }
 +            if let Some(d) = self.drag.as_mut() {
-+                d.offset = offset;
-+                return true;
++                if matches!(d.image, DragImage::Page { .. }) && ds.interaction.as_ref().is_none_or(|it| it.moved_by.is_none()) {
++                    d.image = DragImage::scene();
++                }
++                if d.image.cover(app, ctx, &d.base, offset, background) {
++                    d.offset = offset;
++                    d.displayed = ds.doc.clone();
++                    d.dropped = false;
++                    return true;
++                }
 +            }
 +        }
 +        self.drag = None;
@@ -1139,8 +1336,8 @@ index 0000000..6d0b49a
 +                    continue;
 +                }
 +                let tile = View { origin: (left, top), scale: scale / 4.0, width: 96, height: 96 };
-+                if let Some(pix) = figcraft_render::render_view(&ds.doc, ds.page, &tile, &Options { lod: true, dots, ..Default::default() }) {
-+                    self.tiles.push(Surface::new(ctx, &ds.doc, area, pix));
++                if let Some(pix) = figcraft_render::render_view(&ds.doc, ds.page, &tile, &Options { lod: true, background: background.color, dots: background.dots, ..Default::default() }) {
++                    self.tiles.push(Surface::new(ctx, &ds.doc, area, &pix));
 +                    ctx.request_repaint();
 +                }
 +                return true;
@@ -1149,8 +1346,17 @@ index 0000000..6d0b49a
 +        true
 +    }
 +
++    /// The gesture must retain its original pixels when a worker reply replaces the canvas.
++    pub(super) fn holds_texture(&self, texture: &egui::TextureHandle) -> bool {
++        matches!(self.drag.as_ref().map(|d| &d.image), Some(DragImage::Page { sharp: Some((_, t)), .. }) if t.id() == texture.id())
++    }
++
++    pub(super) fn paints_page(&self) -> bool {
++        self.drag.is_some()
++    }
++
 +    pub(super) fn dropping(&self) -> bool {
-+        self.drag.as_ref().is_some_and(|d| d.drop_doc.is_some())
++        self.drag.as_ref().is_some_and(|d| d.dropped)
 +    }
 +
 +    pub(super) fn finish_drop(&mut self) {
@@ -1165,8 +1371,7 @@ index 0000000..6d0b49a
 +
 +    pub(super) fn above(&self, app: &FigApp, painter: &egui::Painter) {
 +        if let Some(d) = &self.drag {
-+            d.background.paint(app, painter, 0.0, 0.0);
-+            d.layer.paint(app, painter, d.offset.0, d.offset.1);
++            d.image.paint(app, painter, d.offset);
 +        }
 +    }
 +}
@@ -1271,10 +1476,10 @@ index 0000000..37421ab
 +}
 diff --git a/crates/ui-egui/src/canvas/pan_worker.rs b/crates/ui-egui/src/canvas/pan_worker.rs
 new file mode 100644
-index 0000000..e562020
+index 0000000..d8eee74
 --- /dev/null
 +++ b/crates/ui-egui/src/canvas/pan_worker.rs
-@@ -0,0 +1,264 @@
+@@ -0,0 +1,265 @@
 +//! Full-resolution pan refills on a browser worker. The mirror is an immutable document
 +//! revision, including unsaved edits. Small batches let input run during its first transfer.
 +use super::render_worker::{Done, Job};
@@ -1309,6 +1514,7 @@ index 0000000..e562020
 +// modes (including user-installed fonts) use the renderer holding their local state.
 +#[derive(Serialize, Deserialize)]
 +struct Region {
++    background: Option<figcraft_color::Color>,
 +    page: NodeId,
 +    origin: (f64, f64),
 +    scale: f64,
@@ -1361,7 +1567,7 @@ index 0000000..e562020
 +        let view = View { origin: r.origin, scale: r.scale, width: r.width, height: r.height };
 +        // The worker owns its thread: draw a full frame in one pass and keep it so
 +        // the next pan can reuse overlap on the same snapped pixel grid.
-+        let opts = Options { lod: true, magnified_image_pixels: true, ..Default::default() };
++        let opts = Options { background: r.background, lod: true, magnified_image_pixels: true, ..Default::default() };
 +        let (_, pix, work) = self.retained.render(&self.doc, r.page, &view, &opts).ok_or("invalid render area")?;
 +        self.painted_pixels = match work {
 +            Work::Full => None,
@@ -1461,7 +1667,7 @@ index 0000000..e562020
 +            && job.skip.is_empty()
 +            && job.solo.is_none()
 +            && !job.proof
-+            && job.dots.is_none()
++            && job.background.dots.is_none()
 +            && figcraft_text::layout_generation() == 0
 +    }
 +
@@ -1509,7 +1715,7 @@ index 0000000..e562020
 +            return Ok(None);
 +        }
 +        let v = &job.view;
-+        let region = Region { page: job.page, origin: v.origin, scale: v.scale, width: v.width, height: v.height };
++        let region = Region { background: job.background.color, page: job.page, origin: v.origin, scale: v.scale, width: v.width, height: v.height };
 +        let params = serde_json::to_string(&region).map_err(|e| JsValue::from_str(&e.to_string()))?;
 +        let result = self.client.as_ref().unwrap().poll((seq << 1) | u64::from(backdrop), &params)?;
 +        if result.is_null() || result.is_undefined() {
@@ -1540,30 +1746,38 @@ index 0000000..e562020
 +    }
 +}
 diff --git a/crates/ui-egui/src/canvas/render.rs b/crates/ui-egui/src/canvas/render.rs
-index c6c4702..f96c53f 100644
+index c6c4702..b6f5cee 100644
 --- a/crates/ui-egui/src/canvas/render.rs
 +++ b/crates/ui-egui/src/canvas/render.rs
-@@ -18,6 +18,20 @@ pub(super) struct JobKey {
-     dots: Option<figcraft_render::Dots>,
- }
+@@ -1,4 +1,4 @@
+-use super::{Arc, CanvasState, Done, FigApp, Job, NodeId, Worker};
++use super::{Arc, CanvasBackground, CanvasState, Done, FigApp, Job, NodeId, Worker};
  
+ #[derive(Clone, PartialEq)]
+ pub(super) struct JobKey {
+@@ -15,7 +15,21 @@ pub(super) struct JobKey {
+     /// Text lays out anew when fonts arrive (system fonts load in the background).
+     fonts: u64,
+     proof: bool,
+-    dots: Option<figcraft_render::Dots>,
++    background: CanvasBackground,
++}
++
 +#[cfg(target_arch = "wasm32")]
 +impl JobKey {
-+    pub(super) fn matches_motion(&self, doc: &Arc<figcraft_doc::Document>, scale: f64, dots: Option<figcraft_render::Dots>) -> bool {
++    pub(super) fn matches_motion(&self, doc: &Arc<figcraft_doc::Document>, scale: f64, background: CanvasBackground) -> bool {
 +        self.doc == Arc::as_ptr(doc) as usize
 +            && self.scale == (scale * 10000.0) as i64
-+            && self.dots == dots
++            && self.background == background
 +            && self.fonts == figcraft_text::layout_generation()
 +            && !self.outline
 +            && self.outlined.is_empty()
 +            && self.solo.is_none()
 +            && !self.proof
 +    }
-+}
-+
+ }
+ 
  /// Whether a finished render goes on screen: an image of the file and page shown (`shown`), and
- /// not a coarse preview over a refined image of the same or a newer request, or one that already
- /// shows the whole view asked for at its zoom (the same zoom elsewhere on the page is no such
 @@ -46,7 +60,15 @@ fn covers(outer: &figcraft_render::View, inner: &figcraft_render::View) -> bool
      o.x0 <= i.x0 + eps && o.y0 <= i.y0 + eps && o.x1 >= i.x1 - eps && o.y1 >= i.y1 - eps
  }
@@ -1574,7 +1788,7 @@ index c6c4702..f96c53f 100644
 +    worker: &mut Worker,
 +    ppp: f32,
 +    max_texture_side: u32,
-+    dots: Option<figcraft_render::Dots>,
++    background: CanvasBackground,
 +    lead: (f64, f64),
 +    mixed: bool,
 +) {
@@ -1596,7 +1810,13 @@ index c6c4702..f96c53f 100644
      let size = (visible_w.saturating_add(margin * 2).min(max_texture_side), visible_h.saturating_add(margin * 2).min(max_texture_side));
      let key = JobKey {
          doc: Arc::as_ptr(&doc) as usize,
-@@ -90,8 +116,8 @@ pub(super) fn request_render(app: &mut FigApp, worker: &mut Worker, ppp: f32, ma
+@@ -85,13 +111,13 @@ pub(super) fn request_render(app: &mut FigApp, worker: &mut Worker, ppp: f32, ma
+         solo: ds.focused(),
+         fonts: figcraft_text::layout_generation(),
+         proof,
+-        dots,
++        background,
+     };
      if let Some(previous) = &app.canvas.submitted {
          let previous_origin = (previous.origin.0 as f64 / 1000.0, previous.origin.1 as f64 / 1000.0);
          let same_content = JobKey { origin: previous.origin, size: previous.size, ..key.clone() } == *previous;
@@ -1607,7 +1827,14 @@ index c6c4702..f96c53f 100644
              return;
          }
      }
-@@ -114,8 +140,43 @@ pub(super) fn request_render(app: &mut FigApp, worker: &mut Worker, ppp: f32, ma
+@@ -108,14 +134,49 @@ pub(super) fn request_render(app: &mut FigApp, worker: &mut Worker, ppp: f32, ma
+         skip: vec![],
+         solo: key.solo,
+         proof,
+-        dots,
++        background,
+         uid: ds.uid,
+         zoom_preview: ds.view.pixel_preview_scale().is_none(),
          at: web_time::Instant::now(),
      };
      app.canvas.want_view = Some(job.view.clone());
@@ -1666,11 +1893,59 @@ index c6c4702..f96c53f 100644
      view_origin.0 >= buffer_origin.0 + guard_x
          && view_origin.1 >= buffer_origin.1 + guard_y
          && view_origin.0 + f64::from(view_size.0) / scale <= buffer_origin.0 + f64::from(buffer_size.0) / scale - guard_x
+@@ -164,3 +228,24 @@ fn overscan_stays_within_texture_and_pixel_budget() {
+         assert!(rendered * 5 <= visible * 8); // At most 1.6× the visible pixels.
+     }
+ }
++
++#[test]
++fn canvas_follows_the_theme_without_editing_the_page() {
++    use crate::layers_drag_tests::Ui;
++    use figcraft_color::Color;
++    use figcraft_engine::Session;
++    use serde_json::json;
++
++    let mut ui = Ui::new(Session::new());
++    for authored in [Color::DEFAULT_PAGE, Color::DARK_PAGE, Color::WHITE] {
++        ui.app.run("page.setBackground", json!({"color": authored.to_css_hex()}));
++        let doc = ui.app.session.ds().unwrap().doc.clone();
++        for (command, theme) in [("view.themeLight", Color::DEFAULT_PAGE), ("view.themeDark", Color::DARK_PAGE)] {
++            ui.app.run(command, json!({}));
++            ui.frame(vec![]);
++            let expected = if authored == Color::WHITE { authored } else { theme };
++            assert_eq!(ui.app.canvas.submitted.as_ref().unwrap().background.color, Some(expected));
++            assert!(Arc::ptr_eq(&doc, &ui.app.session.ds().unwrap().doc));
++        }
++    }
++}
 diff --git a/crates/ui-egui/src/canvas/render_worker.rs b/crates/ui-egui/src/canvas/render_worker.rs
-index 44a4788..e163caf 100644
+index 44a4788..6a0e94e 100644
 --- a/crates/ui-egui/src/canvas/render_worker.rs
 +++ b/crates/ui-egui/src/canvas/render_worker.rs
-@@ -94,11 +94,14 @@ pub struct Done {
+@@ -48,6 +48,12 @@ const MIN_BAND_ROWS: u32 = 64;
+ /// the overlap and of the per-band work).
+ const MAX_BANDS: u32 = 8;
+ 
++#[derive(Clone, Copy, Default, PartialEq)]
++pub struct CanvasBackground {
++    pub color: Option<figcraft_color::Color>,
++    pub dots: Option<figcraft_render::Dots>,
++}
++
+ #[derive(Clone)]
+ pub struct Job {
+     pub doc: Arc<Document>,
+@@ -63,8 +69,7 @@ pub struct Job {
+     pub solo: Option<NodeId>,
+     /// Soft-proof sRGB: stripe the colours sRGB can't show.
+     pub proof: bool,
+-    /// A board's dot grid under the layers.
+-    pub dots: Option<figcraft_render::Dots>,
++    pub background: CanvasBackground,
+     /// The document's [`figcraft_engine::DocState::uid`]: images of other files are never shown.
+     pub uid: u64,
+     /// A coarse preview may come first when the zoom changes (not in pixel preview, whose pixels
+@@ -94,11 +99,14 @@ pub struct Done {
  
  /// A render of a document in `profile` as a texture image for the screen (sRGB).
  pub fn screen_image(pix: &Pixmap, profile: ColorProfile) -> egui::ColorImage {
@@ -1688,7 +1963,17 @@ index 44a4788..e163caf 100644
      profile.conversion_to(ColorProfile::Srgb).apply_pixels(&mut data);
      egui::ColorImage::from_rgba_premultiplied(size, &data)
  }
-@@ -175,15 +178,22 @@ struct Stepping {
+@@ -124,7 +132,8 @@ fn options(job: &Job) -> figcraft_render::Options {
+         solo: job.solo,
+         lod: true,
+         magnified_image_pixels: true,
+-        dots: job.dots,
++        background: job.background.color,
++        dots: job.background.dots,
+         ..Default::default()
+     }
+ }
+@@ -175,22 +184,29 @@ struct Stepping {
      fonts: u64,
      steps: Box<Steps>,
      spent: f64,
@@ -1713,7 +1998,15 @@ index 44a4788..e163caf 100644
          && a.outline == b.outline
          && a.outline_extras == b.outline_extras
          && a.outlined == b.outlined
-@@ -232,6 +242,11 @@ impl Renders {
+         && a.skip == b.skip
+         && a.solo == b.solo
+         && a.proof == b.proof
+-        && a.dots == b.dots
++        && a.background == b.background
+ }
+ 
+ /// Whether a render drawn for `a` (with fonts of generation `fonts`) is `b`'s image as it is:
+@@ -232,6 +248,11 @@ impl Renders {
          self.last.is_none_or(|(uid, page, scale)| uid != job.uid || page != job.page || scale.to_bits() != job.view.scale.to_bits())
      }
  
@@ -1725,7 +2018,7 @@ index 44a4788..e163caf 100644
      /// Whether `job` gets a preview first: it renders from scratch and those have been slow on a
      /// page already drawn (the first render has no measure).
      fn wants_preview(&self, job: &Job) -> bool {
-@@ -273,8 +288,9 @@ impl Renders {
+@@ -273,8 +294,9 @@ impl Renders {
      /// band over several calls, the kept image (re-projected) or the preview showing meanwhile.
      pub fn refine_for(&mut self, job: &Job, budget_ms: f64) -> Refined {
          let t0 = Instant::now();
@@ -1736,7 +2029,7 @@ index 44a4788..e163caf 100644
          {
              // Dropped for a render of the new view. What its bands took is at least what a full
              // render takes: enough for the next zoom to get its preview and its wait.
-@@ -282,7 +298,7 @@ impl Renders {
+@@ -282,7 +304,7 @@ impl Renders {
              self.steps = None;
          }
          if self.steps.is_none()
@@ -1745,7 +2038,7 @@ index 44a4788..e163caf 100644
          {
              return r;
          }
-@@ -302,19 +318,22 @@ impl Renders {
+@@ -302,19 +324,22 @@ impl Renders {
          match stepped {
              Ok(false) => Refined::More,
              Ok(true) => {
@@ -1772,7 +2065,7 @@ index 44a4788..e163caf 100644
              }
              Err(_) => {
                  self.steps = None;
-@@ -327,9 +346,15 @@ impl Renders {
+@@ -327,9 +352,15 @@ impl Renders {
      /// Start `job` on the kept image: done when it is reused or patched, `None` when a full render
      /// is now drawn in steps. `drawn` is the kept image just drawn in steps: what a reuse shows,
      /// else shown while it is drawn again.
@@ -1790,7 +2083,7 @@ index 44a4788..e163caf 100644
          let begun =
              std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| match self.full.begin(&job.doc, job.page, &job.view, &options(job), rows) {
                  Some(Begun::Done(view, pix, work)) => Err(Box::new(match drawn.take() {
-@@ -343,7 +368,7 @@ impl Renders {
+@@ -343,7 +374,7 @@ impl Renders {
              Ok(Ok(steps)) => {
                  // A pan or an edit at this zoom builds on this render: no preview for it.
                  self.last = Some((job.uid, job.page, job.view.scale));
@@ -1799,7 +2092,7 @@ index 44a4788..e163caf 100644
                  drawn.map(Refined::Shown)
              }
              Ok(Err(d)) => Some(Refined::Done(self.finished(job, *d))),
-@@ -382,6 +407,58 @@ fn answering(d: Done, seq: u64) -> Done {
+@@ -382,6 +413,58 @@ fn answering(d: Done, seq: u64) -> Done {
      Done { seq, ..d }
  }
  
@@ -1858,7 +2151,7 @@ index 44a4788..e163caf 100644
  /// Of two finished renders, the one to show: the newer request's, and of one request's the refined
  /// image (the watchdog's preview can arrive after it).
  pub fn better(a: Option<Done>, b: Done) -> Done {
-@@ -551,6 +628,21 @@ pub struct Inline {
+@@ -551,6 +634,21 @@ pub struct Inline {
      /// The wait for the pending job's preview.
      wait: std::time::Duration,
      renders: Renders,
@@ -1880,7 +2173,7 @@ index 44a4788..e163caf 100644
  }
  
  #[cfg(target_arch = "wasm32")]
-@@ -572,6 +664,20 @@ impl Inline {
+@@ -572,6 +670,20 @@ impl Inline {
              settle,
              wait: settle,
              renders: Renders::default(),
@@ -1901,7 +2194,7 @@ index 44a4788..e163caf 100644
          }
      }
      /// Previewing when renders from scratch take at least `ms` (tests: 0, whatever the machine).
-@@ -581,20 +687,188 @@ impl Inline {
+@@ -581,20 +693,188 @@ impl Inline {
          self
      }
      pub fn submit(&mut self, job: Job) {
@@ -2090,7 +2383,7 @@ index 44a4788..e163caf 100644
          if !self.previewed {
              self.previewed = true;
              if let Some(d) = self.pending.as_ref().and_then(|job| self.renders.preview(job)) {
-@@ -614,12 +888,22 @@ impl Inline {
+@@ -614,12 +894,22 @@ impl Inline {
              }
          }
          let job = self.pending.as_ref()?;
@@ -2477,9 +2770,18 @@ index 5b196a4..1a1910b 100644
 +    }
 +}
 diff --git a/crates/ui-egui/src/canvas/zoom_preview_tests.rs b/crates/ui-egui/src/canvas/zoom_preview_tests.rs
-index bb36c0a..a99fa20 100644
+index bb36c0a..3c3445c 100644
 --- a/crates/ui-egui/src/canvas/zoom_preview_tests.rs
 +++ b/crates/ui-egui/src/canvas/zoom_preview_tests.rs
+@@ -84,7 +84,7 @@ fn job(doc: &Arc<Document>, page: NodeId, uid: u64, view: View) -> Job {
+         skip: vec![],
+         solo: None,
+         proof: false,
+-        dots: None,
++        background: Default::default(),
+         uid,
+         zoom_preview: true,
+         at: Instant::now(),
 @@ -701,3 +701,71 @@ fn a_render_dropped_while_drawing_leaves_its_time_as_the_measure() {
      assert!(matches!(r.refine_for(&at(1.0), 0.0), Refined::More));
      assert!(r.preview(&at(2.0)).is_some(), "the zoom gets a preview by the dropped render's measure");
@@ -2552,3 +2854,29 @@ index bb36c0a..a99fa20 100644
 +    next.page = NodeId(next.page.0 + 1);
 +    assert!(!super::render_worker::same_zoom_frame(&original, &next));
 +}
+diff --git a/crates/ui-egui/src/canvas_fixes_tests.rs b/crates/ui-egui/src/canvas_fixes_tests.rs
+index cdb1949..9f217c6 100644
+--- a/crates/ui-egui/src/canvas_fixes_tests.rs
++++ b/crates/ui-egui/src/canvas_fixes_tests.rs
+@@ -86,7 +86,7 @@ fn big_job(doc: &Arc<figcraft_doc::Document>, page: figcraft_doc::NodeId, scale:
+         skip: vec![],
+         solo: None,
+         proof: false,
+-        dots: None,
++        background: Default::default(),
+         uid: 0,
+         zoom_preview: false,
+         at: web_time::Instant::now(),
+diff --git a/crates/ui-egui/src/idle_tests.rs b/crates/ui-egui/src/idle_tests.rs
+index ad547b7..c09fa6b 100644
+--- a/crates/ui-egui/src/idle_tests.rs
++++ b/crates/ui-egui/src/idle_tests.rs
+@@ -236,7 +236,7 @@ fn a_finished_background_render_wakes_the_ui() {
+         skip: vec![],
+         solo: None,
+         proof: false,
+-        dots: None,
++        background: Default::default(),
+         uid: 0,
+         zoom_preview: false,
+         at: web_time::Instant::now(),

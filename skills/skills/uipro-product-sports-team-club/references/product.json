@@ -8,7 +8,8 @@
     "Landing Page Pattern": "Hero-Centric Design + Feature-Rich",
     "Dashboard Style (if applicable)": "Performance Analytics",
     "Color Palette Focus": "Team colors + Energetic accents",
-    "Key Considerations": "Schedule. Roster. News. Tickets. Merchandise. Fan engagement. Action imagery."
+    "Key Considerations": "Schedule. Roster. News. Tickets. Merchandise. Fan engagement. Action imagery.",
+    "rtl_level": "partial"
   },
   "palette": {
     "No": "75",

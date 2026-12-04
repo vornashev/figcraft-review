@@ -8,7 +8,8 @@
     "Landing Page Pattern": "Feature-Rich Showcase",
     "Dashboard Style (if applicable)": "N/A - Progress focused",
     "Color Palette Focus": "Coin gold + upgrade blue + prestige purple + progress green",
-    "Key Considerations": "Offline progress calculation. Satisfying number animations. Upgrade tree clarity. Prestige system. Optional ads."
+    "Key Considerations": "Offline progress calculation. Satisfying number animations. Upgrade tree clarity. Prestige system. Optional ads.",
+    "rtl_level": "full"
   },
   "palette": {
     "No": "123",

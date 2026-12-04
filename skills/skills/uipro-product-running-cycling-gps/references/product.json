@@ -8,7 +8,8 @@
     "Landing Page Pattern": "Feature-Rich Showcase + Social Proof",
     "Dashboard Style (if applicable)": "Performance Analytics",
     "Color Palette Focus": "Energetic orange + map accent + pace zones (green/yellow/red)",
-    "Key Considerations": "Live GPS tracking. Route map. Auto-pause detection. Segment leaderboards. Training zones. Social feed. Garmin sync."
+    "Key Considerations": "Live GPS tracking. Route map. Auto-pause detection. Segment leaderboards. Training zones. Social feed. Garmin sync.",
+    "rtl_level": "caveats"
   },
   "palette": {
     "No": "140",

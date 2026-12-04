@@ -8,7 +8,8 @@
     "Landing Page Pattern": "Minimal & Direct + Social Proof",
     "Dashboard Style (if applicable)": "N/A - Player focused",
     "Color Palette Focus": "Calming dark + ambient texture visual + subtle sound wave + sleep blue",
-    "Key Considerations": "Sound mixer with multiple simultaneous layers. Sleep timer with fade. Custom soundscapes. Offline. Background audio."
+    "Key Considerations": "Sound mixer with multiple simultaneous layers. Sleep timer with fade. Custom soundscapes. Offline. Background audio.",
+    "rtl_level": "full"
   },
   "palette": {
     "No": "160",

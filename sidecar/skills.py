@@ -27,7 +27,7 @@ from texts import register, tr
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 GROUPS = ("base", "style", "system", "library", "platform", "quality", "task", "other")
-EXCLUSIVE = {"system"}  # design systems are exclusive; themes can be combined
+EXCLUSIVE = {"base", "system"}  # base workflows (e.g. slides vs product UI) and design systems are exclusive; themes combine
 MODES = ("always", "auto", "manual")
 LEVELS = ("always", "chat", "message", "auto")
 MAX_BODY = 20000
@@ -142,6 +142,9 @@ def read_skill(folder, source):
     images = references(out)["images"]
     if images:
         out["thumbnail"] = images[0]["url"]
+        dark = next((i for i in images if "dark" in i["file"].lower() or "тёмн" in i["label"].lower()), None)
+        if dark and dark["url"] != out["thumbnail"]:
+            out["thumbnailDark"] = dark["url"]
     return out
 
 

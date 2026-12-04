@@ -5,20 +5,20 @@ Object.defineProperty(exports, "__esModule", {
 function _export(target, all) {
     for(var name in all)Object.defineProperty(target, name, {
         enumerable: true,
-        get: all[name]
+        get: Object.getOwnPropertyDescriptor(all, name).get
     });
 }
 _export(exports, {
-    createDarkTheme: function() {
+    get createDarkTheme () {
         return _createDarkTheme.createDarkTheme;
     },
-    createHighContrastTheme: function() {
+    get createHighContrastTheme () {
         return _createHighContrastTheme.createHighContrastTheme;
     },
-    createLightTheme: function() {
+    get createLightTheme () {
         return _createLightTheme.createLightTheme;
     },
-    createTeamsDarkTheme: function() {
+    get createTeamsDarkTheme () {
         return _createTeamsDarkTheme.createTeamsDarkTheme;
     }
 });

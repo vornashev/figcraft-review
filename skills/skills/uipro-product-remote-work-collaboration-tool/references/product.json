@@ -8,7 +8,8 @@
     "Landing Page Pattern": "Feature-Rich Showcase",
     "Dashboard Style (if applicable)": "Drill-Down Analytics",
     "Color Palette Focus": "Calm Blue + Neutral grey",
-    "Key Considerations": "Real-time collaboration. Status indicators. Video integration. Notification management."
+    "Key Considerations": "Real-time collaboration. Status indicators. Video integration. Notification management.",
+    "rtl_level": "partial"
   },
   "palette": {
     "No": "21",

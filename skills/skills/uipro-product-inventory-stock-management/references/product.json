@@ -8,7 +8,8 @@
     "Landing Page Pattern": "Feature-Rich Showcase",
     "Dashboard Style (if applicable)": "Real-Time Monitoring + Data-Dense",
     "Color Palette Focus": "Functional neutral + status traffic-light (green/amber/red) + scanner accent",
-    "Key Considerations": "Product list/grid with thumbnails. Barcode/QR scanner. Stock level badges. Low-stock alert banner. Category/location filter. Batch edit. Reorder trigger. Audit log."
+    "Key Considerations": "Product list/grid with thumbnails. Barcode/QR scanner. Stock level badges. Low-stock alert banner. Category/location filter. Batch edit. Reorder trigger. Audit log.",
+    "rtl_level": "partial"
   },
   "palette": {
     "No": "102",

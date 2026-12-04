@@ -8,7 +8,8 @@
     "Landing Page Pattern": "Conversion-Optimized",
     "Dashboard Style (if applicable)": "Drill-Down Analytics + Map",
     "Color Palette Focus": "Location markers + Trust colors",
-    "Key Considerations": "Map integration. Service categories. Provider profiles. Booking system. Reviews."
+    "Key Considerations": "Map integration. Service categories. Provider profiles. Booking system. Reviews.",
+    "rtl_level": "full"
   },
   "palette": {
     "No": "31",

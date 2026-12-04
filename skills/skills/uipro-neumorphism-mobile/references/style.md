@@ -103,3 +103,7 @@ neumorphism
 ## Preferred Mode
 
 auto
+
+## rtl_level
+
+full

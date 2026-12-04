@@ -8,7 +8,8 @@
     "Landing Page Pattern": "Storytelling-Driven + Social Proof",
     "Dashboard Style (if applicable)": "N/A - Plant collection focused",
     "Color Palette Focus": "Nature greens + earth brown + sunny yellow reminder + water blue",
-    "Key Considerations": "Plant database with care guides. Watering reminders. Growth photo timeline. AI health diagnosis. Collection sharing."
+    "Key Considerations": "Plant database with care guides. Watering reminders. Growth photo timeline. AI health diagnosis. Collection sharing.",
+    "rtl_level": "full"
   },
   "palette": {
     "No": "134",

@@ -8,7 +8,8 @@
     "Landing Page Pattern": "Hero-Centric Design + Feature-Rich",
     "Dashboard Style (if applicable)": "Event Analytics",
     "Color Palette Focus": "Event theme colors + Excitement accents",
-    "Key Considerations": "Event showcase. Registration. Agenda. Speakers. Sponsors. Ticket sales. Countdown timer."
+    "Key Considerations": "Event showcase. Registration. Agenda. Speakers. Sponsors. Ticket sales. Countdown timer.",
+    "rtl_level": "partial"
   },
   "palette": {
     "No": "70",

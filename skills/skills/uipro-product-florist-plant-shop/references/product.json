@@ -8,7 +8,8 @@
     "Landing Page Pattern": "Hero-Centric Design + Conversion",
     "Dashboard Style (if applicable)": "E-commerce Analytics",
     "Color Palette Focus": "Natural Green + Floral pinks/purples + Earth tones",
-    "Key Considerations": "Product catalog. Occasion categories. Delivery scheduling. Care guides. Seasonal collections. Beautiful imagery."
+    "Key Considerations": "Product catalog. Occasion categories. Delivery scheduling. Care guides. Seasonal collections. Beautiful imagery.",
+    "rtl_level": "full"
   },
   "palette": {
     "No": "62",

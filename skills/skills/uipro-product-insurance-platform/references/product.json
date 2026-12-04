@@ -8,7 +8,8 @@
     "Landing Page Pattern": "Conversion-Optimized + Trust",
     "Dashboard Style (if applicable)": "Claims Analytics Dashboard",
     "Color Palette Focus": "Trust Blue (#0066CC) + Green (security) + Neutral",
-    "Key Considerations": "Quote calculator. Policy comparison. Claims process. Trust signals. Clear pricing. Security badges."
+    "Key Considerations": "Quote calculator. Policy comparison. Claims process. Trust signals. Clear pricing. Security badges.",
+    "rtl_level": "full"
   },
   "palette": {
     "No": "41",

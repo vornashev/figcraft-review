@@ -103,3 +103,7 @@ neubrutalism
 ## Preferred Mode
 
 auto
+
+## rtl_level
+
+full

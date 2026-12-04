@@ -25,7 +25,7 @@ When this skill is selected for a chat, apply it to subsequent turns; when attac
 - [Token snapshot](references/tokens.json): exact native names and resolved light/dark values; use it when creating or binding variables.
 - [Visual previews](references.json): open the matching light or dark image to understand the component finish. Images are locally rendered specimens, not upstream screenshots or finished screen templates.
 
-Use Material UI components and the configured theme together. The bundled theme is createTheme from @mui/material 9.5.0; keep the installed project version when it differs. Material UI is not the Google Material 3 kit.
+Use Material UI components and the configured theme together. The bundled theme is createTheme from @mui/material 9.6.0; keep the installed project version when it differs. Material UI is not the Google Material 3 kit.
 
 ## Apply in FigCraft
 

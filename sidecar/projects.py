@@ -163,3 +163,43 @@ def folder_path(value):
     if not os.path.isabs(path) or (os.path.exists(path) and not os.path.isdir(path)):
         raise ValueError(tr("Укажите полный путь к папке проектов"))
     return os.path.realpath(path)
+
+
+_RESERVED = {"CON", "PRN", "AUX", "NUL", *(f"COM{i}" for i in range(10)), *(f"LPT{i}" for i in range(10))}
+
+
+def safe_filename(name):
+    """Validate and normalize a project rename into a clean `<stem>.figcraft` filename."""
+    raw = str(name or "").strip()
+    if raw.lower().endswith(".figcraft"):
+        raw = raw[:-9].strip()
+    if not raw or "/" in raw or "\\" in raw or raw in (".", "..") or any(ord(c) < 32 for c in raw):
+        raise ValueError(tr("Укажите корректное имя проекта"))
+    stem = re.sub(r'[<>:"|?*]+', " ", raw)
+    stem = " ".join(stem.split())[:120].rstrip(". ")
+    if not stem or stem.upper() in _RESERVED:
+        raise ValueError(tr("Укажите корректное имя проекта"))
+    return stem + ".figcraft"
+
+
+def duplicate_file(src_path, data=None):
+    """Create a unique sibling copy `<stem> (копия).figcraft` next to `src_path`."""
+    src = Path(src_path)
+    stem = src.stem
+    payload = data if data is not None else src.read_bytes()
+    number = 1
+    while True:
+        suffix = tr("копия") if number == 1 else f"{tr('копия')} {number}"
+        dest = src.parent / f"{stem} ({suffix}).figcraft"
+        try:
+            stream = dest.open("xb")
+        except FileExistsError:
+            number += 1
+            continue
+        try:
+            with stream:
+                stream.write(payload)
+        except OSError:
+            dest.unlink(missing_ok=True)
+            raise
+        return str(dest.resolve())

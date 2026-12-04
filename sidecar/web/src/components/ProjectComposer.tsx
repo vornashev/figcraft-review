@@ -1,6 +1,6 @@
 // A dashboard draft survives a reload, including the id of a submitted creation.
-import {useEffect, useLayoutEffect, useRef, useState} from "react";
-import {api, uploadFile, type Agent, type Effort, type Settings} from "../api";
+import {useEffect, useLayoutEffect, useMemo, useRef, useState} from "react";
+import {api, uploadFile, type Agent, type Effort, type Settings, type Skill} from "../api";
 import {closeMenu, modelForSend} from "../actions";
 import {get, set, useApp} from "../store";
 import {Menus} from "./Menus";
@@ -8,7 +8,7 @@ import {PromptToolbar, usePromptSend} from "./PromptToolbar";
 import {t} from "../i18n";
 import {resolveModelForEffort, visibleModelGroups} from "../lib/models";
 import {imageUrl} from "../lib/format";
-import {Icon, LoadingStatus} from "./bits";
+import {Icon, LoadingStatus, Swatches} from "./bits";
 
 const formats = [
   ["Лендинг", "web"], ["Мобильное приложение", "phone"], ["Веб-приложение", "panels"],
@@ -16,21 +16,57 @@ const formats = [
 ] as const;
 type Format = typeof formats[number][0] | "";
 type Reference = {path: string; title: string};
-type Draft = {brief: string; format: Format; reference?: Reference; choice: string; requestId: string};
+type Draft = {brief: string; format: Format; style: string; draft: boolean; reference?: Reference; choice: string; requestId: string};
 const draftKey = "figcraft.review.newProject";
-const blank = (): Draft => ({brief: "", format: "", choice: "", requestId: crypto.randomUUID().replaceAll("-", "")});
-function restore(): Draft {
-  try { return JSON.parse(sessionStorage.getItem(draftKey) || "null") || blank(); }
-  catch { return blank(); }
+const blank = (): Draft => ({brief: "", format: "", style: "", draft: false, choice: "", requestId: crypto.randomUUID().replaceAll("-", "")});
+
+export function restoreProjectDraftStyle(): string {
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(draftKey) || "null");
+    return saved ? String(saved.style || "") : "";
+  } catch { return ""; }
 }
 
-export function ProjectComposer() {
-  const [draft, setDraft] = useState<Draft>(restore);
-  const s = useApp(s => [s.S.settings, s.menu]);
+export function writeProjectDraftStyle(style: string): void {
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(draftKey) || "null");
+    const next = saved ? {...blank(), ...saved, style, requestId: blank().requestId} : {...blank(), style};
+    sessionStorage.setItem(draftKey, JSON.stringify(next));
+  } catch { /* Private browsing. */ }
+}
+
+function restore(): Draft {
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(draftKey) || "null");
+    return saved ? {...blank(), ...saved, style: String(saved.style || ""), draft: Boolean(saved.draft)} : blank();
+  } catch { return blank(); }
+}
+
+export function ProjectComposer({
+  styles,
+  styleOpen,
+  selectedStyle,
+  onToggleStyles,
+  onSelectedStyleChange,
+}: {
+  styles: Skill[];
+  styleOpen: boolean;
+  selectedStyle: string;
+  onToggleStyles: () => void;
+  onSelectedStyleChange: (name: string) => void;
+}) {
+  const [draft, setDraft] = useState<Draft>(() => ({...restore(), style: selectedStyle || restore().style}));
+  const s = useApp(s => [s.S.settings, s.S.agents, s.menu]);
   const [ready, setReady] = useState(false);
   const initialChoice = useRef(draft.choice);
   const [error, setError] = useState(""), [busy, setBusy] = useState(false), [uploading, setUploading] = useState(false);
   const lock = useRef(false), input = useRef<HTMLInputElement>(null), field = useRef<HTMLTextAreaElement>(null);
+
+  // Keep draft.style synchronized when picked/cleared from the full-width StyleGallery.
+  useEffect(() => {
+    setDraft(current => current.style === selectedStyle ? current : {...current, style: selectedStyle, requestId: blank().requestId});
+  }, [selectedStyle]);
+
   useEffect(() => {
     let active = true;
     api<{agents: Agent[]; settings: Settings}>("/api/dashboard/models").then(({agents, settings}) => {
@@ -42,11 +78,12 @@ export function ProjectComposer() {
       const selected = options.find(o => JSON.stringify([o.agent, o.model]) === initialChoice.current)
         || options.find(o => o.agent === settings.agent && o.model === settings.model)
         || {agent: available[0]?.id, model: group && resolveModelForEffort(group, settings.effort).id};
-      set(st => ({S: {...st.S, agents: available, settings: {...st.S.settings, ...settings, ...selected}}}));
+      set(st => ({S: {...st.S, agents, settings: {...st.S.settings, ...settings, ...selected}}}));
       setReady(true);
     }).catch(e => { if (active) setError(e.message); });
     return () => { active = false; };
   }, []);
+
   const {agent, model} = s.S.settings;
   useEffect(() => {
     if (!ready || !model) return;
@@ -54,8 +91,8 @@ export function ProjectComposer() {
     setDraft(current => current.choice === choice ? current : {...current, choice, requestId: blank().requestId});
   }, [ready, agent, model]);
   useEffect(() => {
-    try { sessionStorage.setItem(draftKey, JSON.stringify(draft)); } catch { /* Private browsing. */ }
-  }, [draft]);
+    try { sessionStorage.setItem(draftKey, JSON.stringify({...draft, style: selectedStyle})); } catch { /* Private browsing. */ }
+  }, [draft, selectedStyle]);
   useLayoutEffect(() => {
     const el = field.current;
     if (el) { el.style.height = "auto"; el.style.height = el.scrollHeight + "px"; }
@@ -82,12 +119,26 @@ export function ProjectComposer() {
       dashboard?.removeEventListener("scroll", closeMenu);
     };
   }, [s.menu]);
+
+  const activeStyle = useMemo(() => styles.find(k => k.name === selectedStyle), [styles, selectedStyle]);
+
   function edit(patch: Partial<Draft>) {
-    setDraft(current => ({...current, ...patch, requestId: blank().requestId}));
+    if ("style" in patch) {
+      const nextStyle = patch.style || "";
+      writeProjectDraftStyle(nextStyle);
+      onSelectedStyleChange(nextStyle);
+    }
+    setDraft(current => {
+      const next = {...current, ...patch, style: "style" in patch ? (patch.style || "") : selectedStyle, requestId: blank().requestId};
+      try { sessionStorage.setItem(draftKey, JSON.stringify(next)); } catch { /* Private browsing. */ }
+      return next;
+    });
     setError("");
   }
+
   const canSend = !!model && !!draft.brief.trim() && !busy && !uploading;
   const send = usePromptSend(canSend, canSend, submit);
+
   async function attach(file?: File) {
     if (!file || lock.current || uploading) return;
     if (!file.type.startsWith("image/")) { setError(t("Выберите изображение")); return; }
@@ -96,18 +147,22 @@ export function ProjectComposer() {
     catch (e) { setError((e as Error).message); }
     finally { setUploading(false); }
   }
+
   async function submit(effort?: Effort) {
     if (lock.current || uploading || !canSend) return;
     lock.current = true; setBusy(true); setError("");
     try {
       const result = await api<{url: string}>("/api/projects/create", {
         requestId: draft.requestId, brief: draft.brief, format: draft.format && t(draft.format),
+        ...(selectedStyle ? {style: selectedStyle} : {}),
+        ...(draft.draft ? {draft: true} : {}),
         reference: draft.reference, ...modelForSend(get(), effort),
       });
       try { sessionStorage.removeItem(draftKey); } catch { /* Private browsing. */ }
       location.assign(result.url);
     } catch (e) { setError((e as Error).message); lock.current = false; setBusy(false); }
   }
+
   return <section className="dashboard-create" aria-labelledby="create-title">
     <h1 id="create-title">{t("Новый макет")}</h1>
     <div className="dashboard-formats">{formats.map(([name, icon]) =>
@@ -136,6 +191,26 @@ export function ProjectComposer() {
         emptyLabel={ready ? t("Нет доступных агентов") : t("Загрузка моделей…")} hint={uploading ? t("Загружаю…") : ""}
         onAttach={() => input.current?.click()} />
     </form>
+    <div className="modelrow subrow dashboard-subrow">
+      {styles.length > 0 && <div className="dashboard-style-wrap">
+        <button type="button" className={`draftbtn stylebtn${selectedStyle ? " on" : ""}${styleOpen ? " open" : ""}`}
+          id="styleBtn" aria-expanded={styleOpen} aria-controls="styleGallery" disabled={busy}
+          title={t("Стиль или дизайн-система")}
+          onClick={() => { if (!styleOpen) closeMenu(); onToggleStyles(); }}>
+          {activeStyle ? <Swatches s={activeStyle} /> : <Icon n="palette" />}
+          <span>{activeStyle ? activeStyle.title : selectedStyle || t("Стиль")}</span>
+          <Icon n="chevron" className={`mode-chev${styleOpen ? " open" : ""}`} />
+        </button>
+        {selectedStyle && <button type="button" className="dashboard-style-clear" disabled={busy}
+          aria-label={t("Убрать стиль")} title={t("Убрать стиль")}
+          onClick={() => edit({style: ""})}>×</button>}
+      </div>}
+      <span className="grow" />
+      <button type="button" className={`draftbtn${draft.draft ? " on" : ""}`} id="draftBtn"
+        aria-pressed={draft.draft} disabled={busy}
+        title={t("Быстрый набросок: один экран за 20–40 с, затем доработка")}
+        onClick={() => edit({draft: !draft.draft})}><Icon n="flash" /><span>{t("Набросок")}</span></button>
+    </div>
     <Menus />
     {busy && <p><LoadingStatus label={t("Создаю проект…")} /></p>}
     {error && <p role="alert">{error}</p>}

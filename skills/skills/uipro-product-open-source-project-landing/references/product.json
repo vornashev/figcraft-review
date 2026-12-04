@@ -8,7 +8,8 @@
     "Landing Page Pattern": "Hero + Install + Contribute",
     "Dashboard Style (if applicable)": "Contributor Analytics Dashboard",
     "Color Palette Focus": "Dark bg + language color bar + star gold + fork silver + sponsor purple",
-    "Key Considerations": "Star/fork count badges. Install command (copy-paste). Language breakdown bar. Top contributors grid. Sponsor CTA. Documentation link. Issue/pr status."
+    "Key Considerations": "Star/fork count badges. Install command (copy-paste). Language breakdown bar. Top contributors grid. Sponsor CTA. Documentation link. Issue/pr status.",
+    "rtl_level": "full"
   },
   "palette": {
     "No": "181",

@@ -8,7 +8,8 @@
     "Landing Page Pattern": "Conversion-Optimized + Feature-Rich",
     "Dashboard Style (if applicable)": "Real-Time Monitoring + Map",
     "Color Palette Focus": "Trust blue + available green + occupied red + map neutral",
-    "Key Considerations": "Real-time availability. In-app navigation. Payment integration. Parking timer alert. Favorite spots. Street vs garage."
+    "Key Considerations": "Real-time availability. In-app navigation. Payment integration. Parking timer alert. Favorite spots. Street vs garage.",
+    "rtl_level": "caveats"
   },
   "palette": {
     "No": "154",

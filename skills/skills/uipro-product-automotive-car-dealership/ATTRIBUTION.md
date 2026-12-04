@@ -2,18 +2,18 @@
 
 Collection: UI UX Pro Max
 Repository: https://github.com/nextlevelbuilder/ui-ux-pro-max-skill
-Revision: 28b3b8dee8c976df4fa3e94aed4e092ad43fcb03
+Revision: 5b829a25718a9156c809403bc09d259ca87e89b7
 
-- https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/28b3b8dee8c976df4fa3e94aed4e092ad43fcb03/src/ui-ux-pro-max/data/products.csv
-- https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/28b3b8dee8c976df4fa3e94aed4e092ad43fcb03/src/ui-ux-pro-max/data/colors.csv
-- https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/28b3b8dee8c976df4fa3e94aed4e092ad43fcb03/src/ui-ux-pro-max/data/ui-reasoning.csv
-- https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/28b3b8dee8c976df4fa3e94aed4e092ad43fcb03/src/ui-ux-pro-max/data/landing.csv
-- https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/28b3b8dee8c976df4fa3e94aed4e092ad43fcb03/src/ui-ux-pro-max/data/styles.csv
+- https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/5b829a25718a9156c809403bc09d259ca87e89b7/src/ui-ux-pro-max/data/products.csv
+- https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/5b829a25718a9156c809403bc09d259ca87e89b7/src/ui-ux-pro-max/data/colors.csv
+- https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/5b829a25718a9156c809403bc09d259ca87e89b7/src/ui-ux-pro-max/data/ui-reasoning.csv
+- https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/5b829a25718a9156c809403bc09d259ca87e89b7/src/ui-ux-pro-max/data/landing.csv
+- https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/5b829a25718a9156c809403bc09d259ca87e89b7/src/ui-ux-pro-max/data/styles.csv
 
 Changes: original data/specifications retained; FigCraft adapter and metadata added. The preview is a locally rendered specimen of the product palette with the lead style's radius and surface effects, not an upstream screenshot. The product's styles are separate uipro-* skills; open their specifications for materials, motion and effects.
 
 Original files (SHA-256):
-- references/product.json: 4456374a3615617450f45760a2d515ec30ba0dd597c6ecd2f3122118c3de6d9b
+- references/product.json: 221510492cbd8c5670686e7d6d0b7483825054b34d8441e4bbc7dce194399386
 - references/product.md: 20112aa73a84f6e13aa74d42192a8e38d0d623e8ee70d7dd0ad52fb4a3e080e8
 - references/palette.css: a4c822fe5b5829ff540cb5a8f1484e89532849bae642d3f5cc5de6e29a2150dc
 - LICENSE: 738f69dfa83db5c347c678fb9d90e560877059f0de93a327c39001bff92dc014

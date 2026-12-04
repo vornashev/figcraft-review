@@ -8,7 +8,8 @@
     "Landing Page Pattern": "Hero-Centric Design + Feature-Rich",
     "Dashboard Style (if applicable)": "Real-Time Monitoring + Map",
     "Color Palette Focus": "Appetizing warm (orange/red) + trust blue + map accent",
-    "Key Considerations": "Restaurant cards with ratings. Menu category horizontal scroll. Cart bottom sheet. Real-time map tracking + driver ETA. Order status stepper. Rating post-delivery."
+    "Key Considerations": "Restaurant cards with ratings. Menu category horizontal scroll. Cart bottom sheet. Real-time map tracking + driver ETA. Order status stepper. Rating post-delivery.",
+    "rtl_level": "partial"
   },
   "palette": {
     "No": "95",

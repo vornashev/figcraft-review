@@ -912,6 +912,71 @@ class Variants(unittest.TestCase):
         prompt = seen_exec[0][4]
         self.assertIn("Режим «Быстрый набросок»", prompt)
 
+    def test_create_project_defaults_to_full_mode_and_honors_draft_flag(self):
+        sent = []
+
+        class StubProjectApp:
+            def send(self, body, *, creation_id=None):
+                sent.append((body, creation_id))
+                return {"id": f"c-{len(sent)}"}
+
+        with tempfile.TemporaryDirectory() as tmp:
+            project_file = os.path.join(tmp, "deck.figcraft")
+            open(project_file, "wb").close()
+            key = server.key_of(project_file)
+            stub = StubProjectApp()
+            with (
+                mock.patch.object(server, "STATE", tmp),
+                mock.patch.object(server.APP, "chats", {}),
+                mock.patch.object(
+                    server.APP,
+                    "agent_list",
+                    return_value=[{"id": "codex", "ok": True, "models": [{"id": "gpt-6.2-sol"}]}],
+                ),
+                mock.patch.object(server, "project_folder", return_value=tmp),
+                mock.patch.object(server.projects, "create_blank", return_value=project_file),
+                mock.patch.object(server, "open_project", return_value={"path": project_file, "url": f"/p/{key}/"}),
+                mock.patch.dict(server.PROJECTS, {key: stub}, clear=False),
+            ):
+                base = {"brief": "Презентация по Excalidraw", "agent": "codex", "model": "gpt-6.2-sol"}
+                server.create_project({**base, "requestId": "a" * 32, "format": "Презентация"})
+                server.create_project({**base, "requestId": "b" * 32, "draft": True})
+                server.create_project({**base, "requestId": "c" * 32, "effort": "medium", "format": "Лендинг", "style": "design-shadcn-ui"})
+                server.create_project({**base, "requestId": "d" * 32, "format": "Мобильное приложение"})
+                server.create_project({**base, "requestId": "e" * 32, "format": "Веб-приложение"})
+                server.create_project({**base, "requestId": "f" * 32, "format": "Дашборд"})
+
+        self.assertEqual([body["draft"] for body, _ in sent], [False, True, False, False, False, False])
+        self.assertEqual([body["effort"] for body, _ in sent], ["high", None, "medium", "high", "high", "high"])
+        self.assertEqual(sent[0][0].get("skills"), ["figcraft-slides"])
+        self.assertIn("Гайд создания — Презентация", sent[0][0]["segments"][1]["text"])
+        self.assertNotIn("skills", sent[1][0])
+        self.assertEqual(sent[2][0].get("skills"), ["figcraft-landing", "design-shadcn-ui"])
+        self.assertIn("Гайд создания — Лендинг", sent[2][0]["segments"][1]["text"])
+        self.assertEqual(sent[3][0].get("skills"), ["figcraft-mobile"])
+        self.assertEqual(sent[4][0].get("skills"), ["figcraft-webapp"])
+        self.assertEqual(sent[5][0].get("skills"), ["figcraft-dashboard"])
+
+    def test_letter_spacing_measure_and_system_fonts_line(self):
+        self.assertEqual(server.App._letter_spacing(1), {"unit": "pixels", "value": 1.0})
+        self.assertEqual(server.App._letter_spacing(-2), {"unit": "pixels", "value": -2.0})
+        self.assertEqual(server.App._letter_spacing("5%"), {"unit": "percent", "value": 5.0})
+        self.assertEqual(server.App._letter_spacing("-1.5px"), {"unit": "pixels", "value": -1.5})
+        self.assertIsNone(server.App._letter_spacing("auto"))
+        self.assertEqual(server.App._measure(1.4), {"unit": "percent", "value": 140.0})
+        self.assertEqual(server.App._measure(24), {"unit": "pixels", "value": 24.0})
+
+        class FakeFontsFC:
+            def cmd(self, name, **kw):
+                assert name == "text.fonts"
+                return [{"family": "Inter"}, {"family": "Golos Text"}, {"family": "Playfair Display"}, {"family": "IBM Plex Mono"}, {"family": "Caveat"}]
+
+        line = self.app._system_fonts_line(FakeFontsFC())
+        self.assertIn("Golos Text, Inter", line)
+        self.assertIn("Playfair Display", line)
+        self.assertIn("IBM Plex Mono", line)
+        self.assertIn("Caveat", line)
+
     def test_parallel_screens_duplicates_frames_and_runs_lanes(self):
         self.guest.frames.append({"id": 6, "name": "02 Детали", "x": 1600, "y": 100, "width": 1440, "height": 900})
         self.app.doc = {"path": self.chat["file"], "name": "a"}
@@ -1338,6 +1403,7 @@ class AgentModels(unittest.TestCase):
                         {"collections": [], "variables": []},
                         [],
                         [{"id": 101, "name": "Button"}, {"id": 102, "name": "Input"}],
+                        [{"family": "Golos Text"}, {"family": "IBM Plex Mono"}],
                     ]
                 if label == "Component properties":
                     return [
@@ -1816,6 +1882,31 @@ class SkillLibrary(unittest.TestCase):
             self.app.install_update({})  # no tray app: the release page instead
         opened.assert_called_once()
 
+    def test_linux_update_rechecks_all_projects_before_switching_releases(self):
+        from contextlib import contextmanager
+
+        project = mock.Mock(procs={})
+        project.call.return_value = ({"peers": []}, [{"dirty": False}])
+        activate = mock.Mock()
+
+        @contextmanager
+        def while_downloading(found):
+            project.procs["new turn"] = object()
+            yield activate
+
+        with mock.patch.dict(server.PROJECTS, {"other": project}, clear=True), \
+                mock.patch.object(server.update, "check", return_value={"version": "1.1.0"}), \
+                mock.patch.object(server.update, "summary", return_value={"auto": True}), \
+                mock.patch.object(server.update, "linux_release", while_downloading):
+            with self.assertRaises(ValueError):
+                server.Handler.install_linux_update(mock.Mock())
+            activate.assert_not_called()
+            project.procs.clear()
+            for state in (({"peers": []}, [{"dirty": True}]), ({"peers": ["canvas"]}, [{"dirty": False}])):
+                project.call.return_value = state
+                with self.assertRaises(ValueError):
+                    server.require_idle_for_update()
+
     def test_skill_import_reports_progress_and_the_reason_it_failed(self):
         from unittest.mock import patch
 
@@ -1938,6 +2029,241 @@ class Storage(unittest.TestCase):
         self.assertEqual(set(saved), {"c0", "c2"})
         self.assertEqual(len(saved["c0"]["messages"]), server.KEEP_MESSAGES)
         self.assertEqual(set(App().chats), {"c0", "c1", "c2"})
+
+
+class DashboardActivity(unittest.TestCase):
+    def test_dashboard_reports_live_agent_activity_unsaved_and_broadcasts_notifications(self):
+        import queue
+        import urllib.request
+        from http.server import ThreadingHTTPServer
+
+        root = self.enterContext(tempfile.TemporaryDirectory())
+        p1 = os.path.join(root, "alpha.figcraft")
+        p2 = os.path.join(root, "beta.figcraft")
+        for p in (p1, p2):
+            with open(p, "wb") as f:
+                f.write(b"PK")
+        recents = os.path.join(root, "projects.json")
+        server.store(recents, [{"path": p1, "opened": 100.0}, {"path": p2, "opened": 90.0}])
+        k1, k2 = server.key_of(server.project_path(p1)), server.key_of(server.project_path(p2))
+
+        chat1 = {
+            "id": "c-alpha",
+            "file": p1,
+            "fileName": "alpha.figcraft",
+            "title": "Планировка квартир",
+            "agent": "pi",
+            "model": "amazon/ergo-1.0",
+            "updated": 101.0,
+            "messages": [
+                {"role": "user", "text": "Построй план"},
+                {
+                    "role": "assistant",
+                    "agent": "pi",
+                    "model": "amazon/ergo-1.0",
+                    "running": True,
+                    "started": 95.0,
+                    "parts": [
+                        {"kind": "step", "id": "s1", "label": "apply_tokens · Текстовые стили", "status": "ok"},
+                        {"kind": "step", "id": "s2", "label": "build · пишу · слоёв: 0", "status": "run"},
+                    ],
+                },
+            ],
+        }
+
+        class FakeProject(server.ProjectApp):
+            def __init__(self, path, dirty=False):
+                self.owner = server.APP
+                self.lock = server.APP.lock
+                self.path = path
+                self.doc = {"path": path, "name": os.path.basename(path)}
+                self.dirty = dirty
+                self.procs = {}
+                self.listeners = []
+
+            def push(self, event):
+                for q in list(self.listeners):
+                    q.put(json.dumps(event, ensure_ascii=False))
+
+        proj1 = FakeProject(p1, dirty=True)
+        proj1.procs["c-alpha"] = (None, p1, 0)
+        proj2 = FakeProject(p2, dirty=True)
+
+        self.enterContext(mock.patch.object(server, "RECENTS", recents))
+        self.enterContext(mock.patch.dict(server.PROJECTS, {k1: proj1, k2: proj2}, clear=True))
+        self.enterContext(mock.patch.object(server.APP, "chats", {"c-alpha": chat1}))
+        self.enterContext(mock.patch.object(server.APP, "procs", {}))
+
+        dash = server.dashboard()
+        by_key = {c["key"]: c for c in dash["projects"]}
+        self.assertIn("active", by_key[k1])
+        self.assertEqual(by_key[k1]["active"]["chat"], "c-alpha")
+        self.assertEqual(by_key[k1]["active"]["step"], "build · пишу · слоёв: 0")
+        self.assertEqual(by_key[k1]["active"]["steps"], 2)
+        self.assertEqual(by_key[k1]["active"]["agent"], "pi")
+        self.assertTrue(by_key[k1]["unsaved"])
+        self.assertNotIn("active", by_key[k2])
+        self.assertTrue(by_key[k2]["unsaved"])
+        self.assertTrue(dash["chats"][0]["running"])
+
+        others_for_p2 = server.other_running_for(p2)
+        self.assertEqual([o["key"] for o in others_for_p2], [k1])
+        self.assertEqual(others_for_p2[0]["name"], "alpha")
+        self.assertEqual(server.other_running_for(p1), [])
+
+        dash_q = queue.Queue()
+        p2_q = queue.Queue()
+        proj2.listeners.append(p2_q)
+        with server.DASHBOARD_LOCK:
+            server.DASHBOARD_LISTENERS.append(dash_q)
+        try:
+            server.broadcast_notification(chat1, {"agent": "pi", "changes": {"steps": 5}}, proj1)
+            d_ev = json.loads(dash_q.get(timeout=2))
+            p_ev = json.loads(p2_q.get(timeout=2))
+            self.assertEqual(d_ev["type"], "notify")
+            self.assertEqual(d_ev["notification"]["title"], "alpha")
+            self.assertEqual(d_ev["notification"]["url"], f"/p/{k1}/?chat=c-alpha")
+            self.assertEqual(d_ev["notification"]["tone"], "ok")
+            self.assertEqual(p_ev, d_ev)
+        finally:
+            with server.DASHBOARD_LOCK:
+                if dash_q in server.DASHBOARD_LISTENERS:
+                    server.DASHBOARD_LISTENERS.remove(dash_q)
+
+        # /api/dashboard/events immediately streams current activity over SSE.
+        httpd = self.enterContext(ThreadingHTTPServer(("127.0.0.1", 0), server.Handler))
+        threading.Thread(target=httpd.serve_forever, daemon=True).start()
+        self.addCleanup(httpd.shutdown)
+        with urllib.request.urlopen(f"http://127.0.0.1:{httpd.server_port}/api/dashboard/events", timeout=5) as resp:
+            self.assertEqual(resp.headers.get("Content-Type"), "text/event-stream")
+            line = resp.readline().decode("utf-8").strip()
+            self.assertTrue(line.startswith("data: "))
+            payload = json.loads(line[6:])
+            self.assertEqual(payload["type"], "activity")
+            self.assertIn(k1, payload["active"])
+            self.assertEqual(payload["runningChats"], ["c-alpha"])
+
+
+class ProjectManagement(unittest.TestCase):
+    def test_safe_filename_and_duplicate(self):
+        import projects
+
+        self.assertEqual(projects.safe_filename("My App.figcraft"), "My App.figcraft")
+        self.assertEqual(projects.safe_filename("  Лендинг 2  "), "Лендинг 2.figcraft")
+        self.assertEqual(projects.safe_filename("a:b"), "a b.figcraft")
+        for bad in ("", "   ", ".", "..", "a/b", "a\\b", "con", ":::"):
+            with self.subTest(bad=bad):
+                with self.assertRaises(ValueError):
+                    projects.safe_filename(bad)
+
+        root = self.enterContext(tempfile.TemporaryDirectory())
+        src = os.path.join(root, "alpha.figcraft")
+        with open(src, "wb") as f:
+            f.write(b"PK-test-bytes")
+        copy1 = projects.duplicate_file(src)
+        self.assertEqual(os.path.basename(copy1), "alpha (копия).figcraft")
+        with open(copy1, "rb") as f:
+            self.assertEqual(f.read(), b"PK-test-bytes")
+        copy2 = projects.duplicate_file(src)
+        self.assertEqual(os.path.basename(copy2), "alpha (копия 2).figcraft")
+
+    def test_manage_project_actions_and_http_endpoint(self):
+        import urllib.request
+        from http.server import ThreadingHTTPServer
+
+        root = self.enterContext(tempfile.TemporaryDirectory())
+        chats_dir = os.path.join(root, "chats")
+        recents = os.path.join(root, "projects.json")
+        p1 = os.path.join(root, "alpha.figcraft")
+        with open(p1, "wb") as f:
+            f.write(b"PK-alpha")
+        server.store(recents, [{"path": p1, "opened": 100.0}])
+
+        chat = {
+            "id": "c-m1",
+            "file": p1,
+            "fileName": "alpha.figcraft",
+            "title": "Главный экран",
+            "updated": 105.0,
+            "messages": [{"role": "user", "text": "привет"}],
+        }
+
+        self.enterContext(mock.patch.object(server, "RECENTS", recents))
+        self.enterContext(mock.patch.object(server, "CHATS_DIR", chats_dir))
+        self.enterContext(mock.patch.dict(server.PROJECTS, {}, clear=True))
+        self.enterContext(mock.patch.object(server.APP, "chats", {"c-m1": chat}))
+        self.enterContext(mock.patch.object(server.APP, "procs", {}))
+        server.APP.save(p1)
+
+        # Archive & unarchive
+        res = server.manage_project({"action": "archive", "path": p1, "archived": True})
+        self.assertTrue(res["archived"])
+        dash = server.dashboard()
+        self.assertTrue(dash["projects"][0]["archived"])
+        server.manage_project({"action": "archive", "path": p1, "archived": False})
+        self.assertFalse(server.dashboard()["projects"][0].get("archived"))
+
+        # Duplicate
+        dup = server.manage_project({"action": "duplicate", "path": p1})
+        self.assertEqual(dup["name"], "alpha (копия).figcraft")
+        self.assertTrue(os.path.isfile(dup["path"]))
+        self.assertEqual(len(server.dashboard()["projects"]), 2)
+
+        # Rename migrates file, recents, and chat history
+        old_chat_file = server.chat_file(p1)
+        self.assertTrue(os.path.isfile(old_chat_file))
+        ren = server.manage_project({"action": "rename", "path": p1, "name": "renamed-app"})
+        p1_new = ren["path"]
+        self.assertEqual(ren["name"], "renamed-app.figcraft")
+        self.assertFalse(os.path.exists(p1))
+        self.assertTrue(os.path.isfile(p1_new))
+        self.assertEqual(chat["file"], p1_new)
+        self.assertEqual(chat["fileName"], "renamed-app.figcraft")
+        self.assertTrue(os.path.isfile(server.chat_file(p1_new)))
+
+        # Running agent blocks rename and delete
+        server.APP.procs["c-m1"] = (None, p1_new, 0)
+        try:
+            with self.assertRaises(ValueError):
+                server.manage_project({"action": "rename", "path": p1_new, "name": "blocked"})
+            with self.assertRaises(ValueError):
+                server.manage_project({"action": "delete", "path": p1_new})
+        finally:
+            server.APP.procs.pop("c-m1", None)
+
+        # Forget hides project without resurrecting it from chat history; record_open unhides it.
+        server.manage_project({"action": "forget", "path": p1_new})
+        paths_after_forget = [c["path"] for c in server.dashboard()["projects"]]
+        self.assertNotIn(p1_new, paths_after_forget)
+        server.record_open(p1_new)
+        paths_after_reopen = [c["path"] for c in server.dashboard()["projects"]]
+        self.assertIn(p1_new, paths_after_reopen)
+
+        # Reveal delegates to desktop.reveal_path
+        with mock.patch.object(server.desktop, "reveal_path", return_value=True) as reveal:
+            self.assertEqual(server.manage_project({"action": "reveal", "path": p1_new}), {"ok": True})
+            reveal.assert_called_once_with(p1_new)
+
+        # Delete uses OS trash first via HTTP endpoint
+        def fake_trash(path):
+            os.remove(path)
+            return True
+
+        httpd = self.enterContext(ThreadingHTTPServer(("127.0.0.1", 0), server.Handler))
+        threading.Thread(target=httpd.serve_forever, daemon=True).start()
+        self.addCleanup(httpd.shutdown)
+        with mock.patch.object(server.desktop, "trash_path", side_effect=fake_trash) as trash:
+            req = urllib.request.Request(
+                f"http://127.0.0.1:{httpd.server_port}/api/projects/manage",
+                data=json.dumps({"action": "delete", "path": dup["path"]}).encode("utf-8"),
+                headers={"Content-Type": "application/json"},
+            )
+            with urllib.request.urlopen(req, timeout=5) as resp:
+                deleted = json.loads(resp.read().decode("utf-8"))
+            self.assertTrue(deleted["trashed"])
+            trash.assert_called_once_with(dup["path"])
+            self.assertFalse(os.path.exists(dup["path"]))
+            self.assertNotIn(dup["path"], [c["path"] for c in server.dashboard()["projects"]])
 
 
 if __name__ == "__main__":

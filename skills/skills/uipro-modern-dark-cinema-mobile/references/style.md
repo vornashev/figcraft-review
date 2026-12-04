@@ -103,3 +103,7 @@ dark-mode-oled
 ## Preferred Mode
 
 dark
+
+## rtl_level
+
+partial

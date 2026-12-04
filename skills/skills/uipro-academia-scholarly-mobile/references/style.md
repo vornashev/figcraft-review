@@ -103,3 +103,7 @@ editorial-grid-magazine
 ## Preferred Mode
 
 dark
+
+## rtl_level
+
+partial

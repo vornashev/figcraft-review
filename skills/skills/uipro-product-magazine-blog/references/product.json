@@ -8,7 +8,8 @@
     "Landing Page Pattern": "Storytelling-Driven + Hero-Centric",
     "Dashboard Style (if applicable)": "Content Analytics",
     "Color Palette Focus": "Editorial colors + Brand primary + Clean white",
-    "Key Considerations": "Article showcase. Category navigation. Author profiles. Newsletter signup. Related content. Typography-focused."
+    "Key Considerations": "Article showcase. Category navigation. Author profiles. Newsletter signup. Related content. Typography-focused.",
+    "rtl_level": "partial"
   },
   "palette": {
     "No": "67",

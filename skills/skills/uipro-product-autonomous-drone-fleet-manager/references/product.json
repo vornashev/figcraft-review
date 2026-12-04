@@ -8,7 +8,8 @@
     "Landing Page Pattern": "Real-Time Monitor",
     "Dashboard Style (if applicable)": "Geographic + Real-Time",
     "Color Palette Focus": "Tactical Green #00FF00 + Alert Red + Map Dark",
-    "Key Considerations": "Real-time telemetry. 3D spatial awareness. Latency indicators. Safety alerts."
+    "Key Considerations": "Real-time telemetry. 3D spatial awareness. Latency indicators. Safety alerts.",
+    "rtl_level": "caveats"
   },
   "palette": {
     "No": "87",

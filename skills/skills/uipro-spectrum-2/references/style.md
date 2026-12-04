@@ -107,3 +107,7 @@ spectrum-design-system
 ## Preferred Mode
 
 auto
+
+## rtl_level
+
+full

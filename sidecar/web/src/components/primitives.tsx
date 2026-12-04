@@ -1,6 +1,6 @@
 // Crafted AI-native UI primitives adapted from Rare UI & Beautiful UI (MIT) onto FigCraft Review's CSS tokens.
 import {useCallback, useEffect, useRef, useState, type KeyboardEvent, type ReactNode} from "react";
-import {syncCanvasTheme} from "../canvas";
+import {applyThemeChoice, readStoredTheme, SCHEME_KEY, type ThemeChoice} from "../theme";
 import {t} from "../i18n";
 import {Icon} from "./bits";
 
@@ -286,27 +286,6 @@ export function CodeFrame({filename, code}: {filename: string; code: string}) {
 }
 
 // Rare UI Theme Selector: miniature dark / light / system UI preview cards backed by <meta name="color-scheme">.
-export type ThemeChoice = "system" | "dark" | "light";
-const SCHEME_KEY = "color-scheme";
-
-function readStoredTheme(): ThemeChoice {
-  try {
-    const v = localStorage.getItem(SCHEME_KEY);
-    if (v === "dark" || v === "light") return v;
-  } catch { /* storage blocked */ }
-  return "system";
-}
-
-function applyThemeChoice(next: ThemeChoice) {
-  const meta = document.querySelector<HTMLMetaElement>('meta[name="color-scheme"]');
-  if (meta) meta.content = next === "system" ? "light dark" : next;
-  try {
-    if (next === "system") localStorage.removeItem(SCHEME_KEY);
-    else localStorage.setItem(SCHEME_KEY, next);
-  } catch { /* storage blocked */ }
-  void syncCanvasTheme();
-}
-
 function ThemeMiniPreview({mode}: {mode: "dark" | "light"}) {
   return (
     <span aria-hidden="true" className={`ts-mini ${mode}`}>
@@ -336,10 +315,7 @@ export function ThemeSelector() {
     const onMq = (e: MediaQueryListEvent) => setSysDark(e.matches);
     const onStorage = (e: StorageEvent) => {
       if (e.key === SCHEME_KEY || e.key === null) {
-        const next = readStoredTheme();
-        setValue(next);
-        const meta = document.querySelector<HTMLMetaElement>('meta[name="color-scheme"]');
-        if (meta) meta.content = next === "system" ? "light dark" : next;
+        setValue(readStoredTheme());
       }
     };
     mq?.addEventListener("change", onMq);

@@ -4,13 +4,13 @@ Original FigCraft instructions and component specimens. Theme values are extract
 
 {
   "package": "@carbon/themes",
-  "version": "11.84.0",
-  "registry": "https://registry.npmjs.org/@carbon/themes/-/themes-11.84.0.tgz",
-  "integrity": "sha512-SQI2Zq7bRC9+VOI6wPpoIt+k2nuzq47or76749h8xZTkjIYVMPKUh4OtUYI0+VZK3K4abeHCuUexQSqoAb54Gg==",
+  "version": "11.87.0",
+  "registry": "https://registry.npmjs.org/@carbon/themes/-/themes-11.87.0.tgz",
+  "integrity": "sha512-uvYiUYLX85pkhaO4vGJ1qX/v3L5wBfTe6pcL97VMlLD7Wlz69YAZtIU+aNmOBQq6kY6aF4qsCZXKfmqyRkDMgQ==",
   "theme": "white / g100",
   "foundations": {
-    "@carbon/layout": "11.62.0",
-    "@carbon/type": "11.70.0"
+    "@carbon/layout": "11.64.0",
+    "@carbon/type": "11.72.0"
   }
 }
 
@@ -22,7 +22,7 @@ SHA-256 of original source snapshots:
 - references/upstream/themes/white.js: c9674339b931da09696c25caab33c94dc17b36354955b0b4cbe9dfb2293594cd
 - references/upstream/themes/g100.js: 17f4c7d11a2f2269653060f2cb3bf9e0ffec3ec43cafbb9cbbb63cbc0199059f
 - references/upstream/layout/LICENSE: 037b3e9eaff51477b270e9082f54b99175e4dd893548654f00995045b68294b8
-- references/upstream/layout/index.js: 473b57523c7eef94c943a7aee23bce2355381a234b3685f4d0e0a0dfa6b3d0f3
+- references/upstream/layout/index.js: 635c17eba4d6b37f07b5dac66207ddaff04c95aaed2ef1e43c3671504349137e
 - references/upstream/type/LICENSE: 037b3e9eaff51477b270e9082f54b99175e4dd893548654f00995045b68294b8
-- references/upstream/type/index.js: 31220682491cdf44d5e71a65c37cf37ed3bee50246fc3ebba618e38ab6f5c3a7
+- references/upstream/type/index.js: 0c0da6461c852ef4bd860ec818d7ebd8263f22a584f2e3cbbc1f180c44903f7a
 - references/upstream/button-tokens.js: b0d68f4c7646b1818ea113c0b795fc176645426494e5bba82093bafae3d3a423

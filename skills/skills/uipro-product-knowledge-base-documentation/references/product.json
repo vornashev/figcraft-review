@@ -8,7 +8,8 @@
     "Landing Page Pattern": "FAQ/Documentation",
     "Dashboard Style (if applicable)": "N/A - Documentation focused",
     "Color Palette Focus": "Clean hierarchy + minimal color",
-    "Key Considerations": "Search-first. Clear navigation. Code highlighting. Version switching. Feedback system."
+    "Key Considerations": "Search-first. Clear navigation. Code highlighting. Version switching. Feedback system.",
+    "rtl_level": "partial"
   },
   "palette": {
     "No": "30",

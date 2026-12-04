@@ -8,7 +8,8 @@
     "Landing Page Pattern": "Hero-Centric Design + Social Proof",
     "Dashboard Style (if applicable)": "User Behavior Analytics",
     "Color Palette Focus": "Soft pastels (Pink #FFB6C1 Sage #90EE90) + Cream + Gold accents",
-    "Key Considerations": "Calming aesthetic. Booking system. Service menu. Before/after gallery. Testimonials. Relaxing imagery."
+    "Key Considerations": "Calming aesthetic. Booking system. Service menu. Before/after gallery. Testimonials. Relaxing imagery.",
+    "rtl_level": "full"
   },
   "palette": {
     "No": "32",

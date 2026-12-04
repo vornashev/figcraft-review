@@ -8,7 +8,8 @@
     "Landing Page Pattern": "N/A - Dashboard focused",
     "Dashboard Style (if applicable)": "Financial Dashboard",
     "Color Palette Focus": "Dark bg + red/green alerts + trust blue",
-    "Key Considerations": "High contrast, real-time updates, accuracy paramount."
+    "Key Considerations": "High contrast, real-time updates, accuracy paramount.",
+    "rtl_level": "partial"
   },
   "palette": {
     "No": "6",

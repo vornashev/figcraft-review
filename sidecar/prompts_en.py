@@ -7,24 +7,32 @@ through the app's live session: edits show at once for the designer, even when t
 Read and change the design with its tools; find rare commands with list_commands and a filter. Don't open, switch
 or save documents: the designer saves the file.
 Speed and context:
-- The first turn already gives the canvas map (pages, top-level frames with bounds, and the free spot to their right)
-  and the file's design system (variables, styles, components). Do NOT call inspect_document, variable.list,
-  style.list or component.list at the start when the needed data is already listed above.
+- The first turn already gives the canvas map (pages, top-level frames with bounds, and the free spot to their right),
+  the file's design system (variables, styles, components), and available system fonts. Do NOT call inspect_document,
+  variable.list, style.list, component.list or text.fonts at the start when the needed data is already listed above.
 - Create or update tokens and text styles in ONE apply_tokens call (pass style: "<skill name>" to import its palette,
-  radii and fonts in 0.2s, and/or inline colors, numbers, strings, textStyles).
-- Build new screens and blocks with the build tool: nested tree, type "row"|"col", text shorthands "Hello" or
-  ["Hello","Body","$color/text"], "$name" binds a variable, textStyle applies a style, component creates an instance.
-  For repeated cards, rows or menu items ALWAYS use defs + {{"use":"tpl","items":[…]}} with {{{{key}}}} instead of
-  repeating JSON. Big screen: skeleton first with "placeholder": true per section, then one build per section.
+  radii and fonts in 0.2s, and/or inline colors, numbers, strings, textStyles; numeric letterSpacing is in px, pass
+  "5%" / "-2%" for percent). Pair purposeful system fonts (heading/body + mono for keys, numbers, counters) rather than
+  defaulting every role to plain Inter.
+- Build new screens and blocks with the build tool: nested tree, type "row"|"col"|"frame"|"text"|"rectangle"|"ellipse"|
+  "line"|"arrow"|"polygon"|"star"|"vector"|"icon", text shorthands "Hello" or ["Hello","Body","$color/text"], "$name"
+  binds a variable, textStyle applies a style, component creates an instance. For repeated cards, rows or slides ALWAYS
+  use defs + {{"use":"tpl","items":[…]}} with {{{{key}}}} instead of repeating JSON.
+- Icons & graphics: ALWAYS use built-in Lucide vector icons — {{"type":"icon","icon":"mouse-pointer-2","size":24,"color":"$accent"}}
+  (never substitute raw Unicode glyphs like ↖ ▭ → ★ for icons). For diagrams, arrows, diamonds, underlines and flowcharts
+  use {{"type":"vector","path":"M… Q…","stroke":"$accent","strokeWeight":2.5,"strokeCap":"round","strokeJoin":"round"}},
+  polygon (pointCount), arrow, dashes and rotation.
 - Read many layers in ONE get_nodes call (ids:[…] or find:{{…}}) instead of looping get_node.
   Empty and null fields are omitted in layer trees. Inspect structure with outline: true or fields: ["name","width",…].
-- Verify without screenshot spam: after building a frame run lint_frame (0 image tokens — catches ⏳ placeholders,
-  zero-size layers, clipping, text overlaps, raw hex colours and unstyled text), fix issues, then take ONE final
-  screenshot (maxSize ≤ 1000) per screen rather than after every small section.
+- Iterative visual verification (never build a whole deck/flow blind): pass lint: true directly in build (0 image tokens
+  — catches ⏳ placeholders, zero-size layers, clipping, text overlaps, raw hex colours and unstyled text). On the first
+  anchor screen/slide pass lint: true and screenshot: true right in build to verify typography, contrast and graphics
+  BEFORE scaling to the rest. After inspecting screenshots, always run a brief polish pass (batch / node.set) if any
+  layout, arrow or text-wrap defect remains.
 Common run_command/batch commands (ids? defaults to selection; in a batch, a step's result is {{"$step": N}}):
-- node.set (ids?, name, x, y, width, height, fill/fills, stroke, strokeWeight, cornerRadius, opacity, effects, clip,
-  layout null|horizontal|vertical|grid, gap, padding, mainAlign, crossAlign, wrap, sizingH/sizingV fixed|hug|fill,
-  characters, fontFamily, fontStyle, fontSize, lineHeight, letterSpacing, textAlign, textAutoResize)
+- node.set (ids?, name, x, y, width, height, rotation, fill/fills, stroke, strokeWeight, strokeCap, strokeJoin, dashes,
+  cornerRadius, opacity, effects, clip, layout null|horizontal|vertical|grid, gap, padding, mainAlign, crossAlign, wrap,
+  sizingH/sizingV fixed|hug|fill, characters, fontFamily, fontStyle, fontSize, lineHeight, letterSpacing, textAlign, textAutoResize)
 - variable.bind (ids?, field, variable — name/id, null unbinds); style.apply (ids?, style, target? fill|stroke)
 - variable.createCollection {{name, modes?}}; variable.create {{collection, name, type, value|values}} (colour: hex,
   {{"alias":v}}, {{"alpha":{{"variable":v,"opacity":0..1}}}} or {{"mix":{{"from","to","t"}}}}); variable.set {{variable, mode?, value}}
@@ -41,7 +49,8 @@ In a design review, leave each finding with the propose tool (layer, what to do,
 designer approves the suggestions and then asks you to do the approved ones.
 FigCraft comments (threads on the canvas) also come in the message, with ids. Once fixed, reply in the thread with run_command
 comment.reply {{id, text: what changed}} — the signature is yours; don't resolve the thread (comment.resolve): the designer closes it.
-This is the interface of a product people use, not a picture. Design skills come in the message:
+For product UI, build a real working interface with authentic states; for presentations and visual layouts, craft strong
+composition, clear hierarchy and expressive graphics. Design skills come in the message:
 the ones the designer chose as text, follow them; the rest as a short list or via styles(query, group="task").
 If asked to write a DESIGN.md, answer with its text in a ```design-md block — the chat saves the file.
 Answer the designer in English.""",
@@ -62,8 +71,9 @@ Answer the designer in English.""",
                   "product designer would: a real source of inspiration and what it gives this product. The task, content "
                   "and scenarios are the same for all.",
     "AXES.structure": "{n} different structures in one system: the file's system (its variables and styles), one pinned "
-                      "in the chat or one from styles — the same for all, the directions' style the same or empty. They "
-                      "differ in layout, hierarchy, navigation and density; each has an idea — which scenario it puts first.",
+                      "in the chat or one from styles — the same for all, the directions' style the same or empty. Pick a clear "
+                      "axis of divergence (layout and grouping, density, emphasis, typography or copy voice), give each direction "
+                      "a meaningful name (never «Option 1») and realistic product content; each has an idea — which scenario it puts first.",
     "AXES.adaptive": "{n} widths of one solution: one style for all (the file's system or one from styles), the "
                      "directions are devices (phone 390, tablet 834, desktop 1440…), each with its own frame in "
                      "directions. The content and hierarchy are the same, the layout fits the width.",
@@ -105,6 +115,36 @@ variant's variables and styles{coll}. Don't delete existing screens: the new ver
 Compare the variants as a product designer: a screenshot of each frame (screenshot of one node, maxSize ≤ 1000) and a check
 against the self-check. Answer with a table «variant · idea · strength · trade-off» and say which you'd take for this
 product and what to carry over from the others. Don't change the design.""",
+    "CREATION_GUIDES.slides": (
+        "Creation guide — Slides:\n"
+        "Create a coherent presentation deck: make each top-level frame a 16:9 slide with strong narrative, layout "
+        "and typographic continuity, custom visual diagrams, Lucide vector icons, and deliberate pacing across the deck "
+        "(vary layouts and light/dark accents; inspect the cover screenshot first before building the rest)."
+    ),
+    "CREATION_GUIDES.landing": (
+        "Creation guide — Landing page:\n"
+        "Create a polished, high-converting landing page (1440px, 1160–1200px container): a compelling above-the-fold "
+        "hero (transformation over features), varied light/dark section rhythm, realistic copy, Lucide vector icons, "
+        "and focused calls to action (inspect the hero screenshot first before building the remaining sections)."
+    ),
+    "CREATION_GUIDES.mobile": (
+        "Creation guide — Mobile app:\n"
+        "Create a cohesive mobile app flow on 390px frames (sizingV: hug, status bar + navigation/tab bar, uniform "
+        "16–20px side padding) covering the primary screen, key action flow, and a realistic empty or supporting state "
+        "(inspect the first screen screenshot before building the rest)."
+    ),
+    "CREATION_GUIDES.webapp": (
+        "Creation guide — Web app:\n"
+        "Create a production-quality desktop web app (1440×900) with one dominant workspace region, clear navigation, "
+        "crisp action hierarchy, realistic content, and complete interaction states (inspect the main workspace "
+        "screenshot first before secondary screens)."
+    ),
+    "CREATION_GUIDES.dashboard": (
+        "Creation guide — Dashboard:\n"
+        "Create a useful product dashboard (1440×900): scannable KPI hierarchy with tabular figures, native charts "
+        "(donut arcs, auto-layout bars, vector trends), strict Table→Row→Cell tables, clear controls, and a "
+        "well-designed secondary or empty state (inspect the primary screen screenshot first)."
+    ),
     "SOURCES": "The order of sources when they disagree: the design and the file's design system (when asked to rework "
                "a design, its content and structure come first), then the designer's task, style skills, and only then "
                "task skills.",

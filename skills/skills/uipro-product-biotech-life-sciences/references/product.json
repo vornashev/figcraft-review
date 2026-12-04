@@ -8,7 +8,8 @@
     "Landing Page Pattern": "Storytelling-Driven + Research",
     "Dashboard Style (if applicable)": "Data-Dense + Predictive",
     "Color Palette Focus": "Sterile White + DNA Blue + Life Green",
-    "Key Considerations": "Data accuracy. Cleanliness. Complex data viz."
+    "Key Considerations": "Data accuracy. Cleanliness. Complex data viz.",
+    "rtl_level": "partial"
   },
   "palette": {
     "No": "82",

@@ -8,7 +8,8 @@
     "Landing Page Pattern": "Feature-Rich Showcase + Social Proof",
     "Dashboard Style (if applicable)": "N/A - Family hub focused",
     "Color Palette Focus": "Warm playful + member color coding + chore completion green",
-    "Key Considerations": "Member color coding. Chore assignment rotation. Recurring events. Shared shopping list. Allowance tracking."
+    "Key Considerations": "Member color coding. Chore assignment rotation. Recurring events. Shared shopping list. Allowance tracking.",
+    "rtl_level": "partial"
   },
   "palette": {
     "No": "137",

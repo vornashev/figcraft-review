@@ -103,3 +103,7 @@ hud-sci-fi-fui
 ## Preferred Mode
 
 dark
+
+## rtl_level
+
+caveats

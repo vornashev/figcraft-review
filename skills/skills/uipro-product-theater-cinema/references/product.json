@@ -8,7 +8,8 @@
     "Landing Page Pattern": "Hero-Centric Design + Conversion",
     "Dashboard Style (if applicable)": "Booking Analytics",
     "Color Palette Focus": "Dark + Spotlight accents + Gold",
-    "Key Considerations": "Showtimes. Seat selection. Trailers. Coming soon. Membership. Dramatic imagery."
+    "Key Considerations": "Showtimes. Seat selection. Trailers. Coming soon. Membership. Dramatic imagery.",
+    "rtl_level": "caveats"
   },
   "palette": {
     "No": "77",

@@ -8,7 +8,8 @@
     "Landing Page Pattern": "Hero + Agenda + CFP",
     "Dashboard Style (if applicable)": "N/A - Event focused",
     "Color Palette Focus": "Academic navy + track color chips + gold keynote + neutral white",
-    "Key Considerations": "Speaker grid. Multi-track agenda. CFP deadline countdown. Venue map. Sponsor tiers. Early-bird pricing. Proceedings download."
+    "Key Considerations": "Speaker grid. Multi-track agenda. CFP deadline countdown. Venue map. Sponsor tiers. Early-bird pricing. Proceedings download.",
+    "rtl_level": "full"
   },
   "palette": {
     "No": "172",

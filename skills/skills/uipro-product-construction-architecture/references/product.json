@@ -8,7 +8,8 @@
     "Landing Page Pattern": "Hero-Centric Design + Feature-Rich",
     "Dashboard Style (if applicable)": "Project Management Dashboard",
     "Color Palette Focus": "Grey (#4A4A4A) + Orange (safety) + Blueprint Blue",
-    "Key Considerations": "Project portfolio. 3D renders. Timeline. Material specs. Team collaboration. Blueprint aesthetic."
+    "Key Considerations": "Project portfolio. 3D renders. Timeline. Material specs. Team collaboration. Blueprint aesthetic.",
+    "rtl_level": "partial"
   },
   "palette": {
     "No": "51",

@@ -603,7 +603,7 @@ process.env.NODE_ENV !== "production" ? Button.propTypes /* remove-proptypes */ 
    */
   classes: _propTypes.default.object,
   /**
-   * @ignore
+   * A CSS class name applied to the root element.
    */
   className: _propTypes.default.string,
   /**
@@ -659,9 +659,6 @@ process.env.NODE_ENV !== "production" ? Button.propTypes /* remove-proptypes */ 
    * If defined, an `a` element will be used as the root node.
    */
   href: _propTypes.default.string,
-  /**
-   * @ignore
-   */
   id: _propTypes.default.string,
   /**
    * If `true`, the loading indicator is visible and the button is disabled.

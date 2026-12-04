@@ -8,7 +8,8 @@
     "Landing Page Pattern": "Service Directory + Search",
     "Dashboard Style (if applicable)": "N/A - Service focused",
     "Color Palette Focus": "Professional blue + accessibility high contrast + service category colors",
-    "Key Considerations": "Multilingual toggle. Service A-Z index. Form wizard with save-progress. Document upload. Appointment booking. Status tracker. WCAG AAA. Plain language."
+    "Key Considerations": "Multilingual toggle. Service A-Z index. Form wizard with save-progress. Document upload. Appointment booking. Status tracker. WCAG AAA. Plain language.",
+    "rtl_level": "partial"
   },
   "palette": {
     "No": "177",

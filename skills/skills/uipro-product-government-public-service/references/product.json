@@ -8,7 +8,8 @@
     "Landing Page Pattern": "Minimal & Direct",
     "Dashboard Style (if applicable)": "Executive Dashboard",
     "Color Palette Focus": "Professional blue + high contrast",
-    "Key Considerations": "WCAG AAA mandatory. Trust paramount."
+    "Key Considerations": "WCAG AAA mandatory. Trust paramount.",
+    "rtl_level": "partial"
   },
   "palette": {
     "No": "13",

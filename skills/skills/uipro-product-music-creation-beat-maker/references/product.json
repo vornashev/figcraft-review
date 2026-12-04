@@ -8,7 +8,8 @@
     "Landing Page Pattern": "Interactive Product Demo + Storytelling",
     "Dashboard Style (if applicable)": "N/A - DAW focused",
     "Color Palette Focus": "Dark studio background + track colors rainbow + waveform accent + BPM pulse",
-    "Key Considerations": "Touch piano and drum pad. Loop browser. MIDI support. Export MP3/WAV. Low-latency audio engine."
+    "Key Considerations": "Touch piano and drum pad. Loop browser. MIDI support. Export MP3/WAV. Low-latency audio engine.",
+    "rtl_level": "caveats"
   },
   "palette": {
     "No": "129",

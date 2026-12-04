@@ -27,5 +27,6 @@
   "Parent Style ID": "editorial-grid-magazine",
   "Replacement Domain": "",
   "Replacement ID": "",
-  "Preferred Mode": "dark"
+  "Preferred Mode": "dark",
+  "rtl_level": "partial"
 }

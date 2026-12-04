@@ -8,7 +8,8 @@
     "Landing Page Pattern": "Storytelling-Driven",
     "Dashboard Style (if applicable)": "N/A - Portfolio focused",
     "Color Palette Focus": "Bold primaries + artistic freedom",
-    "Key Considerations": "Differentiation key. Wow-factor necessary."
+    "Key Considerations": "Differentiation key. Wow-factor necessary.",
+    "rtl_level": "full"
   },
   "palette": {
     "No": "10",

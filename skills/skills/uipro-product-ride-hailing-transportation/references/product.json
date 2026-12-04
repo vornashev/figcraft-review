@@ -8,7 +8,8 @@
     "Landing Page Pattern": "Conversion-Optimized + Demo",
     "Dashboard Style (if applicable)": "Real-Time Monitoring + Map",
     "Color Palette Focus": "Brand primary + map neutral + status indicator colors",
-    "Key Considerations": "Map-centric full-screen UI. Pickup/dropoff pins + route polyline. Driver card (photo/rating/vehicle). Fare estimate. Trip timer. Safety SOS button. Payment sheet."
+    "Key Considerations": "Map-centric full-screen UI. Pickup/dropoff pins + route polyline. Driver card (photo/rating/vehicle). Fare estimate. Trip timer. Safety SOS button. Payment sheet.",
+    "rtl_level": "caveats"
   },
   "palette": {
     "No": "96",

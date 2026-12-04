@@ -8,7 +8,8 @@
     "Landing Page Pattern": "Hero-Centric Design + Feature-Rich",
     "Dashboard Style (if applicable)": "N/A - Content focused",
     "Color Palette Focus": "Warm food tones (terracotta/sage/cream) + appetizing imagery",
-    "Key Considerations": "Step-by-step with checkable instructions. Ingredient list with serving adjuster. Built-in timer per step. Cooking mode (screen-awake + large text). Save/bookmark. Share."
+    "Key Considerations": "Step-by-step with checkable instructions. Ingredient list with serving adjuster. Built-in timer per step. Cooking mode (screen-awake + large text). Save/bookmark. Share.",
+    "rtl_level": "full"
   },
   "palette": {
     "No": "97",

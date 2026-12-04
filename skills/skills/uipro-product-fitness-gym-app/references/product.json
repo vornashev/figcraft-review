@@ -8,7 +8,8 @@
     "Landing Page Pattern": "Feature-Rich Showcase",
     "Dashboard Style (if applicable)": "User Behavior Analytics",
     "Color Palette Focus": "Energetic (Orange #FF6B35 Electric Blue) + Dark bg",
-    "Key Considerations": "Progress tracking. Workout plans. Community features. Achievements. Motivational design."
+    "Key Considerations": "Progress tracking. Workout plans. Community features. Achievements. Motivational design.",
+    "rtl_level": "partial"
   },
   "palette": {
     "No": "35",

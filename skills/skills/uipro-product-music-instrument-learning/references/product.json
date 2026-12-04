@@ -8,7 +8,8 @@
     "Landing Page Pattern": "Interactive Product Demo + Social Proof",
     "Dashboard Style (if applicable)": "Learning Analytics",
     "Color Palette Focus": "Musical warm deep red/brown + note color system + skill progress bar",
-    "Key Considerations": "Interactive instrument on-screen. Sheet music display. Song library. Slow-tempo practice. Recording and playback. Teacher mode."
+    "Key Considerations": "Interactive instrument on-screen. Sheet music display. Song library. Slow-tempo practice. Recording and playback. Teacher mode.",
+    "rtl_level": "caveats"
   },
   "palette": {
     "No": "153",

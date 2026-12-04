@@ -103,3 +103,7 @@ soft-ui-evolution
 ## Preferred Mode
 
 auto
+
+## rtl_level
+
+partial

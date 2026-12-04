@@ -64,14 +64,16 @@ Download the bundle for your OS from [Releases](https://github.com/vornashev/fig
 
 ```sh
 # Linux / macOS
-tar xzf figcraft-review-v0.5.0-linux.tar.gz && cd figcraft-review && ./install.sh
+tar xzf figcraft-review-v0.7.0-linux.tar.gz && cd figcraft-review && ./install.sh
 ```
 
 ```powershell
 # Windows
-Expand-Archive figcraft-review-v0.5.0-windows.zip .; cd figcraft-review
+Expand-Archive figcraft-review-v0.7.0-windows.zip .; cd figcraft-review
 powershell -ExecutionPolicy Bypass -File install.ps1
 ```
+
+On Linux x86_64, run the bundle’s `./install.sh` once and start Review with the installed `figcraft-agent` command. When a release is available, choose **Update** in the project dashboard settings or chat. Save your changes and close connected canvases before restarting. The updater verifies the release checksum and switches the commands and plugin path to the new bundle under `${PREFIX:-~/.local}/lib/figcraft-review`. The original extracted folder and previous versions are retained. For an older installation, install the first release containing Linux update support manually.
 
 The install script puts `figcraft-review` (the CLI) and `figcraft-agent` (the chat) on your `PATH`. It then shows where the plugin's manifest is. Import it in FigCraft with **Plugins ▸ Development ▸ Import plugin from manifest…**.
 

@@ -8,7 +8,8 @@
     "Landing Page Pattern": "Storytelling-Driven + Feature-Rich",
     "Dashboard Style (if applicable)": "N/A - Project focused",
     "Color Palette Focus": "Neutral interior palette + material texture accent + AR blue",
-    "Key Considerations": "AR room visualization. Style quiz. Product catalog with purchase links. 3D room planner. Mood board. Before/after."
+    "Key Considerations": "AR room visualization. Style quiz. Product catalog with purchase links. 3D room planner. Mood board. Before/after.",
+    "rtl_level": "full"
   },
   "palette": {
     "No": "161",

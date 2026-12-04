@@ -99,3 +99,7 @@ active
 ## Preferred Mode
 
 auto
+
+## rtl_level
+
+full

@@ -60,7 +60,7 @@ def bundle(system, into):
     sidecar = into / "sidecar"
     sidecar.mkdir()
     for f in (ROOT / "sidecar").iterdir():
-        if f.suffix == ".py" and not f.name.startswith("test_") or f.name in ("figcraft-agent", "figcraft-agent.cmd", "README.md", "icon.png"):
+        if f.suffix == ".py" and not f.name.startswith("test_") or f.name in ("figcraft-agent", "figcraft-agent.cmd", "README.md", "icon.png", "lucide_icons.json.gz"):
             shutil.copy2(f, sidecar / f.name)
     (sidecar / "web/dist").mkdir(parents=True)
     shutil.copy2(PAGE, sidecar / "web/dist/index.html")

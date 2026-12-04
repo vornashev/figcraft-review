@@ -8,7 +8,8 @@
     "Landing Page Pattern": "Hero-Centric Design + Conversion",
     "Dashboard Style (if applicable)": "N/A - Order focused",
     "Color Palette Focus": "Warm Brown + Cream + Appetizing accents",
-    "Key Considerations": "Menu display. Online ordering. Location/hours. Catering. Seasonal specials. Appetizing photography."
+    "Key Considerations": "Menu display. Online ordering. Location/hours. Catering. Seasonal specials. Appetizing photography.",
+    "rtl_level": "full"
   },
   "palette": {
     "No": "63",

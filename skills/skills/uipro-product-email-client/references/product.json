@@ -8,7 +8,8 @@
     "Landing Page Pattern": "Feature-Rich Showcase + Demo",
     "Dashboard Style (if applicable)": "N/A - Inbox focused",
     "Color Palette Focus": "Clean white + brand primary + priority red + snooze amber",
-    "Key Considerations": "Unified inbox. Swipe actions (archive/delete/snooze). Priority sorting. Smart reply. Unsubscribe tool."
+    "Key Considerations": "Unified inbox. Swipe actions (archive/delete/snooze). Priority sorting. Smart reply. Unsubscribe tool.",
+    "rtl_level": "partial"
   },
   "palette": {
     "No": "119",

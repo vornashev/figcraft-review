@@ -29,6 +29,18 @@ class Importer(unittest.TestCase):
             with self.assertRaises(ValueError):
                 od.parse_catalog(invalid)
 
+    def test_catalog_handles_compact_cards_without_textarea_and_skips_video(self):
+        compact = (
+            '<article data-prompt-card data-slug="studio" data-category="websites" data-style="Editorial" data-name="Studio">'
+            '<div class="pr-card-instruction"><p>Clean studio layout.</p></div>'
+            '<p class="pr-sr" data-card-copy-status role="status">Copied</p></article>'
+            '<article data-prompt-card data-slug="flyover-video" data-category="video" data-style="Motion" data-name="Flyover">'
+            '<p>Video prompt.</p></article>'
+        )
+        rows = od.parse_catalog(compact)
+        self.assertEqual(len(rows), 1)
+        self.assertEqual((rows[0]["slug"], rows[0]["name"], rows[0]["summary"]), ("studio", "Studio", "Clean studio layout."))
+
     def test_bundle_resources_survive_adaptation(self):
         image = b"RIFF0000WEBPimage"
         prompt = "Original task\n\n## Content\nPreserve supplied content.\n"

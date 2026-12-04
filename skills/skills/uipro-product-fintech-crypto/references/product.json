@@ -8,7 +8,8 @@
     "Landing Page Pattern": "Conversion-Optimized",
     "Dashboard Style (if applicable)": "Real-Time Monitoring + Predictive",
     "Color Palette Focus": "Dark tech colors + trust + vibrant accents",
-    "Key Considerations": "Security perception. Real-time data critical."
+    "Key Considerations": "Security perception. Real-time data critical.",
+    "rtl_level": "partial"
   },
   "palette": {
     "No": "14",

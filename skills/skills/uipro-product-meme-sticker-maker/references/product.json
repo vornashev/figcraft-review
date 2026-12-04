@@ -8,7 +8,8 @@
     "Landing Page Pattern": "Feature-Rich Showcase + Social Proof",
     "Dashboard Style (if applicable)": "N/A - Creator focused",
     "Color Palette Focus": "Bold primary + comedic yellow + viral red + high saturation accent",
-    "Key Considerations": "Template library. Caption text overlay. Font variety. Reaction sticker packs. Share to all platforms. Fast creation."
+    "Key Considerations": "Template library. Caption text overlay. Font variety. Reaction sticker packs. Share to all platforms. Fast creation.",
+    "rtl_level": "full"
   },
   "palette": {
     "No": "130",

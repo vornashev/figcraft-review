@@ -8,7 +8,8 @@
     "Landing Page Pattern": "Bot Fleet Dashboard",
     "Dashboard Style (if applicable)": "Real-Time Monitoring + Process Analytics",
     "Color Palette Focus": "Dark bg + running green + failed red + queued amber + completed blue",
-    "Key Considerations": "Bot status grid (running/idle/failed). Queue depth. Process flow visualization. Exception handling alert. ROI metrics. Bot scheduling calendar. Audit trail."
+    "Key Considerations": "Bot status grid (running/idle/failed). Queue depth. Process flow visualization. Exception handling alert. ROI metrics. Bot scheduling calendar. Audit trail.",
+    "rtl_level": "caveats"
   },
   "palette": {
     "No": "188",

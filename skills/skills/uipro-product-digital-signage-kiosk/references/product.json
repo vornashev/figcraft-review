@@ -8,7 +8,8 @@
     "Landing Page Pattern": "Full-Screen Immersive",
     "Dashboard Style (if applicable)": "N/A - Display focused",
     "Color Palette Focus": "High contrast + brand accent + touch target emphasis (56px min)",
-    "Key Considerations": "Full-screen single-purpose layout. Touch targets ≥56px. Auto-rotate content. Offline fallback. Brightness-aware color palette. No scroll."
+    "Key Considerations": "Full-screen single-purpose layout. Touch targets ≥56px. Auto-rotate content. Offline fallback. Brightness-aware color palette. No scroll.",
+    "rtl_level": "full"
   },
   "palette": {
     "No": "174",

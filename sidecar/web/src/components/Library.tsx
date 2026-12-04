@@ -21,7 +21,7 @@ import {inMessage} from "../composer";
 const scrolls: Record<string, number> = {};  // where each screen was scrolled to
 const VIRTUAL_THRESHOLD = 60;
 
-export function Library() {
+export function Library({inDashboard = false}: {inDashboard?: boolean} = {}) {
   const s = useApp(s => [s.S.skills, s.skillPrefs, s.library, s.chat?.id, s.chat?.skills, s.draftSkills, s.S.skillDefaults, s.slashSources, s.draft, s.S.settings, s.S.downloads]), lib = s.library!, body = useRef<HTMLDivElement>(null);
   const card = lib.screen === "card", k = card ? skillOf(lib.name!, s) : undefined;
   const key = lib.screen + (card ? lib.name : "");
@@ -37,7 +37,7 @@ export function Library() {
         <span className="grow" />
         <button className="btn" data-page="add" onClick={() => set({library: {...lib, screen: "add"}})}>{t("+ Добавить навык")}</button>
       </>]
-    : card ? Card(s, lib, k) : lib.screen === "help" ? [<Help key="h" />, null] : [<Add key="a" />, null];
+    : card ? Card(s, lib, k, inDashboard) : lib.screen === "help" ? [<Help key="h" />, null] : [<Add key="a" />, null];
   return (
     <section className="skill-library page" id="skillLibrary" aria-label={t("Библиотека навыков")}>
       <BackTop id="libraryBack" title={title} sub={meta} onBack={A.libraryBack}>
@@ -261,7 +261,7 @@ function References({title, refs}: {title: string; refs: SkillReferences}) {
 
 const MODE_TEXT: Record<string, [string, string]> = {manual: [t("Вручную"), t("через / или закрепить в чате")], auto: [t("Сам"), t("агент берёт по описанию")],
   always: [t("Всегда"), t("с каждым сообщением")]};
-function Card(s: State, lib: Lib, k?: Skill): [React.ReactNode, React.ReactNode] {  // O: its look, what it does, how it applies, its files
+function Card(s: State, lib: Lib, k?: Skill, inDashboard = false): [React.ReactNode, React.ReactNode] {  // O: its look, what it does, how it applies, its files
   if (!k) return [<p key="none">{t("Навык больше не доступен в этом файле.")}</p>, null];
   const d = lib.detail, ro = k.source === "pen.dev";
   return [<>
@@ -286,12 +286,14 @@ function Card(s: State, lib: Lib, k?: Skill): [React.ReactNode, React.ReactNode]
         <small title={d.dir}>{d.dir}</small>
       </>}
   </>, <>
-    <div className="skill-apply">
-      <button className="btn primary" data-add-message disabled={k.mode === "always" || inMessage().includes(k.name)} onClick={() => A.addSkillToMessage(k)}>
-        {inMessage().includes(k.name) ? t("Уже в сообщении") : t("В сообщение")}</button>
-      <button className="btn" data-pin disabled={k.mode === "always"} onClick={() => A.togglePin(k).catch((err) => A.toast(err.message))}>
-        {k.mode === "always" ? t("Включён всегда") : pinned(s).includes(k.name) ? t("Убрать из чата") : t("Закрепить в чате")}</button>
-    </div>
+    {!inDashboard && (
+      <div className="skill-apply">
+        <button className="btn primary" data-add-message disabled={k.mode === "always" || inMessage().includes(k.name)} onClick={() => A.addSkillToMessage(k)}>
+          {inMessage().includes(k.name) ? t("Уже в сообщении") : t("В сообщение")}</button>
+        <button className="btn" data-pin disabled={k.mode === "always"} onClick={() => A.togglePin(k).catch((err) => A.toast(err.message))}>
+          {k.mode === "always" ? t("Включён всегда") : pinned(s).includes(k.name) ? t("Убрать из чата") : t("Закрепить в чате")}</button>
+      </div>
+    )}
     <button className={`btn${s.skillPrefs.favorites.includes(k.name) ? " favorite-active" : ""}`} data-favorite={k.name} aria-pressed={s.skillPrefs.favorites.includes(k.name)} onClick={() => toggleFavorite(k.name)}><Icon n={s.skillPrefs.favorites.includes(k.name) ? "starred" : "star"} />{t("Избранное")}</button>
     <span className="grow" />
     <button className="btn" data-folder onClick={() => api("/api/skill-folder", {name: k.name}).catch((err) => A.toast(err.message))}>{t("Папка")}</button>

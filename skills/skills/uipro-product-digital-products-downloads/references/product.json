@@ -8,7 +8,8 @@
     "Landing Page Pattern": "Feature-Rich Showcase + Conversion",
     "Dashboard Style (if applicable)": "E-commerce Analytics",
     "Color Palette Focus": "Product category colors + Brand + Success green",
-    "Key Considerations": "Product showcase. Preview. Pricing. Instant delivery. License management. Customer reviews."
+    "Key Considerations": "Product showcase. Preview. Pricing. Instant delivery. License management. Customer reviews.",
+    "rtl_level": "full"
   },
   "palette": {
     "No": "73",

@@ -8,7 +8,8 @@
     "Landing Page Pattern": "Hero-Centric Design",
     "Dashboard Style (if applicable)": "N/A - Utility focused",
     "Color Palette Focus": "Atmospheric gradients (sky blue → sunset → storm grey) + temp scale",
-    "Key Considerations": "Location auto-detect. Hourly horizontal scroll + daily/weekly list. Animated weather icons. Air quality index. UV/wind/humidity chips. Radar map overlay. Widget-friendly layout."
+    "Key Considerations": "Location auto-detect. Hourly horizontal scroll + daily/weekly list. Animated weather icons. Air quality index. UV/wind/humidity chips. Radar map overlay. Widget-friendly layout.",
+    "rtl_level": "partial"
   },
   "palette": {
     "No": "99",

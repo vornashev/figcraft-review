@@ -210,20 +210,20 @@ const useInputElementStyles = /*#__PURE__*/__styles({
 }, {
   d: [".f1f5gg8d{padding-left:var(--spacingHorizontalS);}", ".f1vdfbxk{padding-right:var(--spacingHorizontalS);}", ".fnphzt9{padding-left:calc(var(--spacingHorizontalM) + var(--spacingHorizontalSNudge));}", ".flt1dlf{padding-right:calc(var(--spacingHorizontalM) + var(--spacingHorizontalSNudge));}", ".fgiv446{padding-left:var(--spacingHorizontalXXS);}", ".ffczdla{padding-right:var(--spacingHorizontalXXS);}", ".fk8j09s{padding-left:var(--spacingHorizontalSNudge);}", ".fdw0yi8{padding-right:var(--spacingHorizontalSNudge);}", ".f1s2aq7o{color:var(--colorNeutralForegroundDisabled);}", ".f1c21dwh{background-color:var(--colorTransparentBackground);}", ".fdrzuqr{cursor:not-allowed;}", ".fahhnxm::-webkit-input-placeholder{color:var(--colorNeutralForegroundDisabled);}", ".fahhnxm::-moz-placeholder{color:var(--colorNeutralForegroundDisabled);}"]
 });
-const useContentClassName = /*#__PURE__*/__resetStyles("r1572tok", null, [".r1572tok{box-sizing:border-box;color:var(--colorNeutralForeground3);display:flex;}", ".r1572tok>svg{font-size:20px;}"]);
+const useContentClassName = /*#__PURE__*/__resetStyles("rmybs6o", null, [".rmybs6o{box-sizing:border-box;color:var(--colorNeutralForeground3);display:flex;}", ".rmybs6o>svg,.rmybs6o>.fui-Icon-font{font-size:20px;}"]);
 const useContentStyles = /*#__PURE__*/__styles({
   disabled: {
     sj55zd: "f1s2aq7o"
   },
   small: {
-    Duoase: "f3qv9w"
+    Baes7ir: "fgbto5u"
   },
   medium: {},
   large: {
-    Duoase: "f16u2scb"
+    Baes7ir: "f926jgu"
   }
 }, {
-  d: [".f1s2aq7o{color:var(--colorNeutralForegroundDisabled);}", ".f3qv9w>svg{font-size:16px;}", ".f16u2scb>svg{font-size:24px;}"]
+  d: [".f1s2aq7o{color:var(--colorNeutralForegroundDisabled);}", ".fgbto5u>svg,.fgbto5u>.fui-Icon-font{font-size:16px;}", ".f926jgu>svg,.f926jgu>.fui-Icon-font{font-size:24px;}"]
 });
 /**
  * Apply styling to the Input slots based on the state

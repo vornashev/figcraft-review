@@ -8,7 +8,8 @@
     "Landing Page Pattern": "Social Proof-Focused + Trust",
     "Dashboard Style (if applicable)": "Pet Health Dashboard",
     "Color Palette Focus": "Caring Blue + Pet-friendly colors + Warm accents",
-    "Key Considerations": "Pet services. Vet profiles. Online booking. Pet portal. Emergency info. Friendly animal imagery."
+    "Key Considerations": "Pet services. Vet profiles. Online booking. Pet portal. Emergency info. Friendly animal imagery.",
+    "rtl_level": "full"
   },
   "palette": {
     "No": "61",

@@ -8,7 +8,8 @@
     "Landing Page Pattern": "Interactive Product Demo",
     "Dashboard Style (if applicable)": "Drill-Down Analytics",
     "Color Palette Focus": "Clear hierarchy + functional colors",
-    "Key Considerations": "Ease of use. Speed & efficiency focus."
+    "Key Considerations": "Ease of use. Speed & efficiency focus.",
+    "rtl_level": "partial"
   },
   "palette": {
     "No": "16",

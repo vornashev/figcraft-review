@@ -8,7 +8,8 @@
     "Landing Page Pattern": "Search-First + Results Grid",
     "Dashboard Style (if applicable)": "N/A - Search focused",
     "Color Palette Focus": "Formal neutral + patent type chips + status badges (granted/pending/rejected)",
-    "Key Considerations": "Full-text patent search. Classification tree. Citation graph. Prior art comparison. Patent family view. PDF download. Legal status tracker."
+    "Key Considerations": "Full-text patent search. Classification tree. Citation graph. Prior art comparison. Patent family view. PDF download. Legal status tracker.",
+    "rtl_level": "partial"
   },
   "palette": {
     "No": "183",

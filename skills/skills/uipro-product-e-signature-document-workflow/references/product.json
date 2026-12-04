@@ -8,7 +8,8 @@
     "Landing Page Pattern": "Feature-Rich Showcase + Conversion",
     "Dashboard Style (if applicable)": "Document Pipeline Dashboard",
     "Color Palette Focus": "Trust navy + signature green + pending amber + neutral grey",
-    "Key Considerations": "Document preview with annotation. Signature placement UI. Multi-signer workflow. Audit trail. Compliance badges. Mobile signing. Expiry reminders."
+    "Key Considerations": "Document preview with annotation. Signature placement UI. Multi-signer workflow. Audit trail. Compliance badges. Mobile signing. Expiry reminders.",
+    "rtl_level": "caveats"
   },
   "palette": {
     "No": "175",

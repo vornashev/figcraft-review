@@ -8,7 +8,8 @@
     "Landing Page Pattern": "Feature-Rich Showcase + Interactive Demo",
     "Dashboard Style (if applicable)": "N/A - Utility focused",
     "Color Palette Focus": "Global blue + neutral grey + language flag accent",
-    "Key Considerations": "Real-time camera translation (OCR). Voice input and output. Offline mode. Conversation mode. Phrasebook."
+    "Key Considerations": "Real-time camera translation (OCR). Voice input and output. Offline mode. Conversation mode. Phrasebook.",
+    "rtl_level": "caveats"
   },
   "palette": {
     "No": "115",

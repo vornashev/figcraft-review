@@ -8,7 +8,8 @@
     "Landing Page Pattern": "Feature-Rich Showcase + Demo",
     "Dashboard Style (if applicable)": "N/A - Calendar focused",
     "Color Palette Focus": "Clean blue + event category accent colors + success green",
-    "Key Considerations": "Event color coding. Week/month/day views. Recurring events. Conflict detection. Multi-calendar sync."
+    "Key Considerations": "Event color coding. Week/month/day views. Recurring events. Conflict detection. Multi-calendar sync.",
+    "rtl_level": "caveats"
   },
   "palette": {
     "No": "110",

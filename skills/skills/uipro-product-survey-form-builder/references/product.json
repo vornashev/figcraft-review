@@ -8,7 +8,8 @@
     "Landing Page Pattern": "Interactive Product Demo",
     "Dashboard Style (if applicable)": "Response Analytics Dashboard",
     "Color Palette Focus": "Clean white + question accent + progress green + submit blue",
-    "Key Considerations": "Drag-drop form builder. Question type library. Conditional logic visualizer. Theme picker. Response dashboard with charts. Export CSV. Share link/QR/embed."
+    "Key Considerations": "Drag-drop form builder. Question type library. Conditional logic visualizer. Theme picker. Response dashboard with charts. Export CSV. Share link/QR/embed.",
+    "rtl_level": "partial"
   },
   "palette": {
     "No": "189",

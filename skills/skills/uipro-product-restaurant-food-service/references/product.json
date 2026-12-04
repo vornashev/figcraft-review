@@ -8,7 +8,8 @@
     "Landing Page Pattern": "Hero-Centric Design + Conversion",
     "Dashboard Style (if applicable)": "N/A - Booking focused",
     "Color Palette Focus": "Warm colors (Orange Red Brown) + appetizing imagery",
-    "Key Considerations": "Menu display. Online ordering. Reservation system. Food photography. Location/hours prominent."
+    "Key Considerations": "Menu display. Online ordering. Reservation system. Food photography. Location/hours prominent.",
+    "rtl_level": "full"
   },
   "palette": {
     "No": "34",

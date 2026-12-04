@@ -107,3 +107,7 @@ anti-polish-raw-aesthetic
 ## Preferred Mode
 
 auto
+
+## rtl_level
+
+full

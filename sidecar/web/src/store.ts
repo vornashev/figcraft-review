@@ -26,6 +26,7 @@ export type State = {
   canvasPage?: number;
   canvasDirty: boolean;
   canvasSaving: boolean;
+  canvasSaveFailed: boolean;
   canvasConnected: boolean;
   canvasZoom: number | null;
   canvasTabBarH: number;
@@ -96,7 +97,7 @@ try {
 
 let state: State = {
   canvasOpen: !!projectBase || (typeof location !== "undefined" && new URLSearchParams(location.search).has("canvas")), canvasLayers: [],
-  canvasDirty: false, canvasSaving: false, canvasConnected: false, canvasZoom: null, canvasTabBarH: 40, canvasTool: "move", canvasDevMode: false,
+  canvasDirty: false, canvasSaving: false, canvasSaveFailed: false, canvasConnected: false, canvasZoom: null, canvasTabBarH: 40, canvasTool: "move", canvasDevMode: false,
   workspaceMode, panelSide, panelWidth, dockPeek: false, canvasInspector,
   S: {doc: {}, selection: [], agents: [], chats: [], settings: {mode: "figcraft"}, running: [], modes: []},
   chat: null, view: "chat", settingsOpen: false, library: null,

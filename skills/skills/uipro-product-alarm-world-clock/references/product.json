@@ -8,7 +8,8 @@
     "Landing Page Pattern": "Minimal & Direct",
     "Dashboard Style (if applicable)": "N/A - Utility focused",
     "Color Palette Focus": "Deep dark + ambient glow accent + timezone gradient",
-    "Key Considerations": "Gentle wake (gradual volume). Timezone visualizer. Sleep tracking integration. Smart alarm skip. Bedtime mode."
+    "Key Considerations": "Gentle wake (gradual volume). Timezone visualizer. Sleep tracking integration. Smart alarm skip. Bedtime mode.",
+    "rtl_level": "partial"
   },
   "palette": {
     "No": "117",

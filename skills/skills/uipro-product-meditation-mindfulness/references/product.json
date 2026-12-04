@@ -8,7 +8,8 @@
     "Landing Page Pattern": "Storytelling-Driven + Social Proof",
     "Dashboard Style (if applicable)": "User Behavior Analytics",
     "Color Palette Focus": "Ultra-calm pastels (lavender/sage/sky) + breathing animation gradient",
-    "Key Considerations": "Breathing circle animation. Session duration picker. Ambient sound mixer. Streak/consistency tracking. Guided audio player. Sleep timer. Minimal chrome. Slow easing transitions only."
+    "Key Considerations": "Breathing circle animation. Session duration picker. Ambient sound mixer. Streak/consistency tracking. Guided audio player. Sleep timer. Minimal chrome. Slow easing transitions only.",
+    "rtl_level": "full"
   },
   "palette": {
     "No": "98",

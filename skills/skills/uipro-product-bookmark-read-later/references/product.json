@@ -8,7 +8,8 @@
     "Landing Page Pattern": "Minimal & Direct + Demo",
     "Dashboard Style (if applicable)": "N/A - List focused",
     "Color Palette Focus": "Paper warm white + ink neutral + minimal accent + tag colors",
-    "Key Considerations": "Fast save via share sheet. Article distraction-free view. Tags and collections. Offline sync. Reading progress."
+    "Key Considerations": "Fast save via share sheet. Article distraction-free view. Tags and collections. Offline sync. Reading progress.",
+    "rtl_level": "full"
   },
   "palette": {
     "No": "114",

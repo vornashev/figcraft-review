@@ -8,7 +8,8 @@
     "Landing Page Pattern": "Interactive Product Demo",
     "Dashboard Style (if applicable)": "App Builder Workspace",
     "Color Palette Focus": "Brand primary + component palette colors + canvas neutral + connect blue",
-    "Key Considerations": "Drag-drop canvas. Component library sidebar. Logic flow visual editor. Preview pane. Template gallery. Publish button. Version history."
+    "Key Considerations": "Drag-drop canvas. Component library sidebar. Logic flow visual editor. Preview pane. Template gallery. Publish button. Version history.",
+    "rtl_level": "caveats"
   },
   "palette": {
     "No": "180",

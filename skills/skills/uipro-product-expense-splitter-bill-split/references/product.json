@@ -8,7 +8,8 @@
     "Landing Page Pattern": "Minimal & Direct + Demo",
     "Dashboard Style (if applicable)": "N/A - Balance focused",
     "Color Palette Focus": "Success green + alert red + neutral grey + avatar accent colors",
-    "Key Considerations": "Group expense tracking. Debt simplification algorithm. Payment reminders. Multi-currency. Receipt photo import."
+    "Key Considerations": "Group expense tracking. Debt simplification algorithm. Payment reminders. Multi-currency. Receipt photo import.",
+    "rtl_level": "full"
   },
   "palette": {
     "No": "112",

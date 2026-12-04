@@ -25,6 +25,17 @@ For each frame in scope:
 2. The structure with `get_node` (`outline: true`), then only the fields you need (`fields: [...]`) for what looked wrong — sizes, gaps, paddings, fills, text styles, variable bindings.
 3. The file's design system from the first message (variables, text styles, components): a finding should name the token or component to use, not a raw value.
 
+## Evidence, not taste
+
+Press hard on real user blockers and leave deliberate, consistent design choices (density, radius, tone) alone. Always flag these triggers when you see them:
+
+- Text or control contrast failing its required ratio (4.5:1 body, 3:1 large text and UI boundaries).
+- Icon-only or ambiguous control with no clear label or affordance.
+- Content or controls clipped, overlapped, or truncated with no way to reach the full value.
+- State or meaning carried by colour alone (no icon or text cue).
+- Destructive action with no distinct treatment, confirmation or undo.
+- Error state that names no way to recover, or a semantic colour used against its meaning (e.g. danger red on a non-destructive action).
+
 ## What to check
 
 In order of weight — a few important findings beat many cosmetic ones:
@@ -36,6 +47,8 @@ In order of weight — a few important findings beat many cosmetic ones:
 6. **Copy** — unclear labels, inconsistent terms or case, placeholder text left in.
 
 ## Writing a suggestion
+
+Prefer the cheaper fix when proposing a change: **delete** redundant clutter or separators first → **reuse** an existing file variable, text style or component → **fix** the value → only then **add** something new.
 
 One problem per `propose` call:
 - `layer` — the smallest layer the problem concerns; for something missing, the frame it belongs in.

@@ -8,7 +8,8 @@
     "Landing Page Pattern": "Conversion-Optimized + Trust",
     "Dashboard Style (if applicable)": "Service Analytics",
     "Color Palette Focus": "Trust Blue + Safety Orange + Professional grey",
-    "Key Considerations": "Service list. Emergency contact. Booking. Price transparency. Certifications. Local trust signals."
+    "Key Considerations": "Service list. Emergency contact. Booking. Price transparency. Certifications. Local trust signals.",
+    "rtl_level": "full"
   },
   "palette": {
     "No": "55",

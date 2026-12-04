@@ -19,7 +19,7 @@ spec.loader.exec_module(collections)
 
 class Collections(unittest.TestCase):
     def test_every_import_has_originals_license_provenance_and_readable_local_previews(self):
-        expected = {"typeui": 67, "tweakcn": 42, "uipro": 79, "uipro-product": 192}
+        expected = {"typeui": 67, "tweakcn": 42, "uipro": 80, "uipro-product": 194}
         for prefix, count in expected.items():
             origin = prefix.split("-")[0]
             folders = sorted(f for f in (ROOT / "skills/skills").glob(prefix + "-*/SKILL.md")

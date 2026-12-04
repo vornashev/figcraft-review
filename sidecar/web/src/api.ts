@@ -39,7 +39,7 @@ export type Chat = ChatSummary & {streamSeq?: number; file?: string; saveFirstDe
 export type Model = {id: string; name: string; description?: string};
 export type Agent = {id: string; name: string; ok: boolean; path?: string; version?: string; account?: string; models: Model[]};
 export type Skill = {name: string; title: string; summary: string; description?: string; group: string; mode: string; source: string;
-  origin?: string; category?: string; style?: string; thumbnail?: string;
+  origin?: string; category?: string; style?: string; thumbnail?: string; thumbnailDark?: string;
   resource_kind?: string; formats?: string; resource_source?: string; access?: string;
   preview?: {colors?: string[]; font?: string}};
 export type SkillReferences = {images: {file: string; label: string; url: string}[]; links: {label: string; url: string}[]};
@@ -56,9 +56,14 @@ export type VariantSettings = {count?: number; orchestrator?: {agent: string; mo
   axis?: Axis; limit?: number; presets?: Preset[]};
 export type HiddenModels = Record<string, string[]>;
 export type Settings = {mode: string; agent?: string; model?: string; effort?: Effort | ""; shots?: boolean; follow?: boolean; variants?: VariantSettings; language?: "system" | "ru" | "en"; hiddenModels?: HiddenModels};
+export type OtherRunningProject = {
+  key: string; name: string; chat: string; title: string; agent: string;
+  step: string; steps: number; started: number; lanes: number;
+};
 export type ServerState = {
   doc: {path?: string; name?: string; error?: string}; selection: Layer[]; stale?: boolean; lang?: "ru" | "en";
-  running: {chat: string; file?: string; lane?: number}[]; chats: ChatSummary[]; modes: string[]; settings: Settings; agents: Agent[];
+  running: {chat: string; file?: string; lane?: number}[]; otherRunning?: OtherRunningProject[]; hostDirty?: boolean;
+  chats: ChatSummary[]; modes: string[]; settings: Settings; agents: Agent[];
   skills?: Skill[]; skillsVersion?: string; skillDefaults?: string[]; designMd?: {exists: boolean};
   downloads?: Record<string, Download>;
   update?: {version: string; url: string; auto: boolean} | null;  // a newer release; auto: the app installs it
@@ -69,6 +74,7 @@ export type ServerState = {
 export type Download = {running: boolean; done: number; total: number; error: string | null};
 
 export const projectBase = typeof location === "undefined" ? "" : location.pathname.match(/^\/p\/[a-f0-9]{16}(?=\/)/)?.[0] || "";
+export const projectKey = projectBase ? projectBase.slice(3) : null;
 
 export async function api<T = any>(path: string, body?: unknown): Promise<T> {
   const r = await fetch(projectBase + path, body ? {method: "POST", headers: {"Content-Type": body instanceof ArrayBuffer ? "application/octet-stream" : "application/json"},

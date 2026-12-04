@@ -8,7 +8,8 @@
     "Landing Page Pattern": "Minimal & Direct",
     "Dashboard Style (if applicable)": "N/A - Editor focused",
     "Color Palette Focus": "Clean white/cream + minimal accent + editor syntax colors",
-    "Key Considerations": "WYSIWYG or Markdown toggle. Folder/tag organization. Full-text search. Cloud sync. Typography-first. Distraction-free zen mode. Slash-command palette."
+    "Key Considerations": "WYSIWYG or Markdown toggle. Folder/tag organization. Full-text search. Cloud sync. Typography-first. Distraction-free zen mode. Slash-command palette.",
+    "rtl_level": "partial"
   },
   "palette": {
     "No": "93",

@@ -8,7 +8,8 @@
     "Landing Page Pattern": "Storytelling-Driven",
     "Dashboard Style (if applicable)": "N/A - Personal focused",
     "Color Palette Focus": "Warm paper tones (cream/linen) + muted ink + mood-coded accents",
-    "Key Considerations": "Calendar month-view entry. Mood tag selector (emoji/color). Photo/voice attachment. Writing prompts. Privacy lock (FaceID/PIN). Search across entries. Export to PDF."
+    "Key Considerations": "Calendar month-view entry. Mood tag selector (emoji/color). Photo/voice attachment. Writing prompts. Privacy lock (FaceID/PIN). Search across entries. Export to PDF.",
+    "rtl_level": "partial"
   },
   "palette": {
     "No": "100",

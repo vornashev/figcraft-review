@@ -8,7 +8,8 @@
     "Landing Page Pattern": "Storytelling-Driven + Hero-Centric",
     "Dashboard Style (if applicable)": "N/A - Portfolio focused",
     "Color Palette Focus": "Black + White + Minimal accent",
-    "Key Considerations": "Portfolio gallery. Before/after. Service packages. Booking system. Client galleries. Full-bleed imagery."
+    "Key Considerations": "Portfolio gallery. Before/after. Service packages. Booking system. Client galleries. Full-bleed imagery.",
+    "rtl_level": "full"
   },
   "palette": {
     "No": "53",

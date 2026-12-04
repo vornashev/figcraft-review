@@ -24,8 +24,14 @@ export function canvasControl() {
 }
 
 let saveHandler: (() => Promise<void>) | null = null;
+let saveWaiter: (() => Promise<void>) | null = null;
+let navigationAllowed = false;
 export function registerCanvasSave(fn: (() => Promise<void>) | null) { saveHandler = fn; }
 export function triggerCanvasSave() { return saveHandler?.(); }
+export function registerCanvasSaveWaiter(fn: (() => Promise<void>) | null) { saveWaiter = fn; }
+export function waitForCanvasSave() { return saveWaiter ? saveWaiter() : Promise.resolve(); }
+export function allowNavigation() { navigationAllowed = true; }
+export function isNavigationAllowed() { return navigationAllowed; }
 
 export function desiredCanvasChrome(_mode: WorkspaceMode, inspector: boolean) {
   // In FigCraft: view.toggleUi {on: true} hides all canvas chrome (ui_hidden=true);

@@ -8,7 +8,8 @@
     "Landing Page Pattern": "Feature-Rich Showcase + Conversion",
     "Dashboard Style (if applicable)": "Real-Time Monitoring + Route Analytics",
     "Color Palette Focus": "Blue (#2563EB) + Orange (tracking) + Green (delivered)",
-    "Key Considerations": "Real-time tracking. Delivery scheduling. Route optimization. Driver management. Status updates. Map integration."
+    "Key Considerations": "Real-time tracking. Delivery scheduling. Route optimization. Driver management. Status updates. Map integration.",
+    "rtl_level": "caveats"
   },
   "palette": {
     "No": "49",

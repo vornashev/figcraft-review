@@ -103,3 +103,7 @@ minimalism-and-swiss-style
 ## Preferred Mode
 
 auto
+
+## rtl_level
+
+full

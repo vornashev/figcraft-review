@@ -8,7 +8,8 @@
     "Landing Page Pattern": "Minimal & Direct + Demo",
     "Dashboard Style (if applicable)": "Executive Dashboard",
     "Color Palette Focus": "Vibrant primary + white space",
-    "Key Considerations": "Keep simple, show product quickly. Speed is key."
+    "Key Considerations": "Keep simple, show product quickly. Speed is key.",
+    "rtl_level": "full"
   },
   "palette": {
     "No": "2",

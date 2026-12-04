@@ -103,3 +103,7 @@ exaggerated-minimalism
 ## Preferred Mode
 
 dark
+
+## rtl_level
+
+full

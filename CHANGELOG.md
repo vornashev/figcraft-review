@@ -4,6 +4,20 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Added
+
+- Manage projects from the dashboard. Rename or duplicate a project, open its folder, archive and restore it, or remove it from the list. Deleting the file is a separate action with confirmation.
+- Follow running agents across projects. The dashboard shows their current step and opens the corresponding chat from a completion notification.
+- Browse and filter style previews and design systems from the dashboard or project composer. The library adds the `states` and `stress-test` skills and refreshes the UI UX Pro Max catalog to 80 styles and 194 product types.
+- Agents can insert editable Lucide vector icons by name. When a build step fails, the error identifies the affected layer and command.
+- Linux x86_64 bundle installations can update from dashboard settings or chat. The updater verifies the release checksum and keeps the previous installation. To enable updates on an older installation, download this release and run `./install.sh` once.
+
+### Fixed
+
+- Moving a large selection after Ctrl+A no longer stalls on the first movement when a locked layer is outside the viewport.
+- Moving one or several frames keeps them at the drop position, including when you grab them again before the canvas finishes rendering.
+- During a drag, overlapping layers keep their stacking order and nested layers retain their parent's clipping and opacity.
+
 ## [0.6.1] - 2026-11-30
 
 ### Fixed

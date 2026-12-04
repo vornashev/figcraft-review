@@ -8,7 +8,8 @@
     "Landing Page Pattern": "Feature-Rich Showcase",
     "Dashboard Style (if applicable)": "N/A - Game focused",
     "Color Palette Focus": "Vibrant + neon + immersive colors",
-    "Key Considerations": "Immersion priority. Performance critical."
+    "Key Considerations": "Immersion priority. Performance critical.",
+    "rtl_level": "partial"
   },
   "palette": {
     "No": "12",

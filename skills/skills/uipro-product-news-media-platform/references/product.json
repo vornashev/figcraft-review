@@ -8,7 +8,8 @@
     "Landing Page Pattern": "Hero-Centric Design + Feature-Rich",
     "Dashboard Style (if applicable)": "Media Analytics Dashboard",
     "Color Palette Focus": "Brand colors + High contrast + Category colors",
-    "Key Considerations": "Article layout. Breaking news. Categories. Search. Subscription. Mobile reading. Fast loading."
+    "Key Considerations": "Article layout. Breaking news. Categories. Search. Subscription. Mobile reading. Fast loading.",
+    "rtl_level": "partial"
   },
   "palette": {
     "No": "66",

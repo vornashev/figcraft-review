@@ -8,7 +8,8 @@
     "Landing Page Pattern": "Feature-Rich Showcase + Trust",
     "Dashboard Style (if applicable)": "IoT Sensor Dashboard",
     "Color Palette Focus": "Earth Green (#4A7C23) + Brown + Sky Blue",
-    "Key Considerations": "Crop monitoring. Weather data. IoT sensors. Yield tracking. Market prices. Sustainable imagery."
+    "Key Considerations": "Crop monitoring. Weather data. IoT sensors. Yield tracking. Market prices. Sustainable imagery.",
+    "rtl_level": "partial"
   },
   "palette": {
     "No": "50",

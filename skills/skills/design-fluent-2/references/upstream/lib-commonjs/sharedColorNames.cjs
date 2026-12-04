@@ -5,20 +5,20 @@ Object.defineProperty(exports, "__esModule", {
 function _export(target, all) {
     for(var name in all)Object.defineProperty(target, name, {
         enumerable: true,
-        get: all[name]
+        get: Object.getOwnPropertyDescriptor(all, name).get
     });
 }
 _export(exports, {
-    mappedStatusColorNames: function() {
+    get mappedStatusColorNames () {
         return mappedStatusColorNames;
     },
-    personaSharedColorNames: function() {
+    get personaSharedColorNames () {
         return personaSharedColorNames;
     },
-    statusSharedColorNames: function() {
+    get statusSharedColorNames () {
         return statusSharedColorNames;
     },
-    unusedSharedColorNames: function() {
+    get unusedSharedColorNames () {
         return unusedSharedColorNames;
     }
 });

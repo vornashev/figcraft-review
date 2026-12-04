@@ -8,7 +8,8 @@
     "Landing Page Pattern": "Social Proof-Focused",
     "Dashboard Style (if applicable)": "User Behavior Analytics",
     "Color Palette Focus": "Warm + Romantic (Pink/Red gradients)",
-    "Key Considerations": "Profile cards. Swipe interactions. Match animations. Safety features. Video chat."
+    "Key Considerations": "Profile cards. Swipe interactions. Match animations. Safety features. Video chat.",
+    "rtl_level": "caveats"
   },
   "palette": {
     "No": "28",

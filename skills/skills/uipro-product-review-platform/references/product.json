@@ -8,7 +8,8 @@
     "Landing Page Pattern": "Hero + Rating Summary + Review Feed",
     "Dashboard Style (if applicable)": "Review Analytics Dashboard",
     "Color Palette Focus": "Brand primary + star gold + positive green + negative red + verified blue",
-    "Key Considerations": "Star rating summary with distribution. Verified purchase badge. Photo/video reviews. Helpful/upvote. Filter by rating. Response from business. Sort by recency."
+    "Key Considerations": "Star rating summary with distribution. Verified purchase badge. Photo/video reviews. Helpful/upvote. Filter by rating. Response from business. Sort by recency.",
+    "rtl_level": "partial"
   },
   "palette": {
     "No": "187",

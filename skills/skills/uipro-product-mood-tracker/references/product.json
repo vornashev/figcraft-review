@@ -8,7 +8,8 @@
     "Landing Page Pattern": "Storytelling-Driven + Social Proof",
     "Dashboard Style (if applicable)": "N/A - Mood chart focused",
     "Color Palette Focus": "Emotion gradient (blue sad to yellow happy) + pastel per mood + insight accent",
-    "Key Considerations": "One-tap daily check-in. Emotion wheel selector. Mood calendar heatmap. Pattern insights. Export and share."
+    "Key Considerations": "One-tap daily check-in. Emotion wheel selector. Mood calendar heatmap. Pattern insights. Export and share.",
+    "rtl_level": "partial"
   },
   "palette": {
     "No": "138",

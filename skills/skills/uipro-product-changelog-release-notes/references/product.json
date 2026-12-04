@@ -8,7 +8,8 @@
     "Landing Page Pattern": "Timeline + Version List",
     "Dashboard Style (if applicable)": "N/A - Documentation focused",
     "Color Palette Focus": "Neutral bg + version badge colors (feat=green, fix=blue, breaking=red) + date grey",
-    "Key Considerations": "Chronological release feed. Semver badges. Breaking change warnings. Copy-paste install commands. Subscribe to feed. Search by version."
+    "Key Considerations": "Chronological release feed. Semver badges. Breaking change warnings. Copy-paste install commands. Subscribe to feed. Search by version.",
+    "rtl_level": "caveats"
   },
   "palette": {
     "No": "169",

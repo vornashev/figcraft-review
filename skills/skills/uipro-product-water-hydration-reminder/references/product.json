@@ -8,7 +8,8 @@
     "Landing Page Pattern": "Minimal & Direct + Demo",
     "Dashboard Style (if applicable)": "N/A - Daily goal focused",
     "Color Palette Focus": "Refreshing blue + water wave animation + goal progress accent",
-    "Key Considerations": "Tap to log quickly. Animated fill visualization. Custom reminders. Goal by weight/weather. Streak system. Widget."
+    "Key Considerations": "Tap to log quickly. Animated fill visualization. Custom reminders. Goal by weight/weather. Streak system. Widget.",
+    "rtl_level": "full"
   },
   "palette": {
     "No": "146",

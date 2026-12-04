@@ -1,5 +1,5 @@
 Object.defineProperty(exports, Symbol.toStringTag, { value: "Module" });
-//#region js/generated/layout-tokens.js
+// js/generated/layout-tokens.js
 const spacing01 = "0.125rem";
 const spacing02 = "0.25rem";
 const spacing03 = "0.5rem";
@@ -44,8 +44,7 @@ const layout04 = "3rem";
 const layout05 = "4rem";
 const layout06 = "6rem";
 const layout07 = "10rem";
-//#endregion
-//#region src/tokens.ts
+// src/tokens.ts
 /**
 * Copyright IBM Corp. 2018, 2026
 *
@@ -91,8 +90,7 @@ const unstable_tokens = [
 	"layout06",
 	"layout07"
 ];
-//#endregion
-//#region src/index.ts
+// src/index.ts
 const baseFontSize = 16;
 const rem = (px) => {
 	return `${px / 16}rem`;
@@ -202,7 +200,6 @@ const borderRadius = {
 	"border-radius-24": borderRadius24,
 	"border-radius-max": borderRadiusMax
 };
-//#endregion
 exports.baseFontSize = baseFontSize;
 exports.borderRadius = borderRadius;
 exports.borderRadius00 = borderRadius00;

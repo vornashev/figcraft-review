@@ -5,29 +5,29 @@ Object.defineProperty(exports, "__esModule", {
 function _export(target, all) {
     for(var name in all)Object.defineProperty(target, name, {
         enumerable: true,
-        get: all[name]
+        get: Object.getOwnPropertyDescriptor(all, name).get
     });
 }
 _export(exports, {
-    teamsDarkTheme: function() {
+    get teamsDarkTheme () {
         return _index.teamsDarkTheme;
     },
-    teamsDarkV21Theme: function() {
+    get teamsDarkV21Theme () {
         return _index.teamsDarkV21Theme;
     },
-    teamsHighContrastTheme: function() {
+    get teamsHighContrastTheme () {
         return _index.teamsHighContrastTheme;
     },
-    teamsLightTheme: function() {
+    get teamsLightTheme () {
         return _index.teamsLightTheme;
     },
-    teamsLightV21Theme: function() {
+    get teamsLightV21Theme () {
         return _index.teamsLightV21Theme;
     },
-    webDarkTheme: function() {
+    get webDarkTheme () {
         return _index1.webDarkTheme;
     },
-    webLightTheme: function() {
+    get webLightTheme () {
         return _index1.webLightTheme;
     }
 });

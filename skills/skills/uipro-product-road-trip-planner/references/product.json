@@ -8,7 +8,8 @@
     "Landing Page Pattern": "Storytelling-Driven + Hero-Centric",
     "Dashboard Style (if applicable)": "N/A - Trip focused",
     "Color Palette Focus": "Adventure warm sunset orange + map teal + stop markers + road neutral",
-    "Key Considerations": "Route planning with stops. Point-of-interest discovery. Gas/food/hotel along route. Offline maps. Trip sharing."
+    "Key Considerations": "Route planning with stops. Point-of-interest discovery. Gas/food/hotel along route. Offline maps. Trip sharing.",
+    "rtl_level": "caveats"
   },
   "palette": {
     "No": "156",

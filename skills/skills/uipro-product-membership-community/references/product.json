@@ -8,7 +8,8 @@
     "Landing Page Pattern": "Social Proof-Focused + Conversion",
     "Dashboard Style (if applicable)": "Community Analytics",
     "Color Palette Focus": "Community brand colors + Engagement accents",
-    "Key Considerations": "Member benefits. Pricing tiers. Community showcase. Events. Member directory. Exclusive content."
+    "Key Considerations": "Member benefits. Pricing tiers. Community showcase. Events. Member directory. Exclusive content.",
+    "rtl_level": "partial"
   },
   "palette": {
     "No": "71",

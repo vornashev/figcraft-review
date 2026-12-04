@@ -247,6 +247,7 @@ const OutlinedInput = /*#__PURE__*/React.forwardRef(function OutlinedInput(inPro
     }),
     fullWidth: fullWidth,
     inputComponent: inputComponent,
+    internalDisabledThemeFocusVisible: true,
     multiline: multiline,
     ref: ref,
     type: type,

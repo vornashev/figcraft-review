@@ -8,7 +8,8 @@
     "Landing Page Pattern": "Dashboard + Course Grid",
     "Dashboard Style (if applicable)": "Education Analytics Dashboard",
     "Color Palette Focus": "Calm blue + course category colors + grade green + alert red",
-    "Key Considerations": "Dashboard with enrolled courses. Assignment deadlines. Gradebook view. Discussion forums. File upload. Calendar integration. Mobile offline sync."
+    "Key Considerations": "Dashboard with enrolled courses. Assignment deadlines. Gradebook view. Discussion forums. File upload. Calendar integration. Mobile offline sync.",
+    "rtl_level": "partial"
   },
   "palette": {
     "No": "179",

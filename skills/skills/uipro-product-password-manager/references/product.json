@@ -8,7 +8,8 @@
     "Landing Page Pattern": "Trust & Authority + Feature-Rich",
     "Dashboard Style (if applicable)": "N/A - Vault focused",
     "Color Palette Focus": "Trust blue + security green + dark neutral",
-    "Key Considerations": "Security-first. Zero-knowledge architecture. Biometric unlock. Breach alert dashboard. Password generator."
+    "Key Considerations": "Security-first. Zero-knowledge architecture. Biometric unlock. Breach alert dashboard. Password generator.",
+    "rtl_level": "full"
   },
   "palette": {
     "No": "111",

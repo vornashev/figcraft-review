@@ -39,7 +39,7 @@ class Catalog(HTMLParser):
         if self.current is not None:
             if tag == "textarea" and "data-card-raw" in attrs:
                 self.raw = True
-            if tag == "p" and not self.raw:
+            if tag == "p" and not self.raw and "data-card-copy-status" not in attrs:
                 self.paragraph = True
 
     def handle_data(self, text):
@@ -62,14 +62,16 @@ class Catalog(HTMLParser):
 def parse_catalog(text):
     parser = Catalog()
     parser.feed(text)
-    entries = parser.entries
-    if not entries or len({e["slug"] for e in entries}) != len(entries):
+    entries = [e for e in parser.entries if e.get("category") in CATEGORIES]
+    if not entries or len({e.get("slug") for e in entries}) != len(entries):
         raise ValueError("Empty catalog or duplicate prompt slugs")
     for e in entries:
-        if not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", e["slug"]) or len("opendesign-" + e["slug"]) > 64:
-            raise ValueError(f"Invalid skill name: {e['slug']}")
-        if e["category"] not in CATEGORIES or not e["prompt"].strip() or not e["summary"].strip():
-            raise ValueError(f"Incomplete prompt: {e['slug']}")
+        slug = e.get("slug", "")
+        if not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", slug) or len("opendesign-" + slug) > 64:
+            raise ValueError(f"Invalid skill name: {slug}")
+        e["summary"] = " ".join(e["summary"].split())
+        if not e.get("name", "").strip() or not e.get("style", "").strip() or not e["summary"]:
+            raise ValueError(f"Incomplete prompt: {slug}")
     return entries
 
 

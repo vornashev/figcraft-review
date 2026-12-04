@@ -8,7 +8,8 @@
     "Landing Page Pattern": "Filter-Heavy Grid + Map",
     "Dashboard Style (if applicable)": "N/A - Listing focused",
     "Color Palette Focus": "Neutral bg + category color chips + map accent + verified badge",
-    "Key Considerations": "Category tree. Multi-filter sidebar. Map/list toggle. Verified badges. Reviews. Claim listing flow."
+    "Key Considerations": "Category tree. Multi-filter sidebar. Map/list toggle. Verified badges. Reviews. Claim listing flow.",
+    "rtl_level": "partial"
   },
   "palette": {
     "No": "165",

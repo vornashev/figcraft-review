@@ -8,7 +8,8 @@
     "Landing Page Pattern": "Feature-Rich Showcase",
     "Dashboard Style (if applicable)": "N/A - Game focused",
     "Color Palette Focus": "Game-theme felt green + dark wood + card back patterns",
-    "Key Considerations": "Real-time or async multiplayer. Game state sync. Tutorial mode. Match history. ELO rating system."
+    "Key Considerations": "Real-time or async multiplayer. Game state sync. Tutorial mode. Match history. ELO rating system.",
+    "rtl_level": "partial"
   },
   "palette": {
     "No": "122",

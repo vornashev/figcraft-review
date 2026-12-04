@@ -8,7 +8,8 @@
     "Landing Page Pattern": "Feature-Rich Showcase + Hero-Centric",
     "Dashboard Style (if applicable)": "N/A - Score focused",
     "Color Palette Focus": "Neon on black + pixel palette + score gold + danger red",
-    "Key Considerations": "Instant play with no login. Game Center leaderboards. Haptic feedback on collision. Offline. Controller support."
+    "Key Considerations": "Instant play with no login. Game Center leaderboards. Haptic feedback on collision. Offline. Controller support.",
+    "rtl_level": "partial"
   },
   "palette": {
     "No": "125",

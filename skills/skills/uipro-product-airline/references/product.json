@@ -8,7 +8,8 @@
     "Landing Page Pattern": "Conversion-Optimized + Feature-Rich",
     "Dashboard Style (if applicable)": "Operations Dashboard",
     "Color Palette Focus": "Sky Blue + Brand colors + Trust accents",
-    "Key Considerations": "Flight search. Booking. Check-in. Boarding pass. Loyalty program. Route maps. Mobile-first."
+    "Key Considerations": "Flight search. Booking. Check-in. Boarding pass. Loyalty program. Route maps. Mobile-first.",
+    "rtl_level": "caveats"
   },
   "palette": {
     "No": "65",

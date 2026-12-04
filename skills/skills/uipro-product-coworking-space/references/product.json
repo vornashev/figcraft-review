@@ -8,7 +8,8 @@
     "Landing Page Pattern": "Hero-Centric Design + Feature-Rich",
     "Dashboard Style (if applicable)": "Occupancy Dashboard",
     "Color Palette Focus": "Energetic colors + Wood tones + Brand accent",
-    "Key Considerations": "Space tour. Membership plans. Booking system. Amenities. Community events. Virtual tour."
+    "Key Considerations": "Space tour. Membership plans. Booking system. Amenities. Community events. Virtual tour.",
+    "rtl_level": "full"
   },
   "palette": {
     "No": "54",

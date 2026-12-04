@@ -8,7 +8,8 @@
     "Landing Page Pattern": "Social Proof-Focused + Conversion",
     "Dashboard Style (if applicable)": "Patient Analytics",
     "Color Palette Focus": "Fresh Blue + White + Smile Yellow accent",
-    "Key Considerations": "Services. Dentist profiles. Before/after. Online booking. Insurance. Patient testimonials. Friendly imagery."
+    "Key Considerations": "Services. Dentist profiles. Before/after. Online booking. Insurance. Patient testimonials. Friendly imagery.",
+    "rtl_level": "full"
   },
   "palette": {
     "No": "60",

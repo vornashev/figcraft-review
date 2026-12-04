@@ -1,0 +1,18 @@
+{
+  "images": [
+    {
+      "file": "assets/preview.webp",
+      "label": "Образец по палитре продукта"
+    }
+  ],
+  "links": [
+    {
+      "label": "Каталог UI UX Pro Max",
+      "url": "https://www.uupm.cc/"
+    },
+    {
+      "label": "Исходные таблицы",
+      "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/tree/5b829a25718a9156c809403bc09d259ca87e89b7/src/ui-ux-pro-max/data/"
+    }
+  ]
+}

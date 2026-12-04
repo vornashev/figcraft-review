@@ -5,9 +5,10 @@ import {t} from "../i18n";
 import {commandKey} from "../lib/keyboard";
 import {get, set, useApp} from "../store";
 
-import {canvasControl, measureCanvasTabBar, registerCanvasSave, syncCanvasChrome, syncCanvasTheme, type View, type Peers} from "../canvas";
+import {canvasControl, isNavigationAllowed, measureCanvasTabBar, registerCanvasSave, registerCanvasSaveWaiter, syncCanvasChrome, syncCanvasTheme, type View, type Peers} from "../canvas";
 import {focusAgentInput, toast, toggleWorkspaceMode} from "../actions";
 import {LoadingStatus} from "./bits";
+import {askConfirm} from "./ConfirmDialog";
 
 function download(name: string, bytes: ArrayBuffer) {
   const a = document.createElement("a");
@@ -49,8 +50,8 @@ export function LiveCanvas({path = "", hidden = false}: {path?: string; hidden?:
   pathRef.current = path;
 
   useEffect(() => {
-    set({canvasDirty: dirty, canvasSaving: busy, canvasConnected: live && !status});
-  }, [dirty, busy, live, status]);
+    set({canvasDirty: dirty, canvasSaving: busy, canvasSaveFailed: saveFailed, canvasConnected: live && !status});
+  }, [dirty, busy, saveFailed, live, status]);
 
   useEffect(() => {
     if (!live || hidden) return;
@@ -74,8 +75,18 @@ export function LiveCanvas({path = "", hidden = false}: {path?: string; hidden?:
   }, [hidden]);
 
   const guard = dirty || busy || saveFailed;
-  function restart(compatibility = false) {
-    if (guard && !window.confirm(t("На холсте есть несохранённые изменения. Закрыть его?"))) return;
+  async function restart(compatibility = false) {
+    if (guard) {
+      const choice = await askConfirm({
+        title: t("Перезагрузить холст?"),
+        body: t("На холсте есть несохранённые изменения. Переподключение заново загрузит документ с хоста."),
+        confirmLabel: t("Перезагрузить"),
+        confirmTone: "danger",
+        cancelLabel: t("Отмена"),
+        icon: "alert",
+      });
+      if (choice !== "confirm") return;
+    }
     set({canvasLayers: []});
     setInvite("");
     if (compatibility) setWebgl(true);
@@ -90,15 +101,19 @@ export function LiveCanvas({path = "", hidden = false}: {path?: string; hidden?:
     retry(n => n + 1);
   }, [rendererTimeout, webgl, guard]);
 
+  // Only guard unload while a save upload is actively in flight or local edits haven't synced to the live host.
+  // Once connected, ProjectApp keeps both running agents and unsaved edits alive across navigation to /projects.
+  const unloadGuard = busy || (dirty && !live);
   useEffect(() => {
-    if (!guard) return;
+    if (!unloadGuard) return;
     function warn(event: BeforeUnloadEvent) {
+      if (isNavigationAllowed()) return;
       event.preventDefault();
       event.returnValue = "";
     }
     window.addEventListener("beforeunload", warn);
     return () => window.removeEventListener("beforeunload", warn);
-  }, [guard]);
+  }, [unloadGuard]);
 
   async function save() {
     try {
@@ -113,9 +128,11 @@ export function LiveCanvas({path = "", hidden = false}: {path?: string; hidden?:
   saveRef.current = save;
   useEffect(() => {
     registerCanvasSave(() => saveRef.current());
+    registerCanvasSaveWaiter(() => pending.current);
     return () => {
       registerCanvasSave(null);
-      set({canvasDirty: false, canvasSaving: false, canvasConnected: false, canvasZoom: null});
+      registerCanvasSaveWaiter(null);
+      set({canvasDirty: false, canvasSaving: false, canvasSaveFailed: false, canvasConnected: false, canvasZoom: null});
     };
   }, []);
 
@@ -228,6 +245,7 @@ export function LiveCanvas({path = "", hidden = false}: {path?: string; hidden?:
           if (peers.status !== "live") throw new Error(t("Холст не подключён"));
           await api("/api/project/save", message.bytes);
           setSaveFailed(false);
+          setDirty(false);
           toast(t("Проект сохранён"), {tone: "ok"});
         }).catch(err => { setSaveFailed(true); toast(String(err), {tone: "danger"}); });
         pending.current = job;
@@ -420,8 +438,8 @@ export function LiveCanvas({path = "", hidden = false}: {path?: string; hidden?:
     {mountFrame && <iframe key={iframeKey} id="projectCanvas" data-invite={invite || undefined} ref={frame} title={t("Холст FigCraft")} src={"/figcraft-web/?control" + (webgl ? "&webgl" : "") + (projectBase ? "&host=parent" : "")} />}
     {status && <div className="live-status">
       {failed ? <><span role="status">{status}</span>
-        <button className="btn" onClick={() => restart()}>{t("Повторить")}</button>
-        {(projectBase || invite) && !webgl && <button className="btn" onClick={() => restart(true)}>WebGL2</button>}</>
+        <button className="btn" onClick={() => void restart()}>{t("Повторить")}</button>
+        {(projectBase || invite) && !webgl && <button className="btn" onClick={() => void restart(true)}>WebGL2</button>}</>
         : <LoadingStatus label={path ? status : undefined} />}
     </div>}
   </section>;

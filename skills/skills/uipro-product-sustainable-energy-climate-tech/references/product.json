@@ -8,7 +8,8 @@
     "Landing Page Pattern": "Interactive Demo + Data",
     "Dashboard Style (if applicable)": "Energy/Utilities Dashboard",
     "Color Palette Focus": "Earth Green + Sky Blue + Solar Yellow",
-    "Key Considerations": "Data transparency. Impact visualization. Low-carbon web design."
+    "Key Considerations": "Data transparency. Impact visualization. Low-carbon web design.",
+    "rtl_level": "partial"
   },
   "palette": {
     "No": "90",

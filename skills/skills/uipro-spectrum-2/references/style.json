@@ -27,5 +27,6 @@
   "Parent Style ID": "spectrum-design-system",
   "Replacement Domain": "",
   "Replacement ID": "",
-  "Preferred Mode": "auto"
+  "Preferred Mode": "auto",
+  "rtl_level": "full"
 }

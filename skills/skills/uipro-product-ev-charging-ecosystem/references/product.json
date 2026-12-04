@@ -8,7 +8,8 @@
     "Landing Page Pattern": "Hero-Centric Design",
     "Dashboard Style (if applicable)": "Energy/Utilities Dashboard",
     "Color Palette Focus": "Electric Blue (#009CD1) + Green",
-    "Key Considerations": "Charging station maps. Range estimation. Cost calculation. Environmental impact."
+    "Key Considerations": "Charging station maps. Range estimation. Cost calculation. Environmental impact.",
+    "rtl_level": "partial"
   },
   "palette": {
     "No": "25",

@@ -8,7 +8,8 @@
     "Landing Page Pattern": "Feature-Rich Showcase + Demo",
     "Dashboard Style (if applicable)": "User Behavior Analytics",
     "Color Palette Focus": "Brand primary + bubble contrast (sender/receiver) + typing grey",
-    "Key Considerations": "Bubble UI (left/right alignment). Typing indicators. Read receipts (✓✓). Image/file preview. Emoji reactions. Group avatars. Online status dots. Swipe-to-reply."
+    "Key Considerations": "Bubble UI (left/right alignment). Typing indicators. Read receipts (✓✓). Image/file preview. Emoji reactions. Group avatars. Online status dots. Swipe-to-reply.",
+    "rtl_level": "partial"
   },
   "palette": {
     "No": "92",

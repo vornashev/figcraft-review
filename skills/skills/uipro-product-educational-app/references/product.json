@@ -8,7 +8,8 @@
     "Landing Page Pattern": "Storytelling-Driven",
     "Dashboard Style (if applicable)": "User Behavior Analytics",
     "Color Palette Focus": "Playful colors + clear hierarchy",
-    "Key Considerations": "Engagement & ease of use. Age-appropriate design."
+    "Key Considerations": "Engagement & ease of use. Age-appropriate design.",
+    "rtl_level": "partial"
   },
   "palette": {
     "No": "9",

@@ -27,5 +27,6 @@
   "Parent Style ID": "dark-mode-oled",
   "Replacement Domain": "",
   "Replacement ID": "",
-  "Preferred Mode": "dark"
+  "Preferred Mode": "dark",
+  "rtl_level": "partial"
 }

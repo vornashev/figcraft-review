@@ -8,7 +8,8 @@
     "Landing Page Pattern": "Feature-Rich Showcase + Interactive Demo",
     "Dashboard Style (if applicable)": "Real-Time Monitoring + Map",
     "Color Palette Focus": "Transit brand line colors + real-time indicator green/red + map neutral",
-    "Key Considerations": "Real-time arrivals. Offline maps. Disruption alerts. Multi-modal routing. Fare calculation. Accessibility features."
+    "Key Considerations": "Real-time arrivals. Offline maps. Disruption alerts. Multi-modal routing. Fare calculation. Accessibility features.",
+    "rtl_level": "caveats"
   },
   "palette": {
     "No": "155",

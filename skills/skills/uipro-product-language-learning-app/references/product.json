@@ -8,7 +8,8 @@
     "Landing Page Pattern": "Feature-Rich Showcase + Social Proof",
     "Dashboard Style (if applicable)": "Learning Analytics",
     "Color Palette Focus": "Playful colors + Progress indicators + Country flags",
-    "Key Considerations": "Lesson structure. Progress tracking. Gamification. Speaking practice. Community. Achievement badges."
+    "Key Considerations": "Lesson structure. Progress tracking. Gamification. Speaking practice. Community. Achievement badges.",
+    "rtl_level": "caveats"
   },
   "palette": {
     "No": "78",

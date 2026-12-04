@@ -8,7 +8,8 @@
     "Landing Page Pattern": "Feature-Rich Showcase + Hero-Centric",
     "Dashboard Style (if applicable)": "N/A - Timeline editor focused",
     "Color Palette Focus": "Dark background + timeline track accent colors + effect preview vivid",
-    "Key Considerations": "Multi-track timeline. Licensed music library. Text overlays. Auto-captions. Export 9:16 / 16:9 / 1:1."
+    "Key Considerations": "Multi-track timeline. Licensed music library. Text overlays. Auto-captions. Export 9:16 / 16:9 / 1:1.",
+    "rtl_level": "caveats"
   },
   "palette": {
     "No": "127",

@@ -8,7 +8,8 @@
     "Landing Page Pattern": "Storytelling-Driven + Hero-Centric",
     "Dashboard Style (if applicable)": "Booking Analytics",
     "Color Palette Focus": "Vibrant destination colors + Sky Blue + Warm accents",
-    "Key Considerations": "Destination showcase. Booking system. Itinerary builder. Reviews. Inspiration galleries. Mobile-first."
+    "Key Considerations": "Destination showcase. Booking system. Itinerary builder. Reviews. Inspiration galleries. Mobile-first.",
+    "rtl_level": "full"
   },
   "palette": {
     "No": "37",

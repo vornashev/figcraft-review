@@ -671,6 +671,74 @@ class Bridge(unittest.TestCase):
         self.assertIn("14 Regular", issues["unstyledText"])
         self.assertEqual(issues["genericNames"]["count"], 3)
 
+    def test_build_icons_vectors_errors_and_inline_checks(self):
+        tree = {
+            "name": "Slide",
+            "width": 1280,
+            "height": 720,
+            "children": [
+                {"type": "icon", "icon": "MousePointer2", "size": 32, "x": 16, "y": 16, "color": "$deck/violet"},
+                {"type": "path", "name": "Arrow", "geometry": "M 0 0 Q 20 10 40 0", "stroke": "#5546C4", "strokeWidth": 2.5, "strokeLinecap": "round"},
+                {"type": "vector", "name": "Diamond", "points": [[0, 10], [10, 0], [20, 10], [10, 20]], "closed": True},
+            ],
+        }
+        owners = {}
+        steps, _ = bridge.expand({"tree": tree}, owners=owners)
+        # Icon expands into 32x32 frame + vector child + variable.bind on stroke
+        ico_frame = next(s for s in steps if s["command"] == "node.create" and s["params"].get("name") == "icon/mouse-pointer-2")
+        self.assertEqual((ico_frame["params"]["width"], ico_frame["params"]["height"]), (32, 32))
+        ico_vec = next(s for s in steps if s["command"] == "node.create" and s["params"].get("name") == "path")
+        self.assertEqual(ico_vec["params"]["type"], "vector")
+        self.assertTrue(ico_vec["params"]["path"].startswith("M"))
+        self.assertEqual(ico_vec["params"]["props"]["strokeCap"], "round")
+        ico_bind = next(s for s in steps if s["command"] == "variable.bind")
+        self.assertEqual(ico_bind["params"]["field"], "stroke")
+        self.assertEqual(ico_bind["params"]["variable"], "deck/violet")
+        # Path alias and vector points/closed stay at top-level of node.create
+        arrow = next(s for s in steps if s["command"] == "node.create" and s["params"].get("name") == "Arrow")
+        self.assertEqual(arrow["params"]["type"], "vector")
+        self.assertEqual(arrow["params"]["path"], "M 0 0 Q 20 10 40 0")
+        self.assertEqual(arrow["params"]["props"]["strokeWeight"], 2.5)
+        self.assertEqual(arrow["params"]["props"]["strokeCap"], "round")
+        self.assertEqual(arrow["params"]["props"]["fill"], "none", "stroked vector without fill defaults to none")
+        # Inline {{key}} interpolation inside strings emits the value, not the (val, found) tuple
+        tpl_steps, _ = bridge.expand({"defs": {"n": {"type": "text", "text": "{{idx}} / 08"}}, "tree": {"use": "n", "idx": "01"}})
+        self.assertEqual(tpl_steps[0]["params"]["text"], "01 / 08")
+        diamond = next(s for s in steps if s["command"] == "node.create" and s["params"].get("name") == "Diamond")
+        self.assertEqual(diamond["params"]["points"], [[0, 10], [10, 0], [20, 10], [10, 20]])
+        self.assertTrue(diamond["params"]["closed"])
+        self.assertNotIn("points", diamond["params"].get("props") or {})
+        self.assertNotIn("closed", diamond["params"].get("props") or {})
+        # Unknown Lucide icon gives helpful suggestion
+        bad_ico = bridge.build({"id": 1, "method": "tools/call", "params": {"name": "build", "arguments": {"tree": {"type": "icon", "icon": "mouse-pointer-99"}}}}, lambda m: {})
+        self.assertTrue(bad_ico["result"]["isError"])
+        self.assertIn("mouse-pointer", bad_ico["result"]["content"][0]["text"])
+        # Enriched batch error identifies layer, field, variable and double-$ mistake
+        def fail_send(msg):
+            return {"result": {"isError": True, "content": [{"type": "text", "text": "invalid parameters for `variable.bind`: step 1: no such variable"}]}}
+        bad_var = bridge.build({"id": 2, "method": "tools/call", "params": {"name": "build", "arguments": {"tree": {"name": "Заявка", "fill": "$$deck/lavender"}}}}, fail_send)
+        err_msg = bad_var["result"]["content"][0]["text"]
+        self.assertIn("Заявка", err_msg)
+        self.assertIn("$deck/lavender", err_msg)
+        self.assertIn("double '$'", err_msg)
+        # Inline lint + screenshot inside build
+        def ok_send(msg):
+            p = msg.get("params") or {}
+            name, a = p.get("name"), p.get("arguments") or {}
+            if name == "batch" and a.get("label") == "Build":
+                return {"result": {"content": [{"type": "text", "text": json.dumps([{"id": 50 + i} for i in range(len(a["commands"]))])}]}}
+            if name == "batch" and a.get("label") == "Lint meta":
+                return {"result": {"content": [{"type": "text", "text": json.dumps([{"variables": []}, []])}]}}
+            if name == "get_node":
+                return {"result": {"content": [{"type": "text", "text": json.dumps({"id": 50, "name": "Slide", "type": "FRAME", "width": 1280, "height": 720, "absoluteBounds": {"x": 0, "y": 0, "width": 1280, "height": 720}})}]}}
+            if name == "screenshot":
+                return {"result": {"content": [{"type": "image", "mimeType": "image/png", "data": "iVBORw0="}]}}
+            return {"result": {"content": [{"type": "text", "text": "{}"}]}}
+        built = bridge.build({"id": 3, "method": "tools/call", "params": {"name": "build", "arguments": {"tree": {"name": "Slide", "width": 1280, "height": 720}, "lint": True, "screenshot": True}}}, ok_send)
+        content = built["result"]["content"]
+        self.assertTrue(any(c.get("type") == "text" and c.get("text", "").startswith("lint: ") for c in content))
+        self.assertTrue(any(c.get("type") == "image" and c.get("data") == "iVBORw0=" for c in content))
+
     def test_tools_with_non_ascii_descriptions_survive_a_windows_code_page(self):
         """The agent reads the bridge's stdout as UTF-8: a code page (cp1252 on Windows) used to crash it on tools/list."""
         class Server(http.server.BaseHTTPRequestHandler):

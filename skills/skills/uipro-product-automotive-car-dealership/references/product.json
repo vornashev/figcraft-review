@@ -8,7 +8,8 @@
     "Landing Page Pattern": "Hero-Centric Design + Feature-Rich",
     "Dashboard Style (if applicable)": "Sales Intelligence Dashboard",
     "Color Palette Focus": "Brand colors + Metallic accents + Dark/Light",
-    "Key Considerations": "Vehicle showcase. 360° views. Comparison tools. Financing calculator. Test drive booking. High-quality imagery."
+    "Key Considerations": "Vehicle showcase. 360° views. Comparison tools. Financing calculator. Test drive booking. High-quality imagery.",
+    "rtl_level": "partial"
   },
   "palette": {
     "No": "52",

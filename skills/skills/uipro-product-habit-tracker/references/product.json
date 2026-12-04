@@ -8,7 +8,8 @@
     "Landing Page Pattern": "Social Proof-Focused + Demo",
     "Dashboard Style (if applicable)": "User Behavior Analytics",
     "Color Palette Focus": "Streak warm (amber/orange) + progress green + motivational accents",
-    "Key Considerations": "Streak calendar heatmap. Daily check-in interaction. Gamification (badges/levels/fire). Reminder push. Progress ring charts. Weekly/monthly stats. Motivational micro-copy."
+    "Key Considerations": "Streak calendar heatmap. Daily check-in interaction. Gamification (badges/levels/fire). Reminder push. Progress ring charts. Weekly/monthly stats. Motivational micro-copy.",
+    "rtl_level": "full"
   },
   "palette": {
     "No": "94",

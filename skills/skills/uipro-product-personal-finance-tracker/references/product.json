@@ -8,7 +8,8 @@
     "Landing Page Pattern": "Interactive Product Demo",
     "Dashboard Style (if applicable)": "Financial Dashboard",
     "Color Palette Focus": "Calm blue + success green + alert red + chart accents",
-    "Key Considerations": "Category pie/donut charts. Monthly trend lines. Budget progress bars. Transaction list with swipe actions. Receipt camera. Currency formatting. Recurring entries."
+    "Key Considerations": "Category pie/donut charts. Monthly trend lines. Budget progress bars. Transaction list with swipe actions. Receipt camera. Currency formatting. Recurring entries.",
+    "rtl_level": "partial"
   },
   "palette": {
     "No": "91",

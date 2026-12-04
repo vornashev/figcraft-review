@@ -8,7 +8,8 @@
     "Landing Page Pattern": "Social Proof-Focused + Trust",
     "Dashboard Style (if applicable)": "Parent Dashboard",
     "Color Palette Focus": "Bright primary + child-safe pastels + reward gold + interactive accent",
-    "Key Considerations": "Age-appropriate UI for 2-8. No ads. No dark patterns. Curriculum aligned. Parent progress reports. Reward system."
+    "Key Considerations": "Age-appropriate UI for 2-8. No ads. No dark patterns. Curriculum aligned. Parent progress reports. Reward system.",
+    "rtl_level": "caveats"
   },
   "palette": {
     "No": "152",

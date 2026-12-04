@@ -1,23 +1,32 @@
 """Updates from GitHub Releases: a newer version, this OS's installer for it, checked against the release's SHA256SUMS.
 
-Only the installed app (the Windows setup, the macOS .app: our own Python beside the code) updates itself; a source
-checkout or a terminal bundle is told where the release is.
+Managed Linux bundles use a stable current symlink. Windows and macOS installers carry their own Python.
 """
 import hashlib
 import json
 import os
 import platform
 import re
+import shutil
+import subprocess
 import sys
+import tarfile
 import tempfile
 import time
 import urllib.request
+from contextlib import contextmanager
+from pathlib import Path
 
 import desktop
 import i18n
 
 REPO = "vornashev/figcraft-review"
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # the app: agent/, sidecar/, skills/, plugin/
+# Python resolves the script directory on sys.path. Keep the stable path used to launch a managed Linux server or tray.
+if sys.platform == "linux":
+    entry_root = Path(os.path.abspath(sys.argv[0])).parent.parent
+    if entry_root.name == "current" and entry_root.resolve() == Path(ROOT).resolve():
+        ROOT = str(entry_root)
 RUNTIME = os.path.join(os.path.dirname(ROOT), "python")  # the installed app's own Python, beside ROOT
 CACHE = os.path.join(desktop.state_dir(), "update.json")
 DAY = 24 * 3600
@@ -45,17 +54,29 @@ def key(version):
     return (int(m[1]), int(m[2]), int(m[3]), tail)
 
 
+def linux_install():
+    """Only the stable bundle path created by install.sh may switch releases."""
+    root = Path(ROOT)
+    return (sys.platform == "linux" and root.name == "current" and root.parent.name == "figcraft-review"
+            and root.is_symlink() and (root / "plugin/figcraft-plugin.json").is_file()
+            and not (root / ".git").exists() and os.access(root.parent, os.W_OK | os.X_OK))
+
+
 def installed():
     """Whether this is the installed app, which can replace itself."""
+    if sys.platform == "linux":
+        return linux_install()
     return os.path.realpath(sys.executable).startswith(os.path.realpath(RUNTIME) + os.sep)
 
 
 def asset_name(version):
-    """This OS's installer in a release, or None (Linux: the tar.gz is installed by hand)."""
+    """This OS's installer in a release, or None for an unsupported platform."""
     if desktop.WINDOWS:
         return f"FigCraftReview-Setup-v{version}.exe"
     if desktop.MAC:
         return f"FigCraftReview-v{version}-macos-{'arm64' if platform.machine() == 'arm64' else 'x64'}.dmg"
+    if sys.platform == "linux" and platform.machine().lower() in ("x86_64", "amd64"):
+        return f"figcraft-review-v{version}-linux.tar.gz"
     return None
 
 
@@ -105,7 +126,9 @@ def summary(found):
     """What the chat and the tray show: {version, url, auto} (auto: one click installs it)."""
     if not found:
         return None
-    return {"version": found["version"], "url": found["url"], "auto": installed() and asset_name(found["version"]) in found["assets"]}
+    assets = found["assets"]
+    auto = installed() and "SHA256SUMS" in assets and asset_name(found["version"]) in assets
+    return {"version": found["version"], "url": found["url"], "auto": auto}
 
 
 def download(found, into=None):
@@ -124,6 +147,91 @@ def download(found, into=None):
     with open(path, "wb") as f:
         f.write(data)
     return path
+
+
+def unpack_linux(installer, stage):
+    """Extract only the regular files and directories produced by the Linux packager."""
+    with tarfile.open(installer, "r:gz") as archive:
+        for member in archive:
+            rel = Path(member.name)
+            if (rel.parts[:1] != ("figcraft-review",) or ".." in rel.parts
+                    or not (member.isdir() or member.isfile())):
+                raise ValueError(i18n.t("update.invalid_bundle"))
+            dest = stage / rel
+            if member.isdir():
+                dest.mkdir(parents=True, exist_ok=True)
+            else:
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                with archive.extractfile(member) as src, dest.open("xb") as out:
+                    shutil.copyfileobj(src, out)
+                dest.chmod(0o755 if member.mode & 0o111 else 0o644)
+
+
+@contextmanager
+def linux_release(found):
+    """Prepare a verified bundle alongside current. Discard it unless the caller commits the switch."""
+    import fcntl
+
+    current_link = Path(ROOT)
+    version = found["version"]
+    if not linux_install() or not key(version):
+        raise ValueError(i18n.t("update.no_installer"))
+    manager = current_link.parent
+    with (manager / "update.lock").open("a") as lock:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            raise ValueError(i18n.t("update.busy")) from None
+        original = current_link.resolve()
+        have = key(current())
+        if have is None or key(version) <= have:
+            raise ValueError(i18n.t("update.no_installer"))
+        stage = Path(tempfile.mkdtemp(prefix=f"v{version}-", dir=manager))
+        bundle = stage / "figcraft-review"
+        committed = False
+        try:
+            installer = Path(download(found, stage))
+            unpack_linux(installer, stage)
+            installer.unlink()
+            manifest = json.loads((bundle / "plugin/figcraft-plugin.json").read_text(encoding="utf-8"))
+            required = ("sidecar/server.py", "sidecar/launch.py", "sidecar/web/dist/index.html", "plugin/figcraft_review.wasm")
+            executables = ("agent/review.py", "sidecar/figcraft-agent", "engine/figcraft-cli")
+            if (not isinstance(manifest, dict) or manifest.get("version") != version
+                    or manifest.get("id") != "vornashev.figcraft-review"
+                    or not all((bundle / name).is_file() for name in (*required, *executables))
+                    or not all(os.access(bundle / name, os.X_OK) for name in executables)):
+                raise ValueError(i18n.t("update.invalid_bundle"))
+
+            # Load the new server and its dependencies before committing to this Python and bundle.
+            probe = subprocess.run([sys.executable, "-c", "import server, launch"], cwd=bundle / "sidecar",
+                                   capture_output=True)
+            if probe.returncode:
+                raise ValueError(i18n.t("update.invalid_bundle"))
+
+            def activate():
+                nonlocal committed
+                if current_link.resolve() != original:
+                    raise ValueError(i18n.t("update.busy"))
+                link = stage / "current"
+                link.symlink_to(bundle)
+                os.replace(link, current_link)
+                committed = True
+
+            try:
+                yield activate
+            except BaseException:
+                # A failed exec leaves the old server alive. Point its launchers back at that release.
+                if committed and current_link.resolve() == bundle:
+                    link = stage / "current"
+                    link.symlink_to(original)
+                    os.replace(link, current_link)
+                    committed = False
+                raise
+        except (tarfile.TarError, EOFError) as e:
+            raise ValueError(i18n.t("update.invalid_bundle")) from e
+        finally:
+            if not committed:
+                shutil.rmtree(stage)
 
 
 MAC_SWAP = r"""dmg="$1"; bundle="$2"; shift 2

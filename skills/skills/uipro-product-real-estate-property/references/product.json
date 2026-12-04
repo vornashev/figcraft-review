@@ -8,7 +8,8 @@
     "Landing Page Pattern": "Hero-Centric Design + Feature-Rich",
     "Dashboard Style (if applicable)": "Sales Intelligence Dashboard",
     "Color Palette Focus": "Trust Blue (#0077B6) + Gold accents + White",
-    "Key Considerations": "Property listings. Virtual tours. Map integration. Agent profiles. Mortgage calculator. High-quality imagery."
+    "Key Considerations": "Property listings. Virtual tours. Map integration. Agent profiles. Mortgage calculator. High-quality imagery.",
+    "rtl_level": "partial"
   },
   "palette": {
     "No": "36",

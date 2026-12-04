@@ -54,7 +54,9 @@ CATALOG = {
         "update.no_installer": "в релизе нет установщика для этой системы",
         "update.no_sum": "{name} нет в SHA256SUMS",
         "update.bad_sum": "контрольная сумма {name} не совпала",
-        "update.linux": "на Linux обновление ставится вручную",
+        "update.linux": "обновите приложение из настроек FigCraft Review",
+        "update.busy": "Установка уже обновляется. Повторите попытку позже.",
+        "update.invalid_bundle": "Архив не содержит подходящей сборки FigCraft Review.",
     },
     "en": {
         "md.title": "# FigCraft — {name} · {count}",
@@ -78,7 +80,9 @@ CATALOG = {
         "update.no_installer": "the release has no installer for this system",
         "update.no_sum": "{name} isn't in SHA256SUMS",
         "update.bad_sum": "the checksum of {name} didn't match",
-        "update.linux": "on Linux, install updates by hand",
+        "update.linux": "update from the FigCraft Review settings",
+        "update.busy": "This installation is being updated. Try again later.",
+        "update.invalid_bundle": "The archive does not contain a matching FigCraft Review bundle.",
     },
 }
 

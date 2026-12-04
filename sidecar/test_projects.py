@@ -160,7 +160,9 @@ class LiveProject(unittest.TestCase):
         ref = server.APP.upload({"name": "reference.png", "data": "aW1hZ2U="})
         body = {"requestId": "1234" * 8, "brief": "Кофейня", "format": "Дашборд",
                 "reference": {"path": ref["path"], "title": "reference.png"}, "agent": "codex", "model": "test", "effort": "high"}
+        seen_draft = []
         def draw(app, chat, reply, agent, model, text, chips, variants, draft):
+            seen_draft.append(draft)
             guest = app.guests.get(chat["file"], 0, agent.name)
             guest.run(lambda fc: fc.tool("create_node", {"type": "FRAME", "name": "Кофейня", "width": 320, "height": 200}))
             app.finish(chat, reply, None, None, guest, time.time())
@@ -172,18 +174,29 @@ class LiveProject(unittest.TestCase):
             deadline = time.monotonic() + 15
             while chat["messages"][-1]["running"] and time.monotonic() < deadline:
                 time.sleep(0.05)
+            draft_body = {**body, "requestId": "5678" * 8, "brief": "Презентация", "draft": True}
+            draft_created = server.create_project(draft_body)
+            draft_chat = next(c for c in server.APP.chats.values() if c.get("creationId") == draft_body["requestId"])
+            deadline = time.monotonic() + 15
+            while draft_chat["messages"][-1]["running"] and time.monotonic() < deadline:
+                time.sleep(0.05)
         reply = chat["messages"][-1]
         self.assertTrue(reply.get("projectSaved"), reply)
         self.assertNotIn("saveFirstDesign", chat)
         self.assertEqual(len(chat["messages"]), 2)
         self.assertEqual(reply["effort"], "high")
-        self.assertTrue(chat["messages"][0]["draft"])
+        self.assertFalse(chat["messages"][0].get("draft"))
+        self.assertFalse(reply.get("draft"))
+        self.assertTrue(draft_chat["messages"][0].get("draft"))
+        self.assertTrue(draft_chat["messages"][-1].get("draft"))
+        self.assertEqual(seen_draft, [False, True])
+        self.assertTrue(draft_created["url"].endswith("?chat=" + draft_chat["id"]))
         self.assertIn("Дашборд", chat["messages"][0]["text"])
         self.assertTrue(os.path.samefile(chat["messages"][0]["segments"][-1]["path"], ref["path"]))
         self.assertTrue(first["url"].endswith("?chat=" + chat["id"]))
-        self.assertEqual(len(list((folder / "output").glob("*.figcraft"))), 1)
+        self.assertEqual(len(list((folder / "output").glob("*.figcraft"))), 2)
         self.assertTrue(server.projects.thumbnail(first["path"]).startswith(b"\x89PNG"))
-        self.assertEqual(server.dashboard()["chats"][0]["id"], chat["id"])
+        self.assertIn(chat["id"], [item["id"] for item in server.dashboard()["chats"]])
         from fc import FC
         reopened = FC(file=first["path"])
         self.addCleanup(reopened.close)

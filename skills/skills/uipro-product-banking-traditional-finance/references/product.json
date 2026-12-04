@@ -8,7 +8,8 @@
     "Landing Page Pattern": "Trust & Authority + Feature-Rich",
     "Dashboard Style (if applicable)": "Financial Dashboard",
     "Color Palette Focus": "Navy (#0A1628) + Trust Blue + Gold accents",
-    "Key Considerations": "Security-first. Account overview. Transaction history. Mobile banking. Accessibility critical. Trust paramount."
+    "Key Considerations": "Security-first. Account overview. Transaction history. Mobile banking. Accessibility critical. Trust paramount.",
+    "rtl_level": "partial"
   },
   "palette": {
     "No": "42",

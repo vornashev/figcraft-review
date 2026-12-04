@@ -102,24 +102,33 @@ SYSTEM = """Ты работаешь в дизайн-файле FigCraft «{name}
 Читай и меняй макет его инструментами; редкие команды ищи через list_commands с filter. Не открывай, не переключай
 и не сохраняй документы: файл сохраняет дизайнер.
 Скорость и контекст:
-- В первом ходе уже даны карта холста (страницы, верхнеуровневые рамки с координатами и свободное место справа)
-  и дизайн-система файла (переменные, стили, компоненты). НЕ вызывай в начале inspect_document, variable.list,
-  style.list, component.list, если нужные данные уже перечислены выше.
+- В первом ходе уже даны карта холста (страницы, верхнеуровневые рамки с координатами и свободное место справа),
+  дизайн-система файла (переменные, стили, компоненты) и доступные шрифты системы. НЕ вызывай в начале
+  inspect_document, variable.list, style.list, component.list, text.fonts, если нужные данные уже перечислены выше.
 - Токены и стили создавай/обновляй ОДНИМ вызовом apply_tokens (можно передать style: "<имя скилла>" — импортирует
-  палитру, радиусы и шрифты за 0.2 с — и/или свои colors, numbers, strings, textStyles).
-- Новые экраны и блоки строй инструментом build: вложенное дерево, type "row"|"col", короткий текст "Привет" или
-  ["Привет","Body","$color/text"], "$имя" привязывает переменную, textStyle — стиль, component — экземпляр.
-  Для повторяющихся карточек, строк, пунктов меню ВСЕГДА используй defs + {{"use":"tpl","items":[…]}} с {{{{key}}}}
-  вместо копипасты JSON. Большой экран — сначала каркас с "placeholder": true на секции, затем build по секции.
+  палитру, радиусы и шрифты за 0.2 с — и/или свои colors, numbers, strings, textStyles; в textStyles числовой
+  letterSpacing — в px, проценты — строкой вида "5%" / "-2%"). Подбирай выразительную пару шрифтов из доступных
+  в системе (заголовок/основной + моно для клавиш, цифр, счётчиков), не лепи один Inter на всё.
+- Новые экраны и блоки строй инструментом build: вложенное дерево, type "row"|"col"|"frame"|"text"|"rectangle"|
+  "ellipse"|"line"|"arrow"|"polygon"|"star"|"vector"|"icon", короткий текст "Привет" или ["Привет","Body","$color/text"],
+  "$имя" привязывает переменную, textStyle — стиль, component — экземпляр. Для повторяющихся карточек, строк и слайдов
+  ВСЕГДА используй defs + {{"use":"tpl","items":[…]}} с {{{{key}}}} вместо копипасты JSON.
+- Иконки и графика: для иконок ВСЕГДА используй встроенные векторные иконки Lucide —
+  {{"type":"icon","icon":"mouse-pointer-2","size":24,"color":"$accent"}} (никогда не подменяй иконки сырыми
+  Unicode-символами вроде ↖ ▭ → ★). Для диаграмм, стрелок, ромбов, подчёркиваний и схем используй
+  {{"type":"vector","path":"M… Q…","stroke":"$accent","strokeWeight":2.5,"strokeCap":"round","strokeJoin":"round"}},
+  polygon (pointCount), arrow, dashes и rotation.
 - Много слоёв читай ОДНИМ вызовом get_nodes (ids:[…] или find:{{…}}) вместо циклов get_node.
   В деревьях слоёв пустые и null-поля опущены. Структуру смотри с outline: true или fields: ["name","width",…].
-- Проверка без лишних скриншотов: после сборки рамки запусти lint_frame (0 токенов картинок — ловит ⏳ заглушки,
-  нулевой размер, клиппинг, наложения текстов, сырые hex-цвета и текст без стиля), поправь найденное и сделай
-  ОДИН финальный screenshot (maxSize ≤ 1000) на экран, а не после каждой мелкой секции.
+- Итеративная визуальная проверка (не рисуй весь макет вслепую): передавай lint: true прямо в build (0 токенов
+  картинок — ловит ⏳ заглушки, нулевой размер, клиппинг, наложения текстов, сырые hex и текст без стиля). Для первого
+  опорного экрана/слайда сразу передай lint: true и screenshot: true прямо в build, чтобы проверить типографику,
+  контраст и графику ДО тиражирования остальных экранов. После просмотра скриншотов обязательно сделай короткий
+  проход визуальной доводки (batch / node.set), если видны дефекты композиции, стрелок или переносов.
 Частые команды run_command/batch (ids? — выделение; в batch ссылка на шаг — {{"$step": N}}):
-- node.set (ids?, name, x, y, width, height, fill/fills, stroke, strokeWeight, cornerRadius, opacity, effects, clip,
-  layout null|horizontal|vertical|grid, gap, padding, mainAlign, crossAlign, wrap, sizingH/sizingV fixed|hug|fill,
-  characters, fontFamily, fontStyle, fontSize, lineHeight, letterSpacing, textAlign, textAutoResize)
+- node.set (ids?, name, x, y, width, height, rotation, fill/fills, stroke, strokeWeight, strokeCap, strokeJoin, dashes,
+  cornerRadius, opacity, effects, clip, layout null|horizontal|vertical|grid, gap, padding, mainAlign, crossAlign, wrap,
+  sizingH/sizingV fixed|hug|fill, characters, fontFamily, fontStyle, fontSize, lineHeight, letterSpacing, textAlign, textAutoResize)
 - variable.bind (ids?, field, variable — имя/id, null отвязывает); style.apply (ids?, style, target? fill|stroke)
 - variable.createCollection {{name, modes?}}; variable.create {{collection, name, type, value|values}} (цвет: hex,
   {{"alias":v}}, {{"alpha":{{"variable":v,"opacity":0..1}}}} или {{"mix":{{"from","to","t"}}}}); variable.set {{variable, mode?, value}}
@@ -136,7 +145,8 @@ SYSTEM = """Ты работаешь в дизайн-файле FigCraft «{name}
 согласует предложения и попросит сделать согласованное.
 Комментарии FigCraft (треды на холсте) тоже приходят в сообщении, с id. Поправив, ответь в треде run_command
 comment.reply {{id, text: что сделано}} — подпись твоя; не решай тред (comment.resolve): его закроет дизайнер.
-Это интерфейс продукта, которым пользуются люди, а не картинка. Скиллы по дизайну приходят в сообщении:
+Для продуктовых интерфейсов делай живой интерфейс с реальными состояниями; для презентаций и визуальных макетов —
+выразительную композицию, чистую иерархию и наглядную графику. Скиллы по дизайну приходят в сообщении:
 выбранные дизайнером — текстом, им следуй; остальные — списком или через styles(query, group="task").
 Если просят составить DESIGN.md, ответь его текстом в блоке ```design-md — чат сам сохранит файл."""
 DESIGN_BLOCK = re.compile(r"```design-md[ \t]*\n(.*?)\n```", re.S)
@@ -163,8 +173,9 @@ AXES = {  # what the lanes of a run differ in
     "продуктового дизайнера: реальный источник вдохновения и что он даёт этому продукту. Задача, контент и "
     "сценарии у всех одни и те же.",
     "structure": "{n} разных структур в одной системе: система файла (его переменные и стили), закреплённая в чате или "
-    "одна из styles — у всех одна, style у directions одинаковый или пустой. Различаются раскладка, "
-    "иерархия, навигация и плотность; у каждого идея — какой сценарий она делает главным.",
+    "одна из styles — у всех одна, style у directions одинаковый или пустой. Выбери явную ось отличий (раскладка и "
+    "группировка, плотность, акценты, типографика или подача текста), дай осмысленные названия направлениям (не «Вариант 1») "
+    "и реальный контент без заглушек; у каждого идея — какой сценарий она делает главным.",
     "adaptive": "{n} ширин одного решения: один стиль у всех (система файла или один из styles), направления — "
     "устройства (телефон 390, планшет 834, десктоп 1440…), у каждого свой frame в directions. Контент и "
     "иерархия одни, раскладка — под ширину.",
@@ -211,6 +222,61 @@ REVIEW = """Дорожки закончили: {lanes}.
 Сравни варианты как продуктовый дизайнер: скриншот каждой рамки (screenshot одного узла, maxSize ≤ 1000) и проверка по
 self-check. Ответь таблицей «вариант · идея · сильная сторона · компромисс» и скажи, какой взял бы для этого продукта
 и что перенести из других. В макете ничего не меняй."""
+CREATION_GUIDES = {
+    "slides": (
+        "Гайд создания — Презентация:\n"
+        "Создай цельную презентацию: каждый верхнеуровневый фрейм — отдельный слайд 16:9 с единой типографикой, "
+        "сильным нарративом, наглядными схемами, векторными иконками Lucide и продуманным ритмом "
+        "(чередуй композиции и светлые/тёмные акценты; проверь обложку скриншотом сразу до остальных слайдов)."
+    ),
+    "landing": (
+        "Гайд создания — Лендинг:\n"
+        "Создай конверсионный лендинг (1440px, контейнер 1160–1200px): сильный hero на первом экране "
+        "(трансформация, а не список фич), чередование светлых и тёмных секций, реальный контент, векторные "
+        "иконки Lucide и чёткий главный CTA (проверь hero скриншотом сразу до остальных секций)."
+    ),
+    "mobile": (
+        "Гайд создания — Мобильное приложение:\n"
+        "Создай связный мобильный flow на экранах 390px (sizingV: hug, status bar + навигация/tab bar, единые "
+        "боковые отступы 16–20px) с основным экраном, ключевым сценарием и реалистичным пустым или "
+        "вспомогательным состоянием (проверь первый экран скриншотом сразу до остальных)."
+    ),
+    "webapp": (
+        "Гайд создания — Веб-приложение:\n"
+        "Создай продуманный десктопный интерфейс (1440×900) с одной доминирующей рабочей зоной, понятной "
+        "навигацией, чёткой иерархией действий, реальным контентом и ключевыми состояниями взаимодействия "
+        "(проверь главный экран скриншотом сразу до второстепенных)."
+    ),
+    "dashboard": (
+        "Гайд создания — Дашборд:\n"
+        "Создай считываемый продуктовый дашборд (1440×900): иерархия KPI с табличными цифрами, нативные графики "
+        "(donut-дуги, auto-layout столбцы, векторные тренды), строгие таблицы Table→Row→Cell, фильтры и "
+        "продуманное вторичное или пустое состояние (проверь главный экран скриншотом сразу)."
+    ),
+}
+FORMAT_ALIASES = {
+    "slides": "slides",
+    "презентация": "slides",
+    "presentation": "slides",
+    "landing": "landing",
+    "лендинг": "landing",
+    "landing page": "landing",
+    "mobile": "mobile",
+    "мобильное приложение": "mobile",
+    "mobile app": "mobile",
+    "webapp": "webapp",
+    "веб-приложение": "webapp",
+    "web app": "webapp",
+    "dashboard": "dashboard",
+    "дашборд": "dashboard",
+}
+FORMAT_SKILLS = {
+    "slides": ["figcraft-slides"],
+    "landing": ["figcraft-landing"],
+    "mobile": ["figcraft-mobile"],
+    "webapp": ["figcraft-webapp"],
+    "dashboard": ["figcraft-dashboard"],
+}
 register(
     globals(),
     (
@@ -226,6 +292,7 @@ register(
         "SPREAD",
         "SPREAD_TAIL",
         "REVIEW",
+        "CREATION_GUIDES",
     ),
 )  # their English: prompts_en.py
 
@@ -635,10 +702,12 @@ class App:
             "figcraftAsks": self.figcraft == "nocontrol" and desktop.figcraft_close_asks(),
             "chats": sorted(here, key=lambda c: -c["updated"]),
             "running": self.running(),
+            "otherRunning": other_running_for(self.doc.get("path")),
+            "hostDirty": bool(getattr(self, "dirty", False)),
             "designMd": self.design_md_state(),
             "skillsVersion": self.skills_etag(),
             "downloads": self.downloads,
-            "update": self.update,
+            "update": (self.owner or self).update,
             "skillDefaults": self.settings.get("fileSkills", {}).get(self.doc.get("path") or "", []),
         }
 
@@ -662,6 +731,7 @@ class App:
         "category",
         "style",
         "thumbnail",
+        "thumbnailDark",
         "resource_kind",
         "formats",
         "resource_source",
@@ -791,7 +861,11 @@ class App:
         found = update.summary(update.check())  # GitHub is asked at most once a day
         if found != self.update:
             self.update = found
-            self.push({"type": "state", "state": self.state()})
+            with PROJECT_LOCK:
+                apps = [self, *PROJECTS.values()]
+            for app in apps:
+                if app.listeners:
+                    app.push({"type": "state", "state": app.state()})
 
     def open_canvas(self, body):
         path = body.get("path")
@@ -1053,8 +1127,6 @@ class App:
                     if self.skill_snapshot is not None and etag != self.skill_snapshot:
                         self.push({"type": "skills", "skillsVersion": etag})
                     self.skill_snapshot = etag
-            if n % 3600 == 5:
-                threading.Thread(target=self.check_update, daemon=True).start()
             if n % 60 == 0:
                 self.guests.reap({(v[1], v[2]) for v in self.procs.values()})
             if n % 30 == 7 and self.models_may_have_changed():  # an agent updated under the app: relist its models
@@ -1119,6 +1191,43 @@ class App:
     def history(run):
         return run(lambda fc: list((fc.doc(0).get("history") or {}).get("undo") or []))
 
+    _FONT_ROLES = (
+        ("гротеск", ("Onest", "Golos Text", "Inter", "Manrope", "Plus Jakarta Sans", "Geist", "Montserrat", "Space Grotesk", "DM Sans", "Roboto", "SF Pro", "Helvetica Neue")),
+        ("антиква", ("Playfair Display", "Newsreader", "Lora", "Merriweather", "Source Serif 4", "PT Serif", "Georgia")),
+        ("моно", ("IBM Plex Mono", "JetBrains Mono", "Fira Code", "SF Mono", "Roboto Mono", "DejaVu Sans Mono")),
+        ("рукописный", ("Caveat", "Shantell Sans", "Neucha", "Marck Script", "Bad Script", "Kalam", "Pacifico", "Amatic SC", "Virgil", "Excalifont")),
+    )
+
+    def _system_fonts_line(self, fc, raw_fonts=None, allow_cmd=True):
+        """One compact catalog line listing curated installed fonts by role so the agent skips text.fonts."""
+        installed = getattr(self, "_installed_fonts_cache", None)
+        if installed is None:
+            raw = raw_fonts
+            if raw is None and allow_cmd:
+                try:
+                    raw = fc.cmd("text.fonts")
+                except Exception:
+                    return ""
+            if raw is None:
+                return ""
+            flist = raw.get("fonts") or raw.get("families") or [] if isinstance(raw, dict) else (raw or [])
+            installed = sorted({
+                str(x.get("family") if isinstance(x, dict) else x).strip()
+                for x in flist
+                if (x.get("family") if isinstance(x, dict) else x)
+            })
+            if installed:
+                self._installed_fonts_cache = installed
+        if not installed:
+            return ""
+        by_low = {f.lower(): f for f in installed}
+        parts = []
+        for role, candidates in self._FONT_ROLES:
+            found = [by_low[c.lower()] for c in candidates if c.lower() in by_low][:5]
+            if found:
+                parts.append(f"{tr(role)}: {', '.join(found)}")
+        return (tr("Шрифты системы: ") + "; ".join(parts)) if parts else ""
+
     def catalog(self, run):
         """The file's canvas map and design system for an agent's first turn: pages, top-level frames with bounds
         and the free spot right of them, variables with values, text styles, components — so the agent skips
@@ -1154,21 +1263,23 @@ class App:
             except Exception:
                 pass
             read_batch = getattr(fc, "supports_read_batch", False)
-            v = styles = raw_comps = None
+            v = styles = raw_comps = raw_fonts = None
+            need_fonts = getattr(self, "_installed_fonts_cache", None) is None
             if read_batch:
                 try:
-                    meta = fc.batch(
-                        [
-                            {"command": "variable.list", "params": {}},
-                            {"command": "style.list", "params": {}},
-                            {"command": "component.list", "params": {}},
-                        ],
-                        label="Catalog",
-                    )
-                    if isinstance(meta, list) and len(meta) == 3 and isinstance(meta[0], dict):
+                    batch_cmds = [
+                        {"command": "variable.list", "params": {}},
+                        {"command": "style.list", "params": {}},
+                        {"command": "component.list", "params": {}},
+                        *([{"command": "text.fonts", "params": {}}] if need_fonts else []),
+                    ]
+                    meta = fc.batch(batch_cmds, label="Catalog")
+                    if isinstance(meta, list) and len(meta) >= 3 and isinstance(meta[0], dict):
                         v, styles, raw_comps = meta[0], meta[1] or [], meta[2] or []
+                        if need_fonts and len(meta) >= 4:
+                            raw_fonts = meta[3]
                 except Exception:
-                    v = styles = raw_comps = None
+                    v = styles = raw_comps = raw_fonts = None
             if v is None:
                 v = fc.cmd("variable.list")
             names = {x.get("id"): x.get("name") for x in v.get("variables") or []}
@@ -1195,6 +1306,9 @@ class App:
             fonts = sorted({(s.get("style") or {}).get("font_family") for s in styles if s.get("type") == "text" and (s.get("style") or {}).get("font_family")})
             if fonts:
                 out.append(tr("Шрифты файла: ") + ", ".join(fonts[:12]))
+            sys_fonts = self._system_fonts_line(fc, raw_fonts=raw_fonts, allow_cmd=not read_batch)
+            if sys_fonts:
+                out.append(sys_fonts)
             for kind, title in (
                 ("paint", tr("Стили заливки")),
                 ("effect", tr("Стили эффектов")),
@@ -1717,6 +1831,7 @@ class App:
                 "model": model,
                 "parts": [],
                 "running": True,
+                "started": time.time(),
                 **({"draft": True} if draft else {}),
                 **(extra or {}),
             }
@@ -1725,6 +1840,7 @@ class App:
             self.save(chat["file"])
             self.push_chat(chat, appended=2)
         self.push({"type": "running", "running": self.running()})
+        push_dashboard_activity(force=True)
         chips = [s for s in segs if s.get("kind") != "text"]
         threading.Thread(
             target=self.turn, args=(chat, reply, agent, model, text, chips, variants, draft), daemon=True
@@ -2080,6 +2196,9 @@ class App:
                     reply["denied"] = ev["denied"]
                 return ev.get("error")
             self.push_message(chat, reply, soon=k == "delta")
+        if k == "step":
+            file_path = chat.get("file") or ""
+            push_dashboard_activity(force=False, project_key=key_of(project_path(file_path)) if file_path else None)
 
     @staticmethod
     def turn_cost(holder, reported):
@@ -2170,7 +2289,7 @@ class App:
         with self.lock:
             reply["running"] = False
             reply["took"] = round(time.time() - started)
-            for k in ("liveContext", "liveOutput", "liveTurns"):
+            for k in ("liveContext", "liveOutput", "liveTurns", "started"):
                 reply.pop(k, None)
             if changes:
                 reply["changes"] = changes
@@ -2195,6 +2314,9 @@ class App:
         self.push_chat(chat, reply, head)
         self.push({"type": "running", "running": self.running()})
         self.push({"type": "remarks"})
+        push_dashboard_activity(force=True, refresh=True)
+        if not lane:
+            broadcast_notification(chat, reply, self)
         if time.time() - started > 20 and not lane:  # long enough to have looked away
             self.notify(chat, reply)
 
@@ -2444,6 +2566,7 @@ class App:
                     "model": lane["model"],
                     "parts": [],
                     "running": True,
+                    "started": time.time(),
                     "lane": {
                         "run": run,
                         "n": first + i,
@@ -2477,6 +2600,7 @@ class App:
         for r in started:
             threading.Thread(target=self.lane_turn, args=(chat, r), daemon=True).start()
         self.push({"type": "running", "running": self.running()})
+        push_dashboard_activity(force=True)
         return (
             tr("Рамки поставлены, дорожки ({n}) запущены:\n", n=len(ids))
             + "\n".join(
@@ -2542,6 +2666,7 @@ class App:
                 w, h = int(src.get("width") or 1440), int(src.get("height") or 900)
                 r = {
                     "role": "assistant", "agent": agent.id, "model": model, "parts": [], "running": True,
+                    "started": time.time(),
                     **({"draft": True} if draft else {}),
                     "lane": {
                         "run": run_id, "n": first + i, "of": len(sources), "title": title, "axis": "screens",
@@ -2566,6 +2691,7 @@ class App:
         for r in started:
             threading.Thread(target=self.lane_turn, args=(chat, r), daemon=True).start()
         self.push({"type": "running", "running": self.running()})
+        push_dashboard_activity(force=True)
         return chat
 
     def lane_brief(self, chat, lane, task):
@@ -2749,7 +2875,7 @@ class App:
             if kind == "retry":
                 old["retried"] = True
                 run["stopped"] = False
-            reply = {"role": "assistant", "agent": agent.id, "model": model, "parts": [], "running": True, "lane": lane}
+            reply = {"role": "assistant", "agent": agent.id, "model": model, "parts": [], "running": True, "started": time.time(), "lane": lane}
             chat["messages"].append(reply)
             tid = f"{chat['id']}:{n}"
             self.procs[tid] = (None, chat["file"], n)
@@ -2759,6 +2885,7 @@ class App:
             self.save(chat["file"])
             self.push_chat(chat, old, appended=2 if text else 1)
         self.push({"type": "running", "running": self.running()})
+        push_dashboard_activity(force=True)
         threading.Thread(
             target=self.lane_turn, args=(chat, reply, [s for s in segs if s.get("kind") != "text"]), daemon=True
         ).start()
@@ -3131,6 +3258,28 @@ class App:
         return {"unit": "auto"}
 
     @staticmethod
+    def _letter_spacing(val):
+        if val is None or val == "auto":
+            return None
+        if isinstance(val, dict):
+            return val
+        if isinstance(val, str):
+            s = val.strip().lower()
+            if s in ("", "auto"):
+                return None
+            if s.endswith("%"):
+                return {"unit": "percent", "value": float(s[:-1])}
+            if s.endswith("px"):
+                return {"unit": "pixels", "value": float(s[:-2])}
+            try:
+                val = float(s)
+            except ValueError:
+                return None
+        if isinstance(val, (int, float)) and not isinstance(val, bool):
+            return {"unit": "pixels", "value": float(val)}
+        return None
+
+    @staticmethod
     def _resolve_font(family, installed, subs):
         if not family or not installed:
             return family or "Inter"
@@ -3252,12 +3401,13 @@ class App:
             for raw_name, spec in text_styles.items():
                 sname = f"{prefix}{raw_name}" if prefix and not raw_name.startswith(prefix) else raw_name
                 if isinstance(spec, list) and len(spec) >= 3:
+                    ls = self._letter_spacing(spec[4]) if len(spec) >= 5 else None
                     val = {
                         "fontFamily": self._resolve_font(str(spec[0]), installed, font_subs),
                         "fontStyle": str(spec[1]),
                         "fontSize": float(spec[2]),
                         **({"lineHeight": self._measure(spec[3])} if len(spec) >= 4 else {}),
-                        **({"letterSpacing": self._measure(spec[4], "percent")} if len(spec) >= 5 else {}),
+                        **({"letterSpacing": ls} if ls is not None else {}),
                     }
                 elif isinstance(spec, dict):
                     val = {
@@ -3268,7 +3418,9 @@ class App:
                     if "lineHeight" in spec:
                         val["lineHeight"] = self._measure(spec["lineHeight"])
                     if "letterSpacing" in spec:
-                        val["letterSpacing"] = self._measure(spec["letterSpacing"], "percent")
+                        ls = self._letter_spacing(spec["letterSpacing"])
+                        if ls is not None:
+                            val["letterSpacing"] = ls
                 else:
                     continue
                 style_names.append(sname)
@@ -3317,6 +3469,7 @@ class ProjectApp(App):
         super().__init__(owner)
         self.path = path
         self.requests = 0
+        self.dirty = False
         self.supports_prepared_save = True
         self.supports_matching_snapshot = True
         self.last_used = time.monotonic()
@@ -3367,9 +3520,21 @@ class ProjectApp(App):
 
     def watch(self):
         maintenance = time.monotonic()
+        dirty_checked = 0.0
         while self.fc.p.poll() is None:
             try:
-                peers = self.call(lambda fc: fc.cmd("collab.peers"))
+                now = time.monotonic()
+                check_dirty = now - dirty_checked >= 2.0
+                if check_dirty:
+                    peers, docs = self.call(lambda fc: (fc.cmd("collab.peers"), fc.cmd("doc.list")))
+                    dirty_checked = now
+                    dirty = bool(docs and any(doc.get("dirty") is not False for doc in docs))
+                    if dirty != self.dirty:
+                        self.dirty = dirty
+                        self.push({"type": "host-dirty", "dirty": dirty})
+                        push_dashboard_activity(force=True)
+                else:
+                    peers = self.call(lambda fc: fc.cmd("collab.peers"))
                 if self.retire_if_idle(peers):
                     return
                 self.last_ok = time.time()
@@ -3403,6 +3568,12 @@ class ProjectApp(App):
                 return snapshot
         return self.fc.cmd("file.saveAs", data=True)
 
+    def _mark_saved(self):
+        if self.dirty:
+            self.dirty = False
+            self.push({"type": "host-dirty", "dirty": False})
+        push_dashboard_activity(force=True, refresh=True)
+
     def save_project(self, body):
         # file.save without a destination uses FigCraft's external-change protection.
         snapshot = body["snapshot"]
@@ -3412,6 +3583,7 @@ class ProjectApp(App):
             # Compare and save within one native command. Older CLIs and snapshots
             # with extra archive members use the semantic comparison below.
             encoded = snapshot if isinstance(snapshot, str) else base64.b64encode(snapshot).decode("ascii")
+            saved_result = None
             with self.fc_lock:
                 self.fc.cmd("collab.peers")
                 try:
@@ -3422,11 +3594,15 @@ class ProjectApp(App):
                     self.supports_matching_snapshot = False
                 else:
                     if result["saved"]:
-                        return result
+                        saved_result = result
+            if saved_result is not None:
+                self._mark_saved()
+                return saved_result
         expected, required_assets = projects.content(snapshot)
         deadline = time.monotonic() + 12
         retry_delay = 0.1
         while True:
+            saved = None
             with self.fc_lock:
                 self.fc.cmd("collab.peers")
                 actual = self.prepare_snapshot()
@@ -3437,24 +3613,201 @@ class ProjectApp(App):
                     if design == expected and required_assets.items() <= assets.items():
                         if revision is None:
                             self.fc.cmd("file.save")
-                            return {"saved": True}
-                        result = self.fc.cmd("file.save", preparedRevision=revision)
-                        revision = None  # commit consumed the prepared buffer, even if stale
-                        if result["saved"]:
-                            return {"saved": True}
+                            saved = {"saved": True}
+                        else:
+                            result = self.fc.cmd("file.save", preparedRevision=revision)
+                            revision = None  # commit consumed the prepared buffer, even if stale
+                            if result["saved"]:
+                                saved = {"saved": True}
                 finally:
                     if revision is not None:
                         self.fc.cmd("file.saveAs", prepare=False)
-                if time.monotonic() >= deadline:
+                if saved is None and time.monotonic() >= deadline:
                     raise ValueError(tr("Холст и хост ещё не синхронизированы"))
+            if saved is not None:
+                self._mark_saved()
+                return saved
             time.sleep(retry_delay)
             retry_delay = min(1, retry_delay * 2)
 
 
+SERVER_VERSION = update.current()
 APP = App()
 PROJECTS = {}
 PROJECT_LOCK = threading.RLock()
+DASHBOARD_LISTENERS = []
+DASHBOARD_LOCK = threading.Lock()
+_ACTIVITY_LAST_PUSH = {}
 RECENTS = os.path.join(STATE, "projects.json")
+
+
+def push_dashboard(event):
+    with DASHBOARD_LOCK:
+        listeners = list(DASHBOARD_LISTENERS)
+    if not listeners:
+        return
+    data = json.dumps(event, ensure_ascii=False)
+    for q in listeners:
+        q.put(data)
+
+
+def project_activity():
+    """Live agent runs and unsaved live hosts across the desktop app and all standalone projects."""
+    with PROJECT_LOCK, APP.lock:
+        apps = [APP, *PROJECTS.values()]
+        unsaved = {key for key, papp in PROJECTS.items() if getattr(papp, "dirty", False)}
+        active = {}
+        running_chats = set()
+        for app in apps:
+            procs = getattr(app, "procs", None)
+            if not procs:
+                continue
+            doc = getattr(app, "doc", None) or {}
+            for tid, (_, file_path, slot) in procs.copy().items():
+                target = doc.get("path") if getattr(app, "owner", None) else file_path
+                if not target:
+                    continue
+                canon = project_path(target)
+                pkey = key_of(canon)
+                chat_id = tid.split(":")[0]
+                running_chats.add(chat_id)
+                chat = APP.chats.get(chat_id) or {}
+                msgs = [m for m in chat.get("messages") or [] if m.get("role") == "assistant" and m.get("running")]
+                step_parts = [p for m in msgs for p in (m.get("parts") or []) if p.get("kind") == "step"]
+                running_steps = [p for p in step_parts if p.get("status") == "run"]
+                latest = running_steps[-1] if running_steps else (step_parts[-1] if step_parts else None)
+                starts = [m["started"] for m in msgs if isinstance(m.get("started"), (int, float))]
+                started = min(starts) if starts else (chat.get("updated") or time.time())
+                cur = active.get(pkey)
+                is_lane = bool(slot) or ":" in tid
+                if cur is None:
+                    active[pkey] = {
+                        "chat": chat_id,
+                        "title": chat.get("title") or "",
+                        "agent": (msgs[-1].get("agent") if msgs else None) or chat.get("agent") or "",
+                        "model": (msgs[-1].get("model") if msgs else None) or chat.get("model") or "",
+                        "started": started,
+                        "steps": len(step_parts),
+                        "step": (latest.get("label") if latest else "") or "",
+                        "lanes": 1 if is_lane else 0,
+                        "_file": canon,
+                    }
+                else:
+                    if is_lane:
+                        cur["lanes"] += 1
+                    if started < cur["started"]:
+                        cur["started"] = started
+                    if len(step_parts) > cur["steps"]:
+                        cur["steps"] = len(step_parts)
+                    if latest and latest.get("label"):
+                        cur["step"] = latest["label"]
+    public = {k: {fk: fv for fk, fv in v.items() if fk != "_file"} for k, v in active.items()}
+    return public, active, unsaved, sorted(running_chats)
+
+
+def other_running_for(path=None):
+    """Other projects where an agent is currently running, for cross-project badges in the workspace top bar."""
+    _, raw_active, _, _ = project_activity()
+    mine = key_of(project_path(path)) if path else None
+    out = []
+    for pkey, info in raw_active.items():
+        if pkey == mine:
+            continue
+        name = os.path.basename(info["_file"])
+        if name.lower().endswith(".figcraft"):
+            name = name[:-9]
+        out.append({
+            "key": pkey,
+            "name": name,
+            "chat": info["chat"],
+            "title": info["title"],
+            "agent": info["agent"],
+            "step": info["step"],
+            "steps": info["steps"],
+            "started": info["started"],
+            "lanes": info["lanes"],
+        })
+    return out
+
+
+def push_dashboard_activity(force=False, project_key=None, refresh=False):
+    """Notify /projects listeners (and open workspaces on state transitions) of live agent activity."""
+    if not force and project_key:
+        now = time.monotonic()
+        with DASHBOARD_LOCK:
+            if not DASHBOARD_LISTENERS:
+                return
+            if now - _ACTIVITY_LAST_PUSH.get(project_key, 0.0) < 0.45:
+                return
+            _ACTIVITY_LAST_PUSH[project_key] = now
+    active, raw_active, unsaved, running_chats = project_activity()
+    payload = {
+        "type": "activity",
+        "active": active,
+        "unsaved": sorted(unsaved),
+        "runningChats": running_chats,
+        **({"refresh": True} if refresh else {}),
+    }
+    push_dashboard(payload)
+    if force:
+        with PROJECT_LOCK:
+            apps = [APP, *PROJECTS.values()]
+        for app in apps:
+            if not getattr(app, "listeners", None):
+                continue
+            doc = getattr(app, "doc", None) or {}
+            mine = key_of(project_path(doc["path"])) if doc.get("path") else None
+            others = [
+                {
+                    "key": pkey,
+                    "name": os.path.basename(info["_file"])[:-9]
+                    if os.path.basename(info["_file"]).lower().endswith(".figcraft")
+                    else os.path.basename(info["_file"]),
+                    "chat": info["chat"],
+                    "title": info["title"],
+                    "agent": info["agent"],
+                    "step": info["step"],
+                    "steps": info["steps"],
+                    "started": info["started"],
+                    "lanes": info["lanes"],
+                }
+                for pkey, info in raw_active.items()
+                if pkey != mine
+            ]
+            app.push({"type": "other-running", "projects": others})
+
+
+def broadcast_notification(chat, reply, source_app):
+    """Push a structured completion/error notification to /projects and all open workspace windows."""
+    what = (
+        tr("ошибка")
+        if reply.get("error")
+        else (tr("{n} шаг. правок", n=reply["changes"]["steps"]) if reply.get("changes") else tr("ответил"))
+    )
+    file_path = chat.get("file") or ""
+    canon = project_path(file_path) if file_path else ""
+    pkey = key_of(canon) if canon else None
+    raw_name = os.path.basename(file_path) if file_path else (chat.get("fileName") or "FigCraft")
+    name = raw_name[:-9] if raw_name.lower().endswith(".figcraft") else raw_name
+    note = {
+        "id": uuid.uuid4().hex[:12],
+        "tone": "danger" if reply.get("error") else "ok",
+        "title": name,
+        "body": f"{what} · {chat['title']}" if chat.get("title") else what,
+        "detail": str(reply.get("error") or "")[:160] if reply.get("error") else "",
+        "projectKey": pkey,
+        "chatId": chat["id"],
+        "agent": reply.get("agent") or chat.get("agent"),
+        "url": f"/p/{pkey}/?chat={chat['id']}" if pkey and isinstance(source_app, ProjectApp) else None,
+    }
+    event = {"type": "notify", "notification": note}
+    push_dashboard(event)
+    with PROJECT_LOCK:
+        apps = [APP, *PROJECTS.values()]
+    for app in apps:
+        push_fn = getattr(app, "push", None)
+        if push_fn:
+            push_fn(event)
 
 
 def recent_entries():
@@ -3464,8 +3817,12 @@ def recent_entries():
 def record_open(path):
     recent = recent_entries()
     # Retain the original spelling so bookmarks made by v0.6.0 still resolve after a restart.
-    path = next((r["path"] for r in recent if project_path(r["path"]) == path), path)
-    store(RECENTS, [{"path": path, "opened": time.time()}] + [r for r in recent if r["path"] != path][:99])
+    prev = next((r for r in recent if project_path(r["path"]) == path), None)
+    keep_path = prev["path"] if prev else path
+    entry = {"path": keep_path, "opened": time.time()}
+    if prev and prev.get("archived"):
+        entry["archived"] = True
+    store(RECENTS, [entry] + [r for r in recent if project_path(r["path"]) != project_path(keep_path)][:99])
 
 
 def open_project(path, *, remember=True):
@@ -3527,9 +3884,30 @@ def dashboard():
             continue
         if len(history) < 20:
             history.append(chat)
-    cards = [projects.card(entry, key_of(path)) for path, entry in entries.items()]
+    cards = [projects.card(entry, key_of(path)) for path, entry in entries.items() if not entry.get("hidden")]
+    active, _, unsaved, running_chats = project_activity()
+    running_chat_set = set(running_chats)
+    for card in cards:
+        if card["key"] in active:
+            card["active"] = active[card["key"]]
+        if card["key"] in unsaved:
+            card["unsaved"] = True
+    for chat in history:
+        if chat["id"] in running_chat_set:
+            chat["running"] = True
     return {"projects": cards, "chats": history, "folder": project_folder(),
-            "canvasAssets": live_canvas.prefetch_urls(STATE)}
+            "canvasAssets": live_canvas.prefetch_urls(STATE), "update": APP.update}
+
+
+def _format_guide(raw_format):
+    """Map a dashboard format name/key to (creation_guide_text, pinned_skill_names)."""
+    raw = str(raw_format or "").strip()
+    if not raw:
+        return "", []
+    key = FORMAT_ALIASES.get(raw.lower())
+    if key and key in CREATION_GUIDES:
+        return tr(CREATION_GUIDES[key]), list(FORMAT_SKILLS.get(key, ()))
+    return raw, []
 
 
 def create_project(body):
@@ -3552,8 +3930,9 @@ def create_project(body):
         if not any(a["ok"] and a["id"] == agent and any(m["id"] == model for m in a["models"]) for a in APP.agent_list()):
             raise ValueError(tr("Выберите доступную модель"))
         segments = [{"kind": "text", "text": brief}]
-        if body.get("format"):
-            segments.append({"kind": "text", "text": "\n\n" + str(body["format"])})
+        guide, fmt_skills = _format_guide(body.get("format"))
+        if guide:
+            segments.append({"kind": "text", "text": "\n\n" + guide})
         reference = body.get("reference")
         if reference:
             image = os.path.realpath(reference["path"])
@@ -3569,9 +3948,194 @@ def create_project(body):
                 raise
         opened = open_project(path)
         app = PROJECTS[key_of(opened["path"])]
-        chat = app.send({"agent": agent, "model": model, "effort": body.get("effort"), "segments": segments, "draft": True,
-                         "chat": existing["id"] if existing else None}, creation_id=request_id)
-        return {**opened, "url": opened["url"] + "?chat=" + chat["id"]}
+        draft = bool(body.get("draft"))
+        effort = body.get("effort")
+        if not effort and not draft:
+            effort = "high"
+        requested_skills = list(fmt_skills)
+        style_skill = str(body.get("style") or "").strip()
+        if style_skill and style_skill not in requested_skills:
+            requested_skills.append(style_skill)
+        extra_skills = body.get("skills")
+        if isinstance(extra_skills, list):
+            for s in extra_skills:
+                sn = str(s or "").strip()
+                if sn and sn not in requested_skills:
+                    requested_skills.append(sn)
+        available_skills = {s["name"] for s in skills.catalog(opened["path"])} if requested_skills else set()
+        pinned = [s for s in requested_skills if s in available_skills]
+        payload = {
+            "agent": agent,
+            "model": model,
+            "effort": effort,
+            "segments": segments,
+            "draft": draft,
+            "chat": existing["id"] if existing else None,
+        }
+        if pinned:
+            payload["skills"] = pinned
+        chat = app.send(payload, creation_id=request_id)
+        result = {**opened, "url": opened["url"] + "?chat=" + chat["id"]}
+    push_dashboard_activity(force=True, refresh=True)
+    return result
+
+
+def _close_project_host(key, *, save_if_dirty=False):
+    """Shut down an active ProjectApp cleanly (optionally flushing dirty state first)."""
+    app = PROJECTS.pop(key, None)
+    if app is None:
+        return
+    for guest in list(getattr(app, "guests", None).by_path.values()) if getattr(app, "guests", None) else []:
+        try:
+            guest.close()
+        except Exception:
+            pass
+    if getattr(app, "fc", None) is not None:
+        with app.fc_lock:
+            if save_if_dirty and getattr(app, "dirty", False):
+                try:
+                    app.fc.cmd("file.save")
+                    app.dirty = False
+                except Exception:
+                    pass
+            try:
+                app.fc.close()
+            except Exception:
+                pass
+
+
+def _project_busy(canon_path, key):
+    app = PROJECTS.get(key)
+    if app and getattr(app, "procs", None):
+        return True
+    return any(APP.same_file(v[1], canon_path) for v in APP.procs.copy().values())
+
+
+def manage_project(body):
+    """Dashboard project actions: archive/unarchive, reveal in file manager, rename, duplicate, forget, delete."""
+    action = body.get("action")
+    raw_path = body.get("path") or ""
+    if not raw_path:
+        raise ValueError(tr("Проект не найден"))
+    canon = project_path(raw_path)
+    key = key_of(canon)
+
+    if action == "reveal":
+        if not os.path.exists(canon):
+            raise ValueError(tr("Проект не найден"))
+        desktop.reveal_path(canon)
+        return {"ok": True}
+
+    if action == "archive":
+        archived = bool(body.get("archived", True))
+        with PROJECT_LOCK:
+            recent = recent_entries()
+            found = False
+            updated = []
+            for entry in recent:
+                if project_path(entry["path"]) == canon:
+                    found = True
+                    item = {k: v for k, v in entry.items() if k not in ("archived", "hidden")}
+                    if archived:
+                        item["archived"] = True
+                    updated.append(item)
+                else:
+                    updated.append(entry)
+            if not found:
+                item = {"path": raw_path, "opened": None}
+                if archived:
+                    item["archived"] = True
+                updated.insert(0, item)
+            store(RECENTS, updated[:100])
+        push_dashboard_activity(force=True, refresh=True)
+        return {"ok": True, "archived": archived}
+
+    if action == "forget":
+        with PROJECT_LOCK, APP.lock:
+            recent = recent_entries()
+            has_chats = any(c.get("file") and project_path(c["file"]) == canon for c in APP.chats.values())
+            rest = [r for r in recent if project_path(r["path"]) != canon]
+            if has_chats:
+                rest.append({"path": raw_path, "opened": None, "hidden": True})
+            store(RECENTS, rest[:100])
+        push_dashboard_activity(force=True, refresh=True)
+        return {"ok": True}
+
+    if action == "duplicate":
+        if not os.path.isfile(canon):
+            raise ValueError(tr("Проект не найден"))
+        snapshot_bytes = None
+        with PROJECT_LOCK:
+            app = PROJECTS.get(key)
+            if app and getattr(app, "dirty", False) and getattr(app, "fc", None) is not None:
+                try:
+                    with app.fc_lock:
+                        snap = app.fc.cmd("file.saveAs", data=True)
+                    snapshot_bytes = base64.b64decode(snap["data"])
+                except Exception:
+                    snapshot_bytes = None
+        new_path = projects.duplicate_file(canon, data=snapshot_bytes)
+        with PROJECT_LOCK:
+            record_open(project_path(new_path))
+        push_dashboard_activity(force=True, refresh=True)
+        return {"ok": True, "path": new_path, "name": os.path.basename(new_path), "key": key_of(project_path(new_path))}
+
+    if action == "rename":
+        if not os.path.isfile(canon):
+            raise ValueError(tr("Проект не найден"))
+        filename = projects.safe_filename(body.get("name"))
+        new_path = os.path.join(os.path.dirname(canon), filename)
+        new_canon = project_path(new_path)
+        if new_path == canon:
+            return {"ok": True, "path": canon, "name": os.path.basename(canon), "key": key}
+        if new_canon != canon and os.path.exists(new_path):
+            raise ValueError(tr("Проект с таким именем уже существует"))
+        with PROJECT_LOCK, APP.lock:
+            if _project_busy(canon, key):
+                raise ValueError(tr("Остановите агента перед переименованием проекта"))
+            _close_project_host(key, save_if_dirty=True)
+            os.rename(canon, new_path)
+            resolved = project_path(new_path)
+            recent = recent_entries()
+            updated = []
+            replaced = False
+            for entry in recent:
+                if project_path(entry["path"]) == canon:
+                    updated.append({**entry, "path": resolved})
+                    replaced = True
+                else:
+                    updated.append(entry)
+            if not replaced:
+                updated.insert(0, {"path": resolved, "opened": time.time()})
+            store(RECENTS, updated[:100])
+            old_spellings = set()
+            for chat in APP.chats.values():
+                if chat.get("file") and project_path(chat["file"]) == canon:
+                    old_spellings.add(chat["file"])
+                    chat.update(file=resolved, fileName=os.path.basename(resolved))
+            if old_spellings:
+                APP.save(resolved)
+                for spelling in old_spellings:
+                    APP.save(spelling)
+        push_dashboard_activity(force=True, refresh=True)
+        return {"ok": True, "path": resolved, "name": os.path.basename(resolved), "key": key_of(resolved)}
+
+    if action == "delete":
+        with PROJECT_LOCK, APP.lock:
+            if _project_busy(canon, key):
+                raise ValueError(tr("Остановите агента перед удалением проекта"))
+            _close_project_host(key, save_if_dirty=False)
+            trashed = False
+            if os.path.isfile(canon):
+                trashed = desktop.trash_path(canon)
+                if not trashed and os.path.exists(canon):
+                    os.unlink(canon)
+            recent = [r for r in recent_entries() if project_path(r["path"]) != canon]
+            store(RECENTS, recent[:100])
+        push_dashboard_activity(force=True, refresh=True)
+        return {"ok": True, "trashed": trashed}
+
+    raise ValueError(tr("Неизвестное действие"))
 
 
 def reopen_project(path, previous):
@@ -3596,6 +4160,18 @@ def reopen_project(path, previous):
             APP.save(spelling)
         store(RECENTS, [entry for entry in recent_entries() if project_path(entry["path"]) != previous_path])
         return opened
+
+
+def require_idle_for_update():
+    """Called under PROJECT_LOCK and the shared app lock before download and again before restart."""
+    if any(app.procs for app in (APP, *PROJECTS.values())):
+        raise ValueError(tr("Агент ещё работает: обновите, когда он закончит"))
+    for project in PROJECTS.values():
+        peers, docs = project.call(lambda fc: (fc.cmd("collab.peers"), fc.cmd("doc.list")))
+        if not docs or any(doc.get("dirty") is not False for doc in docs):
+            raise ValueError(tr("Сохраните изменения в открытых проектах и повторите обновление."))
+        if peers.get("peers") != []:
+            raise ValueError(tr("Закройте открытые холсты и повторите обновление в настройках списка проектов."))
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -3732,6 +4308,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self.reply(200, [r["path"] for r in recent_entries()])
             if url.path == "/api/dashboard":
                 return self.reply(200, dashboard())
+            if url.path == "/api/dashboard/events":
+                return self.dashboard_events()
             if url.path == "/api/dashboard/models":
                 return self.reply(200, {"agents": APP.agent_list(), "settings": {k: APP.settings.get(k)
                                         for k in ("agent", "model", "hiddenModels", "effort")}})
@@ -3751,7 +4329,7 @@ class Handler(BaseHTTPRequestHandler):
             if url.path == "/api/server":  # the launcher's: which process answers, since when, from which code
                 with PROJECT_LOCK:
                     apps = [APP, *PROJECTS.values()]
-                return self.reply(200, {"pid": os.getpid(), "started": APP.started, "here": HERE,
+                return self.reply(200, {"pid": os.getpid(), "started": APP.started, "here": HERE, "version": SERVER_VERSION,
                                         "projects": len(apps) - 1, "running": [r for app in apps for r in app.running()]})
             if url.path == "/api/chat":
                 with self.app.lock:
@@ -3794,6 +4372,26 @@ class Handler(BaseHTTPRequestHandler):
         except (ValueError, RuntimeError, OSError, zipfile.BadZipFile, KeyError) as e:
             return self.reply(400, {"error": str(e)[:300]})
         self.reply(404, {"error": "not found"})
+
+    def install_linux_update(self):
+        found = update.check()
+        if not found:
+            raise ValueError(tr("Обновлений нет"))
+        if not update.summary(found)["auto"]:
+            desktop.open_path(found["url"])
+            return self.reply(200, {"ok": True, "opened": found["url"]})
+        with PROJECT_LOCK, APP.lock:
+            require_idle_for_update()
+        with update.linux_release(found) as activate, PROJECT_LOCK, APP.lock:
+            require_idle_for_update()
+            activate()
+            # Reply before exec. The launcher pidfile and existing browser URLs stay valid.
+            try:
+                self.reply(200, {"ok": True, "restarting": found["version"]})
+                self.wfile.flush()
+            finally:
+                script = os.path.join(update.ROOT, "sidecar", "server.py")
+                os.execv(sys.executable, [sys.executable, script, "--port", str(self.server.server_port)])
 
     def do_POST(self):
         if self.foreign_host():
@@ -3843,7 +4441,7 @@ class Handler(BaseHTTPRequestHandler):
             "/api/skill-folder": self.app.skill_folder,
             "/api/skill-import": self.app.import_skill,
             "/api/skills-download": self.app.import_skills,
-            "/api/update": self.app.install_update,
+            "/api/update": APP.install_update,
             "/api/figcraft": self.app.figcraft_act,
             "/api/live-canvas": self.app.open_canvas,
             "/api/lane": self.app.lane_act,
@@ -3852,11 +4450,17 @@ class Handler(BaseHTTPRequestHandler):
             "/api/agents": self.app.agents_act,
         }
         try:
-            if self.path in ("/api/projects/open", "/api/projects/create", "/api/projects/folder"):
+            if self.path == "/api/update" and update.linux_install():
+                if self.headers.get_content_type() != "application/json":
+                    return self.reply(415, {"error": "Expected application/json"})
+                return self.install_linux_update()
+            if self.path in ("/api/projects/open", "/api/projects/create", "/api/projects/folder", "/api/projects/manage"):
                 if self.headers.get_content_type() != "application/json":
                     return self.reply(415, {"error": "Expected application/json"})
                 if self.path.endswith("/create"):
                     return self.reply(200, create_project(body))
+                if self.path.endswith("/manage"):
+                    return self.reply(200, manage_project(body))
                 if self.path.endswith("/folder"):
                     folder = projects.folder_path(body.get("folder"))
                     with APP.lock:
@@ -3967,6 +4571,35 @@ class Handler(BaseHTTPRequestHandler):
         finally:
             self.app.listeners.remove(q)
 
+    def dashboard_events(self):
+        self.close_connection = True
+        self.send_response(200)
+        self.send_header("Content-Type", "text/event-stream")
+        self.send_header("Cache-Control", "no-cache")
+        self.send_header("Connection", "close")
+        self.end_headers()
+        q = queue.Queue()
+        with DASHBOARD_LOCK:
+            DASHBOARD_LISTENERS.append(q)
+        try:
+            active, _, unsaved, running_chats = project_activity()
+            init = {"type": "activity", "active": active, "unsaved": sorted(unsaved), "runningChats": running_chats}
+            self.wfile.write(f"data: {json.dumps(init, ensure_ascii=False)}\n\n".encode())
+            self.wfile.flush()
+            while True:
+                try:
+                    data = q.get(timeout=15)
+                    self.wfile.write(f"data: {data}\n\n".encode())
+                except queue.Empty:
+                    self.wfile.write(b": ping\n\n")
+                self.wfile.flush()
+        except (BrokenPipeError, ConnectionResetError):
+            pass
+        finally:
+            with DASHBOARD_LOCK:
+                if q in DASHBOARD_LISTENERS:
+                    DASHBOARD_LISTENERS.remove(q)
+
 
 DESKTOP_STARTED = False
 
@@ -3981,12 +4614,22 @@ def start_desktop_watch():
             threading.Thread(target=task, daemon=True).start()
 
 
+def watch_updates():
+    while True:
+        try:
+            APP.check_update()
+        except (ValueError, OSError) as exc:
+            print(f"Update check failed: {exc}", file=sys.stderr)
+        time.sleep(3600)
+
+
 def main():
     port = int(sys.argv[sys.argv.index("--port") + 1]) if "--port" in sys.argv else 7980
     APP.port = port
     threading.Thread(target=APP.agent_list, daemon=True).start()
     server = ThreadingHTTPServer(("127.0.0.1", port), Handler)
     server.daemon_threads = True
+    threading.Thread(target=watch_updates, daemon=True).start()
     print(f"FigCraft Agent on http://127.0.0.1:{port}", flush=True)
     server.serve_forever()
 

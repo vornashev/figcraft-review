@@ -27,5 +27,6 @@
   "Parent Style ID": "flat-design",
   "Replacement Domain": "",
   "Replacement ID": "",
-  "Preferred Mode": "auto"
+  "Preferred Mode": "auto",
+  "rtl_level": "full"
 }

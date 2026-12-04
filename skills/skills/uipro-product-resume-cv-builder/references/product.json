@@ -8,7 +8,8 @@
     "Landing Page Pattern": "Interactive Product Demo + CTA",
     "Dashboard Style (if applicable)": "Template Selection Gallery",
     "Color Palette Focus": "Professional navy + section accent + success green + clean white",
-    "Key Considerations": "Template picker. Section-by-section editor. Real-time preview. ATS score indicator. PDF export. Cover letter generator. Import from LinkedIn."
+    "Key Considerations": "Template picker. Section-by-section editor. Real-time preview. ATS score indicator. PDF export. Cover letter generator. Import from LinkedIn.",
+    "rtl_level": "caveats"
   },
   "palette": {
     "No": "186",

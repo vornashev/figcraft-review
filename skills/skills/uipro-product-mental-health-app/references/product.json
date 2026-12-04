@@ -8,7 +8,8 @@
     "Landing Page Pattern": "Social Proof-Focused",
     "Dashboard Style (if applicable)": "Healthcare Analytics",
     "Color Palette Focus": "Calm Pastels + Trust colors",
-    "Key Considerations": "Calming aesthetics. Privacy-first. Crisis resources. Progress tracking. Accessibility mandatory."
+    "Key Considerations": "Calming aesthetics. Privacy-first. Crisis resources. Progress tracking. Accessibility mandatory.",
+    "rtl_level": "full"
   },
   "palette": {
     "No": "22",

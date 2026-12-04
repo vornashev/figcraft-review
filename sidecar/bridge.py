@@ -18,7 +18,14 @@ import json
 import re
 import sys
 
+import icons  # beside this script, which is on the path
 from texts import tr  # beside this script, which is on the path
+
+
+INIT_INSTRUCTIONS = (
+    "FigCraft canvas MCP (1 unit = 1 px, x right, y down; child x/y relative to parent frame). "
+    "Prefer build, apply_tokens, get_nodes, lint_frame, screenshot."
+)
 
 
 TREES = {"get_node", "get_nodes", "inspect_document", "inspect_ui"}  # layer trees: what they leave out is the default
@@ -74,21 +81,26 @@ BUILD = {
     "name": "build",
     "description": (
         "Build layers from a nested tree in ONE undo step (batch of node.create, variable.bind, style.apply, "
-        "instance.create). Node: {type? (frame|row|col|text|rectangle|ellipse|line|vector|component|section…; "
-        "row=horizontal+crossAlign:center, col=vertical), name?, text?, x?, y?, width?, height?, children?, "
-        "textStyle?/fillStyle?/strokeStyle?/effectStyle?, component? (name or id), properties?, and node.set keys "
-        "(layout, gap, padding/pad, sizingH/sizingV or sizing:\"fill hug\", cornerRadius/r, fill/bg, stroke…)}. "
+        "instance.create). Node: {type? (frame|row|col|text|rectangle|ellipse|line|arrow|polygon|star|vector|icon|"
+        "component|section…; row=horizontal+crossAlign:center, col=vertical), name?, text?, x?, y?, width?, height?, "
+        "children?, textStyle?/fillStyle?/strokeStyle?/effectStyle?, component? (name or id), properties?, and "
+        "node.set keys (layout, gap, padding/pad, sizingH/sizingV or sizing:\"fill hug\", cornerRadius/r, fill/bg, "
+        "stroke, strokeWeight, strokeCap/startCap/endCap, strokeJoin, dashes, rotation, opacity, clip…)}. "
+        "Vectors: {type:\"vector\", path:\"M… Q…\" (or points:[[x,y],…], closed?), stroke, strokeWeight, fill?}. "
+        "Lucide icons: {type:\"icon\", icon:\"mouse-pointer-2\", size?:24, color?:\"$var\"|\"#hex\", strokeWeight?:2}. "
         "Text child shorthands: \"Hello\" or [\"Hello\",\"Body\",\"$color/text\"]. \"$name\" binds a variable. "
         "Use defs:{tpl:{…}} + {use:\"tpl\", items:[{…}]} with {{key}} placeholders for repeated rows/cards/items "
         "instead of repeating JSON. Frames default to transparent and hug unsized layout axes. "
-        "For screens: skeleton first with \"placeholder\":true per section, then one build per section (parent=id)."
+        "Pass lint:true and/or screenshot:true to inspect created root frame(s) in the same tool call."
     ),
     "inputSchema": {"type": "object", "required": ["tree"], "properties": {
         "tree": {"description": "A node or list of nodes", "anyOf": [{"type": "object"}, {"type": "array"}]},
         "defs": {"type": "object", "description": "Reusable templates {name: node} for {use, items?, with?}"},
         "parent": {"description": "Target frame id (default: current page)", "anyOf": [{"type": "integer"}, {"type": "string"}]},
         "label": {"type": "string", "description": "Undo label (default \"Build\")"},
-        "verbose": {"type": "boolean", "description": "Return every created layer id (default: key ids when >12 layers)"}}},
+        "verbose": {"type": "boolean", "description": "Return every created layer id (default: key ids when >12 layers)"},
+        "lint": {"type": "boolean", "description": "Run lint_frame on created root frame(s) in the same call"},
+        "screenshot": {"type": "boolean", "description": "Return PNG screenshot(s) (maxSize 960, up to 4 roots) in the same call"}}},
 }
 APPLY_TOKENS = {
     "name": "apply_tokens",
@@ -184,7 +196,7 @@ PROPOSE = {
         "why": {"type": "string", "description": "One-sentence problem it fixes"}}},
 }
 
-NODE_KEYS = {"type", "name", "text", "x", "y", "width", "height", "index", "path"}
+NODE_KEYS = {"type", "name", "text", "x", "y", "width", "height", "index", "path", "points", "closed"}
 # A placeholder: a section of a skeleton that a later build fills. Its name and a dashed outline mark it meanwhile.
 MARK, MARK_STROKE = "⏳ ", "#7DCFFF"
 MARK_PROPS = {"stroke": MARK_STROKE, "strokeWeight": 2, "strokeAlign": "inside", "dashes": [8, 6]}
@@ -228,7 +240,7 @@ def _render_tpl(obj, ctx):
             return val if found else obj
         if "{{" not in obj:
             return obj
-        return _TPL_ANY.sub(lambda mm: str(v) if (v := _lookup(ctx, mm.group(1)))[1] and v[0] is not None else mm.group(0), obj)
+        return _TPL_ANY.sub(lambda mm: str(v[0]) if (v := _lookup(ctx, mm.group(1)))[1] and v[0] is not None else mm.group(0), obj)
     if isinstance(obj, list):
         return [_render_tpl(x, ctx) for x in obj]
     if isinstance(obj, dict):
@@ -300,22 +312,82 @@ def _resolve_nodes(nodes, defs, depth=0):
     return out
 
 
+def _expand_icon(n):
+    """Turn a {type: 'icon', icon: 'lucide-name', ...} shorthand into a sized frame + scaled vector child."""
+    icon_name = n.pop("icon", None) or n.pop("iconName", None)
+    n.pop("library", None)
+    if not icon_name:
+        raise ValueError("icon node requires 'icon' (Lucide icon name)")
+    canon, path24 = icons.lookup(icon_name)
+    raw_size = n.pop("size", None)
+    try:
+        size = float(raw_size if raw_size is not None else (n.get("width") or n.get("height") or 24))
+    except (TypeError, ValueError) as e:
+        raise ValueError(f"icon '{canon}': invalid size {raw_size!r}") from e
+    size = max(4.0, size)
+    dim = int(size) if size.is_integer() else round(size, 2)
+    sw = n.pop("strokeWeight", None)
+    if sw is None:
+        sw = n.pop("strokeWidth", None)
+    else:
+        n.pop("strokeWidth", None)
+    if sw is None:
+        sw = round(max(1.25, 2.0 * size / 24.0), 2)
+    stroke_col = n.pop("stroke", None) or n.pop("color", None) or n.pop("fill", None) or "#18181B"
+    stroke_style = n.pop("strokeStyle", None)
+    bg = n.pop("bg", None)
+    vec = {
+        "type": "vector",
+        "name": "path",
+        "x": 0,
+        "y": 0,
+        "path": icons.scale_path(path24, size),
+        "fill": "none",
+        "stroke": stroke_col,
+        "strokeWeight": sw,
+        "strokeCap": "round",
+        "strokeJoin": "round",
+        **({"strokeStyle": stroke_style} if stroke_style else {}),
+    }
+    n["type"] = "frame"
+    n.setdefault("name", f"icon/{canon}")
+    n["width"] = dim
+    n["height"] = dim
+    n["fill"] = bg if bg is not None else "none"
+    n["children"] = [vec]
+    return n
+
+
 def _normalize_node(node):
-    """Normalize common ergonomic aliases (row/col, pad, r, bg, sizing, enum casing) without mutating input."""
+    """Normalize common ergonomic aliases (icon, path, row/col, pad, r, bg, sizing, enum casing) without mutating input."""
     n = dict(node)
     kind = n.get("type")
     if isinstance(kind, str):
         low = kind.lower()
-        if low == "row":
+        if low == "icon":
+            n = _expand_icon(n)
+            kind = n["type"]
+            low = "frame"
+        elif low == "row":
             n["type"] = "frame"
             n.setdefault("layout", "horizontal")
             n.setdefault("crossAlign", "center")
         elif low == "col":
             n["type"] = "frame"
             n.setdefault("layout", "vertical")
+        elif low == "path":
+            n["type"] = "vector"
         elif low != kind:
             n["type"] = low
-    for alias, canon in (("pad", "padding"), ("r", "cornerRadius"), ("bg", "fill")):
+    for alias, canon in (
+        ("pad", "padding"),
+        ("r", "cornerRadius"),
+        ("bg", "fill"),
+        ("strokeWidth", "strokeWeight"),
+        ("strokeLinecap", "strokeCap"),
+        ("strokeLinejoin", "strokeJoin"),
+        ("geometry", "path"),
+    ):
         if alias in n and canon not in n:
             n[canon] = n.pop(alias)
         elif alias in n:
@@ -323,6 +395,8 @@ def _normalize_node(node):
     if (n.get("type") or "frame") == "text":
         if "characters" in n and "text" not in n:
             n["text"] = n.pop("characters")
+        if "content" in n and "text" not in n:
+            n["text"] = n.pop("content")
         if "color" in n and not ({"fill", "fills", "fillStyle"} & n.keys()):
             n["fill"] = n.pop("color")
     if "sizing" in n:
@@ -335,7 +409,7 @@ def _normalize_node(node):
             elif len(parts) >= 2:
                 n.setdefault("sizingH", parts[0])
                 n.setdefault("sizingV", parts[1])
-    for k in ("layout", "sizingH", "sizingV", "strokeAlign", "textAlign"):
+    for k in ("layout", "sizingH", "sizingV", "strokeAlign", "textAlign", "strokeCap", "strokeJoin"):
         if isinstance(n.get(k), str):
             n[k] = n[k].lower()
     for k in ("mainAlign", "crossAlign"):
@@ -344,16 +418,24 @@ def _normalize_node(node):
     return n
 
 
-def expand(args, components=None, marks=None, tops=None):
+def expand(args, components=None, marks=None, tops=None, owners=None):
     """build's tree as batch steps, and for each node made the index of its step and its name. A placeholder node
     is marked; `marks` gets {step index: (name, whether the outline is the mark's)} for each, `tops` the step
-    indexes of the tree's top nodes."""
+    indexes of the tree's top nodes, `owners` maps step index -> layer name for clear error reporting."""
     steps, made = [], []
     marks = {} if marks is None else marks
     tops = [] if tops is None else tops
+    owners = {} if owners is None else owners
+
+    def emit(step, layer_name):
+        idx = len(steps)
+        steps.append(step)
+        owners[idx] = layer_name
+        return idx
 
     def add(raw_node, parent):
         node = _normalize_node(raw_node)
+        layer_name = str(node.get("name") or node.get("text") or node.get("type") or "frame")
         props, binds, styles = {}, [], []
         for k, v in node.items():
             if k in NODE_KEYS or k in ("children", "component", "properties", "placeholder"):
@@ -364,21 +446,20 @@ def expand(args, components=None, marks=None, tops=None):
                 binds.append((FIELDS.get(k, k), v[1:]))
             else:
                 props[k] = v
-        me = len(steps)
         if node.get("component") is not None:
             comp = node["component"]
             if not isinstance(comp, int):
                 comp = (components() if components else {}).get(str(comp), comp)
-            steps.append({"command": "instance.create", "params": {
-                "component": comp, **{k: node[k] for k in ("x", "y") if k in node}, **({"parent": parent} if parent is not None else {})}})
+            me = emit({"command": "instance.create", "params": {
+                "component": comp, **{k: node[k] for k in ("x", "y") if k in node}, **({"parent": parent} if parent is not None else {})}}, layer_name)
             ref = {"$step": me}
             if node.get("name"):
                 props["name"] = node["name"]
             props.update({k: node[k] for k in ("width", "height") if k in node})
             if props:
-                steps.append({"command": "node.set", "params": {"ids": [ref], **props}})
+                emit({"command": "node.set", "params": {"ids": [ref], **props}}, layer_name)
             if node.get("properties"):
-                steps.append({"command": "instance.setProperties", "params": {"ids": [ref], "properties": node["properties"]}})
+                emit({"command": "instance.setProperties", "params": {"ids": [ref], "properties": node["properties"]}}, layer_name)
         else:
             kind = node.get("type") or "frame"
             if kind == "frame":  # a container: see-through and, with a layout, the size of its content unless told
@@ -388,6 +469,9 @@ def expand(args, components=None, marks=None, tops=None):
                     for axis, size in (("sizingH", "width"), ("sizingV", "height")):
                         if axis not in node and size not in node:
                             props[axis] = "hug"
+            elif kind == "vector":  # stroked vector paths (arrows, underlines, curves) default to no fill
+                if ({"stroke", "strokes", "strokeStyle"} & node.keys()) and not ({"fill", "fills", "fillStyle"} & node.keys()):
+                    props["fill"] = "none"
             params = {"type": kind, **{k: node[k] for k in NODE_KEYS - {"type"} if k in node}}
             if node.get("placeholder") is True:
                 name = str(node.get("name") or kind)
@@ -401,13 +485,13 @@ def expand(args, components=None, marks=None, tops=None):
             if props:
                 params["props"] = props
             params["select"] = False
-            steps.append({"command": "node.create", "params": params})
+            me = emit({"command": "node.create", "params": params}, layer_name)
             ref = {"$step": me}
         made.append((me, node.get("name") or node.get("text") or node.get("type") or "frame"))
         for style, target in styles:
-            steps.append({"command": "style.apply", "params": {"ids": [ref], "style": style, **({"target": target} if target else {})}})
+            emit({"command": "style.apply", "params": {"ids": [ref], "style": style, **({"target": target} if target else {})}}, layer_name)
         for field, var in binds:
-            steps.append({"command": "variable.bind", "params": {"ids": [ref], "field": field, "variable": var}})
+            emit({"command": "variable.bind", "params": {"ids": [ref], "field": field, "variable": var}}, layer_name)
         for child in node.get("children") or []:
             add(child, ref)
 
@@ -451,9 +535,50 @@ def _answer(msg_id, text, error=False):
 PLACEHOLDERS = {}
 
 
+_STEP_ERR_RE = re.compile(r"\bstep\s+(\d+)\b", re.I)
+
+
+def _enrich_build_error(msg_id, out, steps, owners):
+    """Turn opaque 'step 238: no such variable' errors into actionable layer + command + value diagnostics."""
+    err_text = None
+    res = out.get("result") or {}
+    if isinstance(res.get("content"), list) and res["content"] and isinstance(res["content"][0], dict):
+        err_text = res["content"][0].get("text")
+    elif isinstance(out.get("error"), dict):
+        err_text = out["error"].get("message")
+    if not isinstance(err_text, str):
+        return out
+    m = _STEP_ERR_RE.search(err_text)
+    if not m:
+        return out
+    idx = int(m.group(1))
+    if not (0 <= idx < len(steps)):
+        return out
+    st = steps[idx]
+    cmd = st.get("command") or "?"
+    params = st.get("params") or {}
+    owner = owners.get(idx)
+    if cmd == "variable.bind":
+        var = params.get("variable")
+        hint = " (double '$' prefix?)" if isinstance(var, str) and ("$" in var) else ""
+        detail = f"field={params.get('field')!r}, variable={var!r}{hint}"
+    elif cmd == "style.apply":
+        detail = f"style={params.get('style')!r}" + (f", target={params.get('target')!r}" if params.get("target") else "")
+    elif cmd == "instance.create":
+        detail = f"component={params.get('component')!r}"
+    else:
+        shown = {k: v for k, v in params.items() if k not in ("ids", "parent", "select", "props")}
+        if isinstance(params.get("props"), dict):
+            shown["props"] = list(params["props"].keys())[:10]
+        detail = json.dumps(shown, ensure_ascii=False)[:180]
+    where = f" on layer {owner!r}" if owner else ""
+    return _answer(msg_id, f"{err_text} — {cmd}{where} ({detail})", True)
+
+
 def build(msg, send):
     """Runs a build call as one batch through the server; the answer lists the layers it made. A build into a
-    placeholder takes its mark off in the same batch; one that puts new layers on the page asks the chat to show them."""
+    placeholder takes its mark off in the same batch; one that puts new layers on the page asks the chat to show them.
+    Optional lint:true / screenshot:true run structural checks and PNG captures in the same tool call."""
     args = (msg.get("params") or {}).get("arguments") or {}
     cache = {}
 
@@ -466,9 +591,9 @@ def build(msg, send):
             cache["map"] = {k: c["id"] for c in items if isinstance(c, dict) for k in (c.get("name"), c.get("label")) if k}
         return cache["map"]
 
-    marks, top_steps = {}, []
+    marks, top_steps, owners = {}, [], {}
     try:
-        steps, made = expand(args, components, marks, top_steps)
+        steps, made = expand(args, components, marks, top_steps, owners)
     except ValueError as e:
         return _answer(msg["id"], f"build: {e}", True)
     if not steps:
@@ -480,11 +605,12 @@ def build(msg, send):
         mark = marked(text_of(call("run_command", {"command": "node.get", "params": {"id": key}})))
     filling = mark is not None
     if filling:
+        owners[len(steps)] = mark[0]
         steps.append(unmark(key, *mark))
     out = call("batch", {"commands": steps, "label": args.get("label") or "Build"})
     res = out.get("result") or {}
     if "error" in out or res.get("isError"):
-        return out
+        return _enrich_build_error(msg["id"], out, steps, owners)
     try:
         results = json.loads(res["content"][0]["text"])
         all_ids = [{"id": results[i].get("id"), "name": name} for i, name in made]
@@ -514,6 +640,17 @@ def build(msg, send):
         out["result"]["content"].append({"type": "text", "text": tr("Создано слоёв: {n} (показаны ключевые; verbose: true — все).", n=len(all_ids))})
     if marks:
         out["result"]["content"].append({"type": "text", "text": tr("Заглушек: {n} — заполни каждую: build с parent = её id.", n=len(marks))})
+    check_ids = tops or ([key] if key is not None else [])
+    if args.get("lint") and check_ids:
+        reports = _lint_many(check_ids[:8], call)
+        if reports:
+            out["result"]["content"].append({"type": "text", "text": "lint: " + json.dumps(reports, ensure_ascii=False, separators=(",", ":"))})
+    if args.get("screenshot") and check_ids:
+        for cid in check_ids[:4]:
+            shot = call("screenshot", {"ids": [cid], "maxSize": 960})
+            for item in ((shot.get("result") or {}).get("content") or []):
+                if isinstance(item, dict) and item.get("type") == "image":
+                    out["result"]["content"].append(item)
     return out
 
 
@@ -670,6 +807,34 @@ def analyze_frame(tree, has_color_vars=False, has_text_styles=False):
     return {"ok": not issues, "layers": layers, **({"issues": issues} if issues else {})}
 
 
+def _lint_token_flags(call, check_tokens=True):
+    has_color_vars = has_text_styles = False
+    if check_tokens:
+        meta = text_of(call("batch", {"label": "Lint meta", "commands": [
+            {"command": "variable.list", "params": {}},
+            {"command": "style.list", "params": {"type": "text"}},
+        ]}))
+        if isinstance(meta, list) and len(meta) == 2:
+            vs = (meta[0] or {}).get("variables") if isinstance(meta[0], dict) else []
+            has_color_vars = any(v.get("resolvedType") == "color" for v in vs or [] if isinstance(v, dict))
+            sts = meta[1] if isinstance(meta[1], list) else (meta[1] or {}).get("styles") if isinstance(meta[1], dict) else []
+            has_text_styles = bool(sts)
+    return has_color_vars, has_text_styles
+
+
+def _lint_many(nids, call, depth=16, check_tokens=True):
+    has_color_vars, has_text_styles = _lint_token_flags(call, check_tokens)
+    out = []
+    for nid in nids:
+        res = call("get_node", {"id": nid, "depth": depth})
+        if "error" in res or (res.get("result") or {}).get("isError"):
+            continue
+        tree = text_of(res)
+        if isinstance(tree, dict):
+            out.append({"id": nid, **analyze_frame(tree, has_color_vars, has_text_styles)})
+    return out
+
+
 def lint_frame(msg, send):
     """Inspect a frame subtree and report structural/token defects without spending image tokens."""
     args = (msg.get("params") or {}).get("arguments") or {}
@@ -689,17 +854,7 @@ def lint_frame(msg, send):
     tree = text_of(res)
     if not isinstance(tree, dict):
         return _answer(msg["id"], "lint_frame: layer not found", True)
-    has_color_vars = has_text_styles = False
-    if args.get("checkTokens", True):
-        meta = text_of(call("batch", {"label": "Lint meta", "commands": [
-            {"command": "variable.list", "params": {}},
-            {"command": "style.list", "params": {"type": "text"}},
-        ]}))
-        if isinstance(meta, list) and len(meta) == 2:
-            vs = (meta[0] or {}).get("variables") if isinstance(meta[0], dict) else []
-            has_color_vars = any(v.get("resolvedType") == "color" for v in vs or [] if isinstance(v, dict))
-            sts = meta[1] if isinstance(meta[1], list) else (meta[1] or {}).get("styles") if isinstance(meta[1], dict) else []
-            has_text_styles = bool(sts)
+    has_color_vars, has_text_styles = _lint_token_flags(call, args.get("checkTokens", True))
     report = analyze_frame(tree, has_color_vars, has_text_styles)
     return _answer(msg["id"], json.dumps(report, ensure_ascii=False, separators=(",", ":")))
 
@@ -843,7 +998,9 @@ def main():
             out = LOCAL_TOOLS[name](msg, send)
         else:
             out = compact(msg, send(msg))
-            if msg.get("method") == "tools/list" and isinstance((out.get("result") or {}).get("tools"), list):
+            if msg.get("method") == "initialize" and isinstance(out.get("result"), dict) and out["result"].get("instructions"):
+                out["result"]["instructions"] = INIT_INSTRUCTIONS
+            elif msg.get("method") == "tools/list" and isinstance((out.get("result") or {}).get("tools"), list):
                 out["result"]["tools"] = trim_tools(out["result"]["tools"]) + extra
         sys.stdout.write(json.dumps(out, ensure_ascii=False) + "\n")
         sys.stdout.flush()

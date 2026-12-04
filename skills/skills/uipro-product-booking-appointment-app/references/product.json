@@ -8,7 +8,8 @@
     "Landing Page Pattern": "Conversion-Optimized",
     "Dashboard Style (if applicable)": "Drill-Down Analytics",
     "Color Palette Focus": "Trust blue + available green + booked grey + confirm accent",
-    "Key Considerations": "Calendar strip or month picker. Available time-slot grid. Service + staff selector. Confirmation summary. Reminder push. Reschedule/cancel flow. Two-sided (provider ↔ client)."
+    "Key Considerations": "Calendar strip or month picker. Available time-slot grid. Service + staff selector. Confirmation summary. Reminder push. Reschedule/cancel flow. Two-sided (provider ↔ client).",
+    "rtl_level": "partial"
   },
   "palette": {
     "No": "104",

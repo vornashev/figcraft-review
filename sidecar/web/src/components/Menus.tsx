@@ -1,6 +1,6 @@
 // The menus (Strict D, F, G, I, J, P): one at a time, over the input (or under the title for the chats).
 import {t} from "../i18n";
-import {memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState} from "react";
+import {memo, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState} from "react";
 import * as A from "../actions";
 import * as ed from "../composer";
 import {EXCLUSIVE, REMARKS, ago, group, originName, originOf, short} from "../lib/format";
@@ -119,11 +119,239 @@ export const Keys = ({pairs, children}: {pairs: [string, string][]; children?: R
 const Divider = () => <div className="divider" />;
 export const Toggle = ({on}: {on: boolean}) => <span className={`toggle ${on ? "on" : ""}`} />;
 
+type ChatMoreState = {id: string; trigger: HTMLButtonElement; byKey?: boolean};
+
+function supportsPopoverApi(): boolean {
+  return typeof HTMLElement !== "undefined" && Object.hasOwn(HTMLElement.prototype, "popover");
+}
+
+function supportsPositionArea(): boolean {
+  return typeof CSS !== "undefined" && CSS.supports("position-area: block-end") && supportsPopoverApi();
+}
+
+function supportsImplicitAnchor(): boolean {
+  return supportsPositionArea()
+    && typeof ToggleEvent !== "undefined"
+    && "source" in ToggleEvent.prototype;
+}
+
+const CHAT_ROW_ANCHOR = "--chat-row-more";
+
+function ChatRowMenu({
+  id,
+  state,
+  onRename,
+  onCopy,
+  onDelete,
+  onClose,
+}: {
+  id: string;
+  state: ChatMoreState | null;
+  onRename: (chatId: string) => void;
+  onCopy: (chatId: string) => void;
+  onDelete: (chatId: string) => void;
+  onClose: () => void;
+}) {
+  const popRef = useRef<HTMLDivElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
+
+  useLayoutEffect(() => {
+    const pop = popRef.current;
+    const list = listRef.current;
+    if (!pop || !list) return;
+    const nativeFocusgroup = typeof HTMLElement !== "undefined" && "focusGroup" in HTMLElement.prototype;
+    if (!nativeFocusgroup) {
+      list.setAttribute("role", "menu");
+      list.querySelectorAll<HTMLButtonElement>("button:not([role])").forEach((b) => b.setAttribute("role", "menuitem"));
+    } else {
+      list.removeAttribute("role");
+      list.querySelectorAll<HTMLButtonElement>('button[role="menuitem"]').forEach((b) => b.removeAttribute("role"));
+    }
+
+    if (!state) {
+      pop.style.removeProperty("position-anchor");
+      if (supportsPopoverApi()) {
+        try { if (pop.matches(":popover-open")) (pop as HTMLElement & {hidePopover(): void}).hidePopover(); } catch { /* already closed */ }
+      }
+      pop.classList.remove("open");
+      return;
+    }
+
+    let explicitAnchorTrigger: HTMLButtonElement | null = null;
+    if (supportsImplicitAnchor()) {
+      pop.style.removeProperty("left");
+      pop.style.removeProperty("top");
+      pop.style.removeProperty("position-anchor");
+      try {
+        (pop as HTMLElement & {showPopover(opts?: {source?: Element}): void}).showPopover({source: state.trigger});
+      } catch {
+        try { (pop as HTMLElement & {showPopover(): void}).showPopover(); } catch { /* ignore */ }
+      }
+    } else if (supportsPositionArea()) {
+      pop.style.removeProperty("left");
+      pop.style.removeProperty("top");
+      explicitAnchorTrigger = state.trigger;
+      explicitAnchorTrigger.style.setProperty("anchor-name", CHAT_ROW_ANCHOR);
+      pop.style.setProperty("position-anchor", CHAT_ROW_ANCHOR);
+      try { if (!pop.matches(":popover-open")) (pop as HTMLElement & {showPopover(): void}).showPopover(); } catch { /* ignore */ }
+    } else {
+      if (supportsPopoverApi()) {
+        try { if (!pop.matches(":popover-open")) (pop as HTMLElement & {showPopover(): void}).showPopover(); } catch { /* ignore */ }
+      } else {
+        pop.classList.add("open");
+      }
+      const tr = state.trigger.getBoundingClientRect();
+      const pr = pop.getBoundingClientRect();
+      const mw = pr.width || 212;
+      const mh = pr.height || 132;
+      const pad = 8;
+      const left = Math.max(pad, Math.min(tr.right - mw, window.innerWidth - mw - pad));
+      const below = tr.bottom + 4;
+      const top = below + mh <= window.innerHeight - pad ? below : Math.max(pad, tr.top - mh - 4);
+      pop.style.left = `${Math.round(left)}px`;
+      pop.style.top = `${Math.round(top)}px`;
+    }
+
+    if (state.byKey) {
+      list.querySelector<HTMLButtonElement>("button:not(:disabled)")?.focus({preventScroll: true});
+    } else if (document.activeElement !== state.trigger) {
+      state.trigger.focus({preventScroll: true});
+    }
+
+    return () => {
+      if (explicitAnchorTrigger) explicitAnchorTrigger.style.removeProperty("anchor-name");
+    };
+  }, [state]);
+
+  useEffect(() => {
+    const pop = popRef.current;
+    const list = listRef.current;
+    if (!pop || !list || !state) return;
+    const nativeFocusgroup = "focusGroup" in HTMLElement.prototype;
+
+    const onToggle = (e: Event) => {
+      const te = e as ToggleEvent;
+      if (te.newState === "closed") onClose();
+    };
+    const onPointerDown = (e: PointerEvent) => {
+      if (!supportsPopoverApi() && !pop.contains(e.target as Node) && !state.trigger.contains(e.target as Node)) onClose();
+    };
+    const onDocumentKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        e.stopPropagation();
+        state.trigger.focus({preventScroll: true});
+        onClose();
+      }
+    };
+    const onFocusIn = (e: FocusEvent) => {
+      const target = e.target as Node | null;
+      if (target && !pop.contains(target) && !state.trigger.contains(target)) onClose();
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Enter") {
+        e.stopPropagation();
+        return;
+      }
+      if (e.key === "Tab") {
+        onClose();
+        return;
+      }
+      if (["ArrowDown", "ArrowUp", "Home", "End"].includes(e.key)) {
+        e.stopPropagation();
+        if (!nativeFocusgroup || e.key === "Home" || e.key === "End") {
+          const items = [...list.querySelectorAll<HTMLButtonElement>("button:not(:disabled)")];
+          if (!items.length) return;
+          const idx = items.indexOf(document.activeElement as HTMLButtonElement);
+          const next = e.key === "Home" ? 0
+            : e.key === "End" ? items.length - 1
+              : (idx + (e.key === "ArrowUp" ? -1 : 1) + items.length) % items.length;
+          e.preventDefault();
+          items[next]?.focus({preventScroll: true});
+        }
+      }
+    };
+    const onTriggerKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "ArrowDown") {
+        e.preventDefault();
+        e.stopPropagation();
+        list.querySelector<HTMLButtonElement>("button:not(:disabled)")?.focus({preventScroll: true});
+      }
+    };
+    const onScroll = (e: Event) => {
+      if (e.target instanceof Node && pop.contains(e.target)) return;
+      onClose();
+    };
+
+    pop.addEventListener("toggle", onToggle);
+    pop.addEventListener("keydown", onKeyDown);
+    state.trigger.addEventListener("keydown", onTriggerKeyDown);
+    document.addEventListener("keydown", onDocumentKeyDown, true);
+    document.addEventListener("focusin", onFocusIn);
+    document.addEventListener("pointerdown", onPointerDown);
+    window.addEventListener("scroll", onScroll, true);
+    return () => {
+      pop.removeEventListener("toggle", onToggle);
+      pop.removeEventListener("keydown", onKeyDown);
+      state.trigger.removeEventListener("keydown", onTriggerKeyDown);
+      document.removeEventListener("keydown", onDocumentKeyDown, true);
+      document.removeEventListener("focusin", onFocusIn);
+      document.removeEventListener("pointerdown", onPointerDown);
+      window.removeEventListener("scroll", onScroll, true);
+    };
+  }, [state, onClose]);
+
+  const hoverFocus = (e: React.PointerEvent<HTMLButtonElement>) => {
+    if (e.pointerType === "mouse" && document.activeElement !== e.currentTarget) {
+      e.currentTarget.focus({preventScroll: true});
+    }
+  };
+
+  const chatId = state?.id;
+  return (
+    <div
+      ref={popRef}
+      id={id}
+      className="rowmenu"
+      {...({popover: "auto"} as Record<string, string>)}
+      onClick={(e) => e.stopPropagation()}
+    >
+      <div
+        ref={listRef}
+        className="rowmenu-list"
+        aria-label={t("Действия с чатом")}
+        {...({focusgroup: "menu nomemory"} as Record<string, string>)}
+      >
+        {chatId && (
+          <>
+            <button type="button" className="rowmenu-item" data-chat-act="rename" onPointerMove={hoverFocus} onClick={() => { onClose(); onRename(chatId); }}>
+              <Icon n="edit" />
+              <span className="t">{t("Переименовать")}</span>
+            </button>
+            <button type="button" className="rowmenu-item" data-chat-act="copy" onPointerMove={hoverFocus} onClick={() => { onClose(); onCopy(chatId); }}>
+              <Icon n="copy" />
+              <span className="t">{t("Копировать как Markdown")}</span>
+            </button>
+            <hr className="rowmenu-sep" />
+            <button type="button" className="rowmenu-item danger" data-del={chatId} onPointerMove={hoverFocus} onClick={() => { onClose(); onDelete(chatId); }}>
+              <Icon n="trash" />
+              <span className="t">{t("Удалить чат")}</span>
+            </button>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
 function ChatsMenu({s}: {s: State}) {  // F: the file's remarks and chats; a chat's actions behind ⋯ (V)
   const busy = new Set(s.S.running.map((r) => r.chat)), here = (id: string) => s.view === "chat" && s.chat?.id === id;
   const chats = s.S.chats.filter((c) => !s.gone.includes(c.id)), open = s.R.list.filter((r) => r.status === "open").length;
-  const [more, setMore] = useState<string | null>(null), [renaming, setRenaming] = useState<string | null>(null);
+  const [more, setMore] = useState<ChatMoreState | null>(null), [renaming, setRenaming] = useState<string | null>(null);
   const [searching, setSearching] = useState(false), [q, setQ] = useState("");
+  const rowMenuId = useId();
+  const skipClickIdRef = useRef<string | null>(null);
+  const closeMore = useCallback(() => setMore(null), []);
   const query = q.trim().toLowerCase();
   const visible = query ? chats.filter((c) => `${c.title} ${c.model || ""} ${c.agent || ""}`.toLowerCase().includes(query)) : chats;
   return <>
@@ -156,8 +384,8 @@ function ChatsMenu({s}: {s: State}) {  // F: the file's remarks and chats; a cha
       )}
       {visible.length ? (
         <GlideMenu rowSelector=".item[data-id]">
-          {visible.map((c) => [
-            <div key={c.id} className={`item two ${here(c.id) ? "on" : ""}${more === c.id ? " hold" : ""}`} data-id={c.id} onClick={() => renaming !== c.id && A.openChat(c.id)}>
+          {visible.map((c) => (
+            <div key={c.id} className={`item two ${here(c.id) ? "on" : ""}${more?.id === c.id ? " hold" : ""}`} data-id={c.id} onClick={() => renaming !== c.id && A.openChat(c.id)}>
               <span className="lead"><Mark id={c.agent} /></span>
               {renaming === c.id
                 ? <input className="grow rename" data-rename autoComplete="off" defaultValue={c.title} autoFocus onClick={(e) => e.stopPropagation()} onFocus={(e) => e.currentTarget.select()}
@@ -168,22 +396,56 @@ function ChatsMenu({s}: {s: State}) {  // F: the file's remarks and chats; a cha
                     }} onBlur={() => setRenaming(null)} />
                 : <span className="grow">{c.title}<br /><small>{busy.has(c.id) ? t("работает · ") : ""}{ago(c.updated)}{c.model ? " · " + modelName(agentOf(c.agent, s), c.model) : ""}</small></span>}
               {busy.has(c.id) ? <span className="spin" /> : here(c.id) ? <span className="check">✓</span> : null}
-              <button className="ic more" data-more-chat={c.id} title={t("Действия с чатом")} aria-label={t("Действия с чатом")}
-                onClick={(e) => { e.stopPropagation(); setMore(more === c.id ? null : c.id); }}>⋯</button>
-            </div>,
-            more === c.id && (  // under its row, inside the list: a popup would be cut by the list's scroll
-                <div key={c.id + "-acts"} className="rowmenu" onClick={(e) => e.stopPropagation()}>
-                  <button className="item" data-chat-act="rename" onClick={() => { setMore(null); setRenaming(c.id); }}><span className="t">{t("Переименовать")}</span></button>
-                  <button className="item" data-chat-act="copy" onClick={() => { setMore(null); A.copyChat(c.id); }}><span className="t">{t("Копировать как Markdown")}</span></button>
-                  <Divider />
-                  <button className="item danger" data-del={c.id} onClick={() => { setMore(null); A.deleteChat(c.id); }}><span className="t">{t("Удалить чат")}</span></button>
-                </div>
-            ),
-          ])}
+              <button
+                type="button"
+                className={`ic more${more?.id === c.id ? " open" : ""}`}
+                data-more-chat={c.id}
+                aria-haspopup="menu"
+                aria-expanded={more?.id === c.id}
+                aria-controls={rowMenuId}
+                title={t("Действия с чатом")}
+                aria-label={t("Действия с чатом")}
+                onPointerDown={() => {
+                  skipClickIdRef.current = more?.id === c.id ? c.id : null;
+                }}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  const trigger = e.currentTarget;
+                  const byKey = e.detail === 0;
+                  if (!byKey && skipClickIdRef.current === c.id) {
+                    skipClickIdRef.current = null;
+                    setMore(null);
+                    return;
+                  }
+                  skipClickIdRef.current = null;
+                  setMore((cur) => cur?.id === c.id ? null : {id: c.id, trigger, byKey});
+                }}
+                onKeyDown={(e) => {
+                  skipClickIdRef.current = null;
+                  if (e.key === "ArrowDown" && more?.id !== c.id) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    const trigger = e.currentTarget;
+                    setMore({id: c.id, trigger, byKey: true});
+                  }
+                }}
+              >
+                <Icon n="more" />
+              </button>
+            </div>
+          ))}
         </GlideMenu>
       ) : (
         <Empty title={t("Чаты не найдены")} hint={t("Попробуйте другое слово.")} />
       )}
+      <ChatRowMenu
+        id={rowMenuId}
+        state={more}
+        onRename={(id) => setRenaming(id)}
+        onCopy={(id) => A.copyChat(id)}
+        onDelete={(id) => A.deleteChat(id)}
+        onClose={closeMore}
+      />
       <Keys pairs={[["↑↓", t("выбрать")], ["↵", t("открыть")]]}><button className="btn primary" data-new onClick={A.newChat}>{t("+ Новый чат")}</button></Keys>
     </> : (
       <Empty title={t("Чатов пока нет")} hint={t("Опишите задачу в поле ниже — чат появится здесь.")}>

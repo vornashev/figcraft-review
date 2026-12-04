@@ -5,50 +5,50 @@ Object.defineProperty(exports, "__esModule", {
 function _export(target, all) {
     for(var name in all)Object.defineProperty(target, name, {
         enumerable: true,
-        get: all[name]
+        get: Object.getOwnPropertyDescriptor(all, name).get
     });
 }
 _export(exports, {
-    createDarkTheme: function() {
+    get createDarkTheme () {
         return _utils.createDarkTheme;
     },
-    createHighContrastTheme: function() {
+    get createHighContrastTheme () {
         return _utils.createHighContrastTheme;
     },
-    createLightTheme: function() {
+    get createLightTheme () {
         return _utils.createLightTheme;
     },
-    createTeamsDarkTheme: function() {
+    get createTeamsDarkTheme () {
         return _utils.createTeamsDarkTheme;
     },
-    teamsDarkTheme: function() {
+    get teamsDarkTheme () {
         return _themes.teamsDarkTheme;
     },
-    teamsDarkV21Theme: function() {
+    get teamsDarkV21Theme () {
         return _themes.teamsDarkV21Theme;
     },
-    teamsHighContrastTheme: function() {
+    get teamsHighContrastTheme () {
         return _themes.teamsHighContrastTheme;
     },
-    teamsLightTheme: function() {
+    get teamsLightTheme () {
         return _themes.teamsLightTheme;
     },
-    teamsLightV21Theme: function() {
+    get teamsLightV21Theme () {
         return _themes.teamsLightV21Theme;
     },
-    themeToTokensObject: function() {
+    get themeToTokensObject () {
         return _themeToTokensObject.themeToTokensObject;
     },
-    tokens: function() {
+    get tokens () {
         return _tokens.tokens;
     },
-    typographyStyles: function() {
+    get typographyStyles () {
         return _global.typographyStyles;
     },
-    webDarkTheme: function() {
+    get webDarkTheme () {
         return _themes.webDarkTheme;
     },
-    webLightTheme: function() {
+    get webLightTheme () {
         return _themes.webLightTheme;
     }
 });

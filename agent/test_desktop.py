@@ -136,5 +136,58 @@ class Figcraft(unittest.TestCase):
             self.assertEqual(desktop.figcraft_app(), ([images[1]], None))
 
 
+class ProjectFileOps(unittest.TestCase):
+    def test_reveal_path_per_platform(self):
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as root:
+            demo = os.path.join(root, "demo.figcraft")
+            with open(demo, "wb") as f:
+                f.write(b"x")
+            with mock.patch.object(desktop, "MAC", True), mock.patch.object(desktop, "WINDOWS", False), \
+                    mock.patch.object(desktop.subprocess, "Popen") as popen:
+                desktop.reveal_path(demo)
+                self.assertEqual(popen.call_args[0][0], ["open", "-R", demo])
+            with mock.patch.object(desktop, "MAC", False), mock.patch.object(desktop, "WINDOWS", True), \
+                    mock.patch.object(desktop.subprocess, "Popen") as popen:
+                desktop.reveal_path(demo)
+                self.assertEqual(popen.call_args[0][0], ["explorer", f"/select,{demo}"])
+            with mock.patch.object(desktop, "MAC", False), mock.patch.object(desktop, "WINDOWS", False), \
+                    mock.patch.object(desktop.subprocess, "Popen") as popen:
+                desktop.reveal_path(demo)
+                self.assertEqual(popen.call_args[0][0], ["xdg-open", root])
+
+    def test_trash_path_per_platform(self):
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as root:
+            f1 = os.path.join(root, "a.figcraft")
+            with open(f1, "wb") as f:
+                f.write(b"x")
+
+            def remove_on_run(cmd):
+                os.remove(f1)
+                return done("", 0)
+
+            with mock.patch.object(desktop, "MAC", False), mock.patch.object(desktop, "WINDOWS", False), \
+                    mock.patch.object(desktop.shutil, "which", lambda t: "/usr/bin/gio" if t == "gio" else None), \
+                    mock.patch.object(desktop, "_run", side_effect=remove_on_run) as run:
+                self.assertTrue(desktop.trash_path(f1))
+                self.assertEqual(run.call_args[0][0], ["gio", "trash", f1])
+
+            with open(f1, "wb") as f:
+                f.write(b"x")
+            with mock.patch.object(desktop, "MAC", True), mock.patch.object(desktop, "WINDOWS", False), \
+                    mock.patch.object(desktop, "_run", side_effect=remove_on_run) as run:
+                self.assertTrue(desktop.trash_path(f1))
+                self.assertEqual(run.call_args[0][0][0], "osascript")
+
+            with open(f1, "wb") as f:
+                f.write(b"x")
+            with mock.patch.object(desktop, "MAC", False), mock.patch.object(desktop, "WINDOWS", False), \
+                    mock.patch.object(desktop.shutil, "which", lambda t: None):
+                self.assertFalse(desktop.trash_path(f1))
+
+
 if __name__ == "__main__":
     unittest.main()

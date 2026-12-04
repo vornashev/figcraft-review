@@ -8,7 +8,8 @@
     "Landing Page Pattern": "Feature-Rich Showcase + Demo",
     "Dashboard Style (if applicable)": "Learning Analytics",
     "Color Palette Focus": "Playful primary + correct green + incorrect red + progress blue",
-    "Key Considerations": "3D card flip animation. Spaced repetition algorithm. Deck browser. Session progress bar. Streak tracking. Timed quiz mode. Share/import decks. Rich text + image cards."
+    "Key Considerations": "3D card flip animation. Spaced repetition algorithm. Deck browser. Session progress bar. Streak tracking. Timed quiz mode. Share/import decks. Rich text + image cards.",
+    "rtl_level": "partial"
   },
   "palette": {
     "No": "103",

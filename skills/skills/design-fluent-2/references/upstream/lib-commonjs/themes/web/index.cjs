@@ -5,14 +5,14 @@ Object.defineProperty(exports, "__esModule", {
 function _export(target, all) {
     for(var name in all)Object.defineProperty(target, name, {
         enumerable: true,
-        get: all[name]
+        get: Object.getOwnPropertyDescriptor(all, name).get
     });
 }
 _export(exports, {
-    webDarkTheme: function() {
+    get webDarkTheme () {
         return _darkTheme.webDarkTheme;
     },
-    webLightTheme: function() {
+    get webLightTheme () {
         return _lightTheme.webLightTheme;
     }
 });

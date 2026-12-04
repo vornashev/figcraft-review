@@ -8,7 +8,8 @@
     "Landing Page Pattern": "Conversion-Optimized + Social Proof",
     "Dashboard Style (if applicable)": "Analytics (click tracking)",
     "Color Palette Focus": "Brand-customizable + accent link color + clean white canvas",
-    "Key Considerations": "Drag-drop builder. Theme templates. Click analytics. Custom domain. Social icon integration. QR code export."
+    "Key Considerations": "Drag-drop builder. Theme templates. Click analytics. Custom domain. Social icon integration. QR code export.",
+    "rtl_level": "full"
   },
   "palette": {
     "No": "132",

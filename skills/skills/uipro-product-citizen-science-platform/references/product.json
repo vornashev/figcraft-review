@@ -8,7 +8,8 @@
     "Landing Page Pattern": "Storytelling-Driven + Social Proof",
     "Dashboard Style (if applicable)": "Project Participation Dashboard",
     "Color Palette Focus": "Earth green + discovery orange + volunteer badge blue + data neutral",
-    "Key Considerations": "Project cards with impact metrics. Contribution tracker. Beginner-friendly onboarding. Data quality feedback loop. Leaderboards. Community forums."
+    "Key Considerations": "Project cards with impact metrics. Contribution tracker. Beginner-friendly onboarding. Data quality feedback loop. Leaderboards. Community forums.",
+    "rtl_level": "partial"
   },
   "palette": {
     "No": "170",

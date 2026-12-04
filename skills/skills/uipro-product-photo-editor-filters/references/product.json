@@ -8,7 +8,8 @@
     "Landing Page Pattern": "Feature-Rich Showcase + Interactive Demo",
     "Dashboard Style (if applicable)": "N/A - Editor focused",
     "Color Palette Focus": "Dark editor background + vibrant filter preview strip + tool icon accent",
-    "Key Considerations": "Non-destructive editing. Filter preview carousel. Histogram. RAW support. Batch export. Social share direct."
+    "Key Considerations": "Non-destructive editing. Filter preview carousel. Histogram. RAW support. Batch export. Social share direct.",
+    "rtl_level": "partial"
   },
   "palette": {
     "No": "126",

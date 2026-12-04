@@ -8,7 +8,8 @@
     "Landing Page Pattern": "Feature-Rich Showcase + Social Proof",
     "Dashboard Style (if applicable)": "Student Analytics",
     "Color Palette Focus": "Code editor colors + Brand + Success green",
-    "Key Considerations": "Curriculum. Projects. Career outcomes. Alumni. Pricing. Application. Terminal aesthetic."
+    "Key Considerations": "Curriculum. Projects. Career outcomes. Alumni. Pricing. Application. Terminal aesthetic.",
+    "rtl_level": "caveats"
   },
   "palette": {
     "No": "79",

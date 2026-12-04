@@ -35,7 +35,7 @@ import i18n
 from fc import FC
 from paths import facts
 
-HERE = os.path.dirname(os.path.abspath(__file__))
+HERE = os.path.dirname(os.path.realpath(__file__))
 PLUGIN = "vornashev.figcraft-review"
 SHOTS = os.path.join(desktop.runtime_dir(), "figcraft-review")
 STATUSES = {"open": "#F7768E", "question": "#E0AF68", "review": "#7DCFFF", "done": "#9ECE6A", "rejected": "#737AA2",

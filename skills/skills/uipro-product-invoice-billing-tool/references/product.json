@@ -8,7 +8,8 @@
     "Landing Page Pattern": "Conversion-Optimized + Trust",
     "Dashboard Style (if applicable)": "Financial Dashboard",
     "Color Palette Focus": "Professional navy + paid green + overdue red + neutral grey",
-    "Key Considerations": "Invoice template with line items. Tax/discount calculation. Status badges (Draft/Sent/Paid/Overdue). PDF export + share. Payment link generation. Client address book. Recurring invoices."
+    "Key Considerations": "Invoice template with line items. Tax/discount calculation. Status badges (Draft/Sent/Paid/Overdue). PDF export + share. Payment link generation. Client address book. Recurring invoices.",
+    "rtl_level": "partial"
   },
   "palette": {
     "No": "105",

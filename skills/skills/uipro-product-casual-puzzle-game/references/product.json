@@ -8,7 +8,8 @@
     "Landing Page Pattern": "Feature-Rich Showcase + Social Proof",
     "Dashboard Style (if applicable)": "N/A - Game focused",
     "Color Palette Focus": "Cheerful pastels + progression gradient + reward gold + bright accent",
-    "Key Considerations": "Satisfying match/clear animations. Progressive difficulty. Daily challenges. No-skip tutorials. Offline play."
+    "Key Considerations": "Satisfying match/clear animations. Progressive difficulty. Daily challenges. No-skip tutorials. Offline play.",
+    "rtl_level": "full"
   },
   "palette": {
     "No": "120",

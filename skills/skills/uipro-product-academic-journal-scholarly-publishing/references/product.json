@@ -8,7 +8,8 @@
     "Landing Page Pattern": "Content-Index + Search",
     "Dashboard Style (if applicable)": "N/A - Publication focused",
     "Color Palette Focus": "Trust navy + White + Citation blue + Serif accents",
-    "Key Considerations": "Prioritize readability (serif body text). Clear article hierarchy. Abstract/DOI prominence. WCAG AAA. Minimal visual noise. Trust signals: ISSN, indexing badges."
+    "Key Considerations": "Prioritize readability (serif body text). Clear article hierarchy. Abstract/DOI prominence. WCAG AAA. Minimal visual noise. Trust signals: ISSN, indexing badges.",
+    "rtl_level": "partial"
   },
   "palette": {
     "No": "162",

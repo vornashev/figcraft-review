@@ -8,7 +8,8 @@
     "Landing Page Pattern": "Feature-Rich Showcase",
     "Dashboard Style (if applicable)": "E-commerce Analytics",
     "Color Palette Focus": "Brand + Excitement colors",
-    "Key Considerations": "Unboxing experience. Personalization quiz. Subscription management. Product reveals."
+    "Key Considerations": "Unboxing experience. Personalization quiz. Subscription management. Product reveals.",
+    "rtl_level": "full"
   },
   "palette": {
     "No": "26",

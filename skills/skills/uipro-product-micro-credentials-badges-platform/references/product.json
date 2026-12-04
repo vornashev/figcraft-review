@@ -8,7 +8,8 @@
     "Landing Page Pattern": "Trust & Authority",
     "Dashboard Style (if applicable)": "Education Dashboard",
     "Color Palette Focus": "Trust Blue + Gold (#FFD700)",
-    "Key Considerations": "Credential verification. Badge display. Progress tracking. Issuer trust. LinkedIn integration."
+    "Key Considerations": "Credential verification. Badge display. Progress tracking. Issuer trust. LinkedIn integration.",
+    "rtl_level": "full"
   },
   "palette": {
     "No": "29",

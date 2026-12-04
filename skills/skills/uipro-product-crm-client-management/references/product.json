@@ -8,7 +8,8 @@
     "Landing Page Pattern": "Feature-Rich Showcase + Demo",
     "Dashboard Style (if applicable)": "Sales Intelligence Dashboard",
     "Color Palette Focus": "Professional blue + pipeline stage colors + closed-won green",
-    "Key Considerations": "Contact card list with avatar. Pipeline kanban board. Activity timeline. Quick-log (call/email/meeting). Deal amount + probability. Tag/segment filter. Mobile quick-actions."
+    "Key Considerations": "Contact card list with avatar. Pipeline kanban board. Activity timeline. Quick-log (call/email/meeting). Deal amount + probability. Tag/segment filter. Mobile quick-actions.",
+    "rtl_level": "caveats"
   },
   "palette": {
     "No": "101",

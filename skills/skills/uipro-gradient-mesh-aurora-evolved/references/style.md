@@ -103,3 +103,7 @@ aurora-ui
 ## Preferred Mode
 
 auto
+
+## rtl_level
+
+full

@@ -1,5 +1,5 @@
 Object.defineProperty(exports, Symbol.toStringTag, { value: "Module" });
-//#region \0rolldown/runtime.js
+// \0rolldown/runtime.js
 var __defProp = Object.defineProperty;
 var __exportAll = (all, no_symbols) => {
 	let target = {};
@@ -10,9 +10,8 @@ var __exportAll = (all, no_symbols) => {
 	if (!no_symbols) __defProp(target, Symbol.toStringTag, { value: "Module" });
 	return target;
 };
-//#endregion
 let _carbon_layout = require("@carbon/layout");
-//#region src/fluid.ts
+// src/fluid.ts
 /**
 * Copyright IBM Corp. 2018, 2026
 *
@@ -70,8 +69,7 @@ const fluidTypeSize = (defaultStyles, fluidBreakpointName, fluidBreakpoints) => 
 const subtract = (a, b) => {
 	return parseFloat(String(a)) - parseFloat(String(b));
 };
-//#endregion
-//#region src/fontFamily.ts
+// src/fontFamily.ts
 /**
 * Copyright IBM Corp. 2018, 2026
 *
@@ -103,8 +101,7 @@ const fontWeight = (weight) => {
 	if (!(weight in fontWeights)) throw new Error(`Unable to find font weight: \`${weight}\`. Expected one of: [${Object.keys(fontWeights).join(", ")}]`);
 	return { fontWeight: fontWeights[weight] };
 };
-//#endregion
-//#region src/print.ts
+// src/print.ts
 const print = (block) => {
 	return Object.keys(block).reduce((acc, key, index) => {
 		if (key === "breakpoints") return acc;
@@ -125,8 +122,7 @@ const paramCase = (string) => {
 	}
 	return result;
 };
-//#endregion
-//#region src/reset.ts
+// src/reset.ts
 /**
 * Copyright IBM Corp. 2018, 2026
 *
@@ -145,8 +141,7 @@ const reset = {
 	strong: { fontWeight: 600 },
 	code: { fontFamily: mono }
 };
-//#endregion
-//#region src/scale.ts
+// src/scale.ts
 /**
 * Copyright IBM Corp. 2018, 2026
 *
@@ -190,8 +185,7 @@ const scale = [
 	144,
 	156
 ];
-//#endregion
-//#region src/styles.ts
+// src/styles.ts
 /**
 * Copyright IBM Corp. 2018, 2026
 *
@@ -741,7 +735,6 @@ const unstable_tokens = [
 	"fluidDisplay03",
 	"fluidDisplay04"
 ];
-//#endregion
 exports.body01 = body01;
 exports.body02 = body02;
 exports.bodyCompact01 = bodyCompact01;

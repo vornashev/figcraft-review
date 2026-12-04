@@ -8,7 +8,8 @@
     "Landing Page Pattern": "Feature-Rich Showcase + Social Proof",
     "Dashboard Style (if applicable)": "N/A - Timer focused",
     "Color Palette Focus": "Fasting deep blue/purple + eating window green + timeline neutral",
-    "Key Considerations": "Protocol selector (16:8, 18:6, OMAD). Circular countdown timer. Fasting history log. Tips during fast. Electrolytes."
+    "Key Considerations": "Protocol selector (16:8, 18:6, OMAD). Circular countdown timer. Fasting history log. Tips during fast. Electrolytes.",
+    "rtl_level": "full"
   },
   "palette": {
     "No": "147",

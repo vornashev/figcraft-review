@@ -8,7 +8,8 @@
     "Landing Page Pattern": "Feed + Thread View",
     "Dashboard Style (if applicable)": "N/A - Discussion focused",
     "Color Palette Focus": "Dark neutral + topic accent colors + unread indicator + reputation badge",
-    "Key Considerations": "Thread list with pagination. Rich text editor. Quote/mention system. Upvote/downvote. User badges. Moderation tools."
+    "Key Considerations": "Thread list with pagination. Rich text editor. Quote/mention system. Upvote/downvote. User badges. Moderation tools.",
+    "rtl_level": "full"
   },
   "palette": {
     "No": "164",

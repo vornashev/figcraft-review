@@ -8,7 +8,8 @@
     "Landing Page Pattern": "Feature-Rich Showcase + Conversion",
     "Dashboard Style (if applicable)": "Marketplace Analytics",
     "Color Palette Focus": "Professional Blue + Success Green + Neutral",
-    "Key Considerations": "Profile creation. Portfolio. Skill matching. Messaging. Payment. Reviews. Project management."
+    "Key Considerations": "Profile creation. Portfolio. Skill matching. Messaging. Payment. Reviews. Project management.",
+    "rtl_level": "partial"
   },
   "palette": {
     "No": "68",

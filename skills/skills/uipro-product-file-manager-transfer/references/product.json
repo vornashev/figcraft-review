@@ -8,7 +8,8 @@
     "Landing Page Pattern": "Feature-Rich Showcase + Demo",
     "Dashboard Style (if applicable)": "N/A - File tree focused",
     "Color Palette Focus": "Functional neutral + file type color coding (PDF orange, doc blue, image purple)",
-    "Key Considerations": "Folder tree navigation. File type preview. Wireless P2P transfer. Cloud integration. Compress and extract."
+    "Key Considerations": "Folder tree navigation. File type preview. Wireless P2P transfer. Cloud integration. Compress and extract.",
+    "rtl_level": "partial"
   },
   "palette": {
     "No": "118",

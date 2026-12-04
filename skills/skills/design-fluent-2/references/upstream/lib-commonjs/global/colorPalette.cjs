@@ -5,17 +5,17 @@ Object.defineProperty(exports, "__esModule", {
 function _export(target, all) {
     for(var name in all)Object.defineProperty(target, name, {
         enumerable: true,
-        get: all[name]
+        get: Object.getOwnPropertyDescriptor(all, name).get
     });
 }
 _export(exports, {
-    mappedStatusColors: function() {
+    get mappedStatusColors () {
         return mappedStatusColors;
     },
-    personaSharedColors: function() {
+    get personaSharedColors () {
         return personaSharedColors;
     },
-    statusSharedColors: function() {
+    get statusSharedColors () {
         return statusSharedColors;
     }
 });

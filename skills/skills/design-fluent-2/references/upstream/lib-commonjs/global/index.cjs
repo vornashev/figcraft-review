@@ -5,236 +5,236 @@ Object.defineProperty(exports, "__esModule", {
 function _export(target, all) {
     for(var name in all)Object.defineProperty(target, name, {
         enumerable: true,
-        get: all[name]
+        get: Object.getOwnPropertyDescriptor(all, name).get
     });
 }
 _export(exports, {
-    anchor: function() {
+    get anchor () {
         return _colors.anchor;
     },
-    beige: function() {
+    get beige () {
         return _colors.beige;
     },
-    berry: function() {
+    get berry () {
         return _colors.berry;
     },
-    black: function() {
+    get black () {
         return _colors.black;
     },
-    blackAlpha: function() {
+    get blackAlpha () {
         return _colors.blackAlpha;
     },
-    blue: function() {
+    get blue () {
         return _colors.blue;
     },
-    borderRadius: function() {
+    get borderRadius () {
         return _borderRadius.borderRadius;
     },
-    brass: function() {
+    get brass () {
         return _colors.brass;
     },
-    bronze: function() {
+    get bronze () {
         return _colors.bronze;
     },
-    brown: function() {
+    get brown () {
         return _colors.brown;
     },
-    burgundy: function() {
+    get burgundy () {
         return _colors.burgundy;
     },
-    charcoal: function() {
+    get charcoal () {
         return _colors.charcoal;
     },
-    cornflower: function() {
+    get cornflower () {
         return _colors.cornflower;
     },
-    cranberry: function() {
+    get cranberry () {
         return _colors.cranberry;
     },
-    curves: function() {
+    get curves () {
         return _curves.curves;
     },
-    cyan: function() {
+    get cyan () {
         return _colors.cyan;
     },
-    darkBlue: function() {
+    get darkBlue () {
         return _colors.darkBlue;
     },
-    darkBrown: function() {
+    get darkBrown () {
         return _colors.darkBrown;
     },
-    darkGreen: function() {
+    get darkGreen () {
         return _colors.darkGreen;
     },
-    darkOrange: function() {
+    get darkOrange () {
         return _colors.darkOrange;
     },
-    darkPurple: function() {
+    get darkPurple () {
         return _colors.darkPurple;
     },
-    darkRed: function() {
+    get darkRed () {
         return _colors.darkRed;
     },
-    darkTeal: function() {
+    get darkTeal () {
         return _colors.darkTeal;
     },
-    durations: function() {
+    get durations () {
         return _durations.durations;
     },
-    fontFamilies: function() {
+    get fontFamilies () {
         return _fonts.fontFamilies;
     },
-    fontSizes: function() {
+    get fontSizes () {
         return _fonts.fontSizes;
     },
-    fontWeights: function() {
+    get fontWeights () {
         return _fonts.fontWeights;
     },
-    forest: function() {
+    get forest () {
         return _colors.forest;
     },
-    gold: function() {
+    get gold () {
         return _colors.gold;
     },
-    grape: function() {
+    get grape () {
         return _colors.grape;
     },
-    green: function() {
+    get green () {
         return _colors.green;
     },
-    grey: function() {
+    get grey () {
         return _colors.grey;
     },
-    grey10Alpha: function() {
+    get grey10Alpha () {
         return _colors.grey10Alpha;
     },
-    grey12Alpha: function() {
+    get grey12Alpha () {
         return _colors.grey12Alpha;
     },
-    grey14Alpha: function() {
+    get grey14Alpha () {
         return _colors.grey14Alpha;
     },
-    hcButtonFace: function() {
+    get hcButtonFace () {
         return _colors.hcButtonFace;
     },
-    hcButtonText: function() {
+    get hcButtonText () {
         return _colors.hcButtonText;
     },
-    hcCanvas: function() {
+    get hcCanvas () {
         return _colors.hcCanvas;
     },
-    hcCanvasText: function() {
+    get hcCanvasText () {
         return _colors.hcCanvasText;
     },
-    hcDisabled: function() {
+    get hcDisabled () {
         return _colors.hcDisabled;
     },
-    hcHighlight: function() {
+    get hcHighlight () {
         return _colors.hcHighlight;
     },
-    hcHighlightText: function() {
+    get hcHighlightText () {
         return _colors.hcHighlightText;
     },
-    hcHyperlink: function() {
+    get hcHyperlink () {
         return _colors.hcHyperlink;
     },
-    horizontalSpacings: function() {
+    get horizontalSpacings () {
         return _spacings.horizontalSpacings;
     },
-    hotPink: function() {
+    get hotPink () {
         return _colors.hotPink;
     },
-    lavender: function() {
+    get lavender () {
         return _colors.lavender;
     },
-    lightBlue: function() {
+    get lightBlue () {
         return _colors.lightBlue;
     },
-    lightGreen: function() {
+    get lightGreen () {
         return _colors.lightGreen;
     },
-    lightTeal: function() {
+    get lightTeal () {
         return _colors.lightTeal;
     },
-    lilac: function() {
+    get lilac () {
         return _colors.lilac;
     },
-    lime: function() {
+    get lime () {
         return _colors.lime;
     },
-    lineHeights: function() {
+    get lineHeights () {
         return _fonts.lineHeights;
     },
-    magenta: function() {
+    get magenta () {
         return _colors.magenta;
     },
-    marigold: function() {
+    get marigold () {
         return _colors.marigold;
     },
-    mink: function() {
+    get mink () {
         return _colors.mink;
     },
-    navy: function() {
+    get navy () {
         return _colors.navy;
     },
-    orange: function() {
+    get orange () {
         return _colors.orange;
     },
-    orchid: function() {
+    get orchid () {
         return _colors.orchid;
     },
-    peach: function() {
+    get peach () {
         return _colors.peach;
     },
-    pink: function() {
+    get pink () {
         return _colors.pink;
     },
-    platinum: function() {
+    get platinum () {
         return _colors.platinum;
     },
-    plum: function() {
+    get plum () {
         return _colors.plum;
     },
-    pumpkin: function() {
+    get pumpkin () {
         return _colors.pumpkin;
     },
-    purple: function() {
+    get purple () {
         return _colors.purple;
     },
-    red: function() {
+    get red () {
         return _colors.red;
     },
-    royalBlue: function() {
+    get royalBlue () {
         return _colors.royalBlue;
     },
-    seafoam: function() {
+    get seafoam () {
         return _colors.seafoam;
     },
-    silver: function() {
+    get silver () {
         return _colors.silver;
     },
-    steel: function() {
+    get steel () {
         return _colors.steel;
     },
-    strokeWidths: function() {
+    get strokeWidths () {
         return _strokeWidths.strokeWidths;
     },
-    teal: function() {
+    get teal () {
         return _colors.teal;
     },
-    typographyStyles: function() {
+    get typographyStyles () {
         return _typographyStyles.typographyStyles;
     },
-    verticalSpacings: function() {
+    get verticalSpacings () {
         return _spacings.verticalSpacings;
     },
-    white: function() {
+    get white () {
         return _colors.white;
     },
-    whiteAlpha: function() {
+    get whiteAlpha () {
         return _colors.whiteAlpha;
     },
-    yellow: function() {
+    get yellow () {
         return _colors.yellow;
     }
 });

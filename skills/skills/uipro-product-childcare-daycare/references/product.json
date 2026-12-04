@@ -8,7 +8,8 @@
     "Landing Page Pattern": "Social Proof-Focused + Trust",
     "Dashboard Style (if applicable)": "Parent Dashboard",
     "Color Palette Focus": "Playful pastels + Safe colors + Warm accents",
-    "Key Considerations": "Programs. Staff profiles. Safety certifications. Parent portal. Activity updates. Cheerful imagery."
+    "Key Considerations": "Programs. Staff profiles. Safety certifications. Parent portal. Activity updates. Cheerful imagery.",
+    "rtl_level": "full"
   },
   "palette": {
     "No": "56",

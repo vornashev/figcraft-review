@@ -8,7 +8,8 @@
     "Landing Page Pattern": "Hero-Centric Design + Feature-Rich",
     "Dashboard Style (if applicable)": "Media/Entertainment Dashboard",
     "Color Palette Focus": "Dark bg + Content poster colors + Brand accent",
-    "Key Considerations": "Video player. Content discovery. Watchlist. Continue watching. Personalized recommendations. Thumbnail-heavy."
+    "Key Considerations": "Video player. Content discovery. Watchlist. Continue watching. Personalized recommendations. Thumbnail-heavy.",
+    "rtl_level": "partial"
   },
   "palette": {
     "No": "46",

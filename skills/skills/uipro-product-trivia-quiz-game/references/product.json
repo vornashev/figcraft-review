@@ -8,7 +8,8 @@
     "Landing Page Pattern": "Feature-Rich Showcase + Social Proof",
     "Dashboard Style (if applicable)": "Leaderboard Analytics",
     "Color Palette Focus": "Energetic blue + correct green + incorrect red + leaderboard gold",
-    "Key Considerations": "Timer pressure UX. Category selection. Streak system. Real-time multiplayer. Daily quiz mode."
+    "Key Considerations": "Timer pressure UX. Category selection. Streak system. Real-time multiplayer. Daily quiz mode.",
+    "rtl_level": "full"
   },
   "palette": {
     "No": "121",

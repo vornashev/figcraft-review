@@ -8,7 +8,8 @@
     "Landing Page Pattern": "Immersive/Interactive Experience",
     "Dashboard Style (if applicable)": "Spatial Dashboard",
     "Color Palette Focus": "Frosted Glass + System Colors + Depth",
-    "Key Considerations": "Gaze/Pinch interaction. Depth hierarchy. Environment awareness."
+    "Key Considerations": "Gaze/Pinch interaction. Depth hierarchy. Environment awareness.",
+    "rtl_level": "full"
   },
   "palette": {
     "No": "89",

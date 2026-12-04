@@ -8,7 +8,8 @@
     "Landing Page Pattern": "Feed + Thread View",
     "Dashboard Style (if applicable)": "Community Analytics Dashboard",
     "Color Palette Focus": "Clean white + upvote orange + accepted green + reputation gold + tag colors",
-    "Key Considerations": "Question list with vote count. Rich code blocks. Tag filter. Reputation system. Accepted answer highlight. Comment threads. Bookmark/save."
+    "Key Considerations": "Question list with vote count. Rich code blocks. Tag filter. Reputation system. Accepted answer highlight. Comment threads. Bookmark/save.",
+    "rtl_level": "partial"
   },
   "palette": {
     "No": "184",

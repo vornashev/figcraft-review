@@ -8,7 +8,8 @@
     "Landing Page Pattern": "Trust & Authority + Conversion",
     "Dashboard Style (if applicable)": "Healthcare Analytics",
     "Color Palette Focus": "Calm medical blue + video green + waiting amber + trust white",
-    "Key Considerations": "Video call UI with screen share. Appointment queue. Symptom intake form. Prescription e-delivery. Waiting room with ETA. Post-visit summary. Insurance verification."
+    "Key Considerations": "Video call UI with screen share. Appointment queue. Symptom intake form. Prescription e-delivery. Waiting room with ETA. Post-visit summary. Insurance verification.",
+    "rtl_level": "partial"
   },
   "palette": {
     "No": "190",

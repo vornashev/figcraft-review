@@ -8,7 +8,8 @@
     "Landing Page Pattern": "Hero + Features + CTA",
     "Dashboard Style (if applicable)": "Data-Dense + Real-Time Monitoring",
     "Color Palette Focus": "Trust blue + accent contrast",
-    "Key Considerations": "Balance modern feel with clarity. Focus on CTAs."
+    "Key Considerations": "Balance modern feel with clarity. Focus on CTAs.",
+    "rtl_level": "partial"
   },
   "palette": {
     "No": "1",

@@ -8,7 +8,8 @@
     "Landing Page Pattern": "Immersive Experience + Hero",
     "Dashboard Style (if applicable)": "Real-Time Monitoring + 3D",
     "Color Palette Focus": "Deep Space Black + Star White + Metallic",
-    "Key Considerations": "High-tech feel. Precision. Telemetry data."
+    "Key Considerations": "High-tech feel. Precision. Telemetry data.",
+    "rtl_level": "partial"
   },
   "palette": {
     "No": "83",

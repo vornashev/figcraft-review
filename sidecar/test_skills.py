@@ -108,6 +108,11 @@ class Catalog(unittest.TestCase):
         picked = skills.pick(cat, ["hallmark-almanac", "hallmark-arcade", "system-a"], ["hallmark-arcade", "system-b"])
         self.assertEqual([(s["name"], lv) for s, lv in picked], [
             ("base", "always"), ("hallmark-almanac", "chat"), ("hallmark-arcade", "message"), ("system-b", "message")])
+        write(self.builtin, "figcraft-slides", "name: figcraft-slides\nmetadata:\n  group: base\n  mode: auto")
+        skills._cache.clear()
+        cat2 = skills.catalog()
+        self.assertEqual([(s["name"], lv) for s, lv in skills.pick(cat2, ["figcraft-slides"])], [("figcraft-slides", "chat")],
+                         "pinning a base format skill replaces the always base skill")
         prompt = skills.prompt(cat, picked, {"names": [], "index": ""})
         for name in ("hallmark-almanac", "hallmark-arcade"):
             self.assertEqual(prompt.count(f'<skill name="{name}"'), 1)
@@ -233,11 +238,16 @@ Exact.
             second = skills.references(s)
             self.assertIs(first, second, "unchanged references.json should hit cache")
             self.assertEqual(first["images"][0]["label"], "One")
+            with open(os.path.join(d, "shot-dark.webp"), "wb") as f:
+                f.write(b"RIFF\x00\x00\x00\x00WEBPVP8 ")
             with open(refs_file, "w", encoding="utf-8") as f:
-                f.write('{"images":[{"file":"shot.webp","label":"Updated label"}]}')
+                f.write('{"images":[{"file":"shot.webp","label":"Updated label"},{"file":"shot-dark.webp","label":"Тёмная"}]}')
             third = skills.references(s)
             self.assertIsNot(first, third)
             self.assertEqual(third["images"][0]["label"], "Updated label")
+            loaded = skills.read_skill(d, "builtin")
+            self.assertIn("shot.webp", loaded["thumbnail"])
+            self.assertIn("shot-dark.webp", loaded["thumbnailDark"])
             path, ctype, etag = skills.reference_image_info(s, "shot.webp")
             self.assertTrue(os.path.samefile(path, os.path.join(d, "shot.webp")))
             self.assertEqual(ctype, "image/webp")

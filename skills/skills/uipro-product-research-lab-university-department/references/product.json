@@ -8,7 +8,8 @@
     "Landing Page Pattern": "Overview + People + Publications",
     "Dashboard Style (if applicable)": "N/A - Academic focused",
     "Color Palette Focus": "Institutional navy + white + research area accent colors + serif headings",
-    "Key Considerations": "PI bio and research focus. Current members grid. Publication list with links. Open positions. Lab facilities photos. Funding acknowledgments."
+    "Key Considerations": "PI bio and research focus. Current members grid. Publication list with links. Open positions. Lab facilities photos. Funding acknowledgments.",
+    "rtl_level": "full"
   },
   "palette": {
     "No": "185",

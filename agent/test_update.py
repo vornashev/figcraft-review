@@ -1,10 +1,13 @@
 """python3 -m unittest agent/test_update.py — picking a release and checking its installer, with a fake GitHub."""
 import hashlib
+import io
 import json
 import os
 import sys
+import tarfile
 import tempfile
 import unittest
+from pathlib import Path
 from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -37,7 +40,10 @@ class Versions(unittest.TestCase):
                 mock.patch.object(update.platform, "machine", return_value="arm64"):
             self.assertEqual(update.asset_name("1.0.0"), "FigCraftReview-v1.0.0-macos-arm64.dmg")
         with mock.patch.object(update.desktop, "WINDOWS", False), mock.patch.object(update.desktop, "MAC", False):
-            self.assertIsNone(update.asset_name("1.0.0"))
+            with mock.patch.object(update.sys, "platform", "linux"), mock.patch.object(update.platform, "machine", return_value="x86_64"):
+                self.assertEqual(update.asset_name("1.0.0"), "figcraft-review-v1.0.0-linux.tar.gz")
+            with mock.patch.object(update.platform, "machine", return_value="aarch64"):
+                self.assertIsNone(update.asset_name("1.0.0"))
 
 
 class Download(unittest.TestCase):
@@ -81,6 +87,70 @@ class Download(unittest.TestCase):
     def test_a_checkout_is_sent_to_the_release_page(self):
         with mock.patch.object(update, "installed", return_value=False):
             self.assertEqual(update.summary(self.found), {"version": "1.0.0", "url": "https://example/v1.0.0", "auto": False})
+
+
+@unittest.skipUnless(sys.platform == "linux" and update.asset_name("1.0.0"), "Linux release bundle")
+class LinuxBundle(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        base = Path(tmp.name)
+        self.old = base / "unpacked by user"
+        (self.old / "plugin").mkdir(parents=True)
+        (self.old / "plugin/figcraft-plugin.json").write_text('{"version":"1.0.0"}')
+        self.link = base / "figcraft-review/current"
+        self.link.parent.mkdir()
+        self.link.symlink_to(self.old)
+        self.enterContext(mock.patch.object(update, "ROOT", str(self.link)))
+        self.archive = base / update.asset_name("1.1.0")
+
+    def release(self, *extra):
+        with tarfile.open(self.archive, "w:gz") as tar:
+            files = {"sidecar/server.py": b"", "sidecar/launch.py": b"", "agent/review.py": b"", "sidecar/figcraft-agent": b"",
+                     "sidecar/web/dist/index.html": b"<html>", "engine/figcraft-cli": b"", "plugin/figcraft_review.wasm": b"",
+                     "plugin/figcraft-plugin.json": b'{"id":"vornashev.figcraft-review","version":"1.1.0"}'}
+            for name, body in files.items():
+                member = tarfile.TarInfo("figcraft-review/" + name)
+                member.mode = 0o755
+                member.size = len(body)
+                tar.addfile(member, io.BytesIO(body))
+            for member in extra:
+                tar.addfile(member)
+        sums = self.archive.parent / "SHA256SUMS"
+        sums.write_text(f"{hashlib.sha256(self.archive.read_bytes()).hexdigest()}  {self.archive.name}\n")
+        return {"version": "1.1.0", "url": "", "assets": {f.name: f.as_uri() for f in (self.archive, sums)}}
+
+    def test_only_a_committed_verified_release_switches_the_launchers(self):
+        found = self.release()
+        self.assertTrue(update.summary(found)["auto"])
+        with update.linux_release(found):
+            with self.assertRaises(ValueError), update.linux_release(found):
+                self.fail("overlapping install")
+        self.assertEqual(self.link.resolve(), self.old)
+        self.assertFalse(list(self.link.parent.glob("v1.1.0-*")))
+        with self.assertRaises(OSError), update.linux_release(found) as activate:
+            activate()
+            raise OSError("restart failed")
+        self.assertEqual(self.link.resolve(), self.old)
+        with update.linux_release(found) as activate:
+            activate()
+        self.assertEqual(update.current(), "1.1.0")
+        self.assertTrue(os.access(self.link / "sidecar/figcraft-agent", os.X_OK))
+        self.assertTrue(self.old.is_dir())
+        with mock.patch.object(update, "ROOT", str(self.old)):
+            self.assertFalse(update.summary(found)["auto"])
+
+    def test_invalid_archive_never_changes_the_installed_version(self):
+        link = tarfile.TarInfo("figcraft-review/link")
+        link.type = tarfile.SYMTYPE
+        link.linkname = "/tmp"
+        for member in (link, tarfile.TarInfo("figcraft-review/../../outside")):
+            with self.subTest(member=member.name):
+                found = self.release(member)
+                with self.assertRaises(ValueError), update.linux_release(found):
+                    self.fail("invalid release offered for activation")
+                self.assertEqual(self.link.resolve(), self.old)
+                self.assertFalse(list(self.link.parent.glob("v1.1.0-*")))
 
 
 if __name__ == "__main__":

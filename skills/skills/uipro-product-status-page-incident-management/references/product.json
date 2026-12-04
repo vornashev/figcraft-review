@@ -8,7 +8,8 @@
     "Landing Page Pattern": "Timeline + Severity Indicators",
     "Dashboard Style (if applicable)": "Real-Time Monitoring + Timeline",
     "Color Palette Focus": "Status green + incident red + maintenance amber + neutral dark",
-    "Key Considerations": "Service status matrix. Incident timeline. Severity badges. Maintenance schedule. SLA uptime history. Email/SMS subscribe."
+    "Key Considerations": "Service status matrix. Incident timeline. Severity badges. Maintenance schedule. SLA uptime history. Email/SMS subscribe.",
+    "rtl_level": "caveats"
   },
   "palette": {
     "No": "166",

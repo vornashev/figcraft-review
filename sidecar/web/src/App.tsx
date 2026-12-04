@@ -1,7 +1,7 @@
 // The window: the top bar, then the chat, the remarks, the settings or the skill library.
 import {t} from "./i18n";
 import {useEffect, useState} from "react";
-import {closeMenu, handoff, newChat, onKey, remarkOrder, showRemarks, toast, toggleWorkspaceMode} from "./actions";
+import {closeMenu, handoff, navigateOut, newChat, onKey, remarkOrder, showRemarks, toast, toggleWorkspaceMode} from "./actions";
 import {api, projectBase} from "./api";
 import * as ed from "./composer";
 import {plural} from "./lib/format";
@@ -9,11 +9,13 @@ import {shortcut} from "./lib/keyboard";
 import {answered, PANEL_DEFAULT_W, PANEL_MAX_W, PANEL_MIN_W, remarksView, set, setSync, useApp, waiting} from "./store";
 import {Icon} from "./components/bits";
 import {Composer} from "./components/Composer";
+import {ConfirmDialog, askConfirm} from "./components/ConfirmDialog";
 import {LiveCanvas} from "./components/LiveCanvas";
 import {Library} from "./components/Library";
 import {Menus} from "./components/Menus";
 import {Messages} from "./components/Messages";
 import {RemarkTabs, Remarks} from "./components/Remarks";
+import {ReleaseUpdate} from "./components/ReleaseUpdate";
 import {Settings} from "./components/Settings";
 import {Viewer} from "./components/Viewer";
 import {DockCap, WorkspaceChrome} from "./components/WorkspaceChrome";
@@ -113,6 +115,7 @@ export function App() {
     </div>
     <Menus />
     <Viewer />
+    <ConfirmDialog />
   </div>;
 }
 
@@ -200,13 +203,33 @@ function TopBar({inWorkspace}: {inWorkspace: boolean}) {
         <Icon n="chevron" className="chev" />
       </button>
       <button className="btn primary" id="fixAll" hidden={!rv || !s.R.list.some((r) => r.status === "open")} onClick={() => handoff()}>{t("Исправить все")}</button>
-      <a className="iconbtn" href="/projects" title={t("Проекты")} aria-label={t("Проекты")}><Icon n="file" /></a>
+      <a
+        className="iconbtn"
+        href="/projects"
+        title={t("Проекты")}
+        aria-label={t("Проекты")}
+        onClick={(e) => {
+          if (e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
+            e.preventDefault();
+            void navigateOut("/projects");
+          }
+        }}
+      ><Icon n="file" /></a>
       <button className="iconbtn" id="canvasToggle" hidden={!s.S.doc.path && !s.canvasOpen} title={t("Холст FigCraft")}
-        aria-label={t("Холст FigCraft")} aria-pressed={s.canvasOpen} onClick={() => {
-          if (s.canvasOpen && document.querySelector(".live-canvas[data-unsaved]") &&
-              !window.confirm(t("На холсте есть несохранённые изменения. Закрыть его?"))) return;
+        aria-label={t("Холст FigCraft")} aria-pressed={s.canvasOpen} onClick={() => void (async () => {
+          if (s.canvasOpen && document.querySelector(".live-canvas[data-unsaved]")) {
+            const choice = await askConfirm({
+              title: t("Закрыть холст?"),
+              body: t("На холсте есть несохранённые изменения. Закрыть встроенный холст?"),
+              confirmLabel: t("Закрыть холст"),
+              confirmTone: "danger",
+              cancelLabel: t("Отмена"),
+              icon: "alert",
+            });
+            if (choice !== "confirm") return;
+          }
           set({canvasOpen: !s.canvasOpen, canvasLayers: []});
-        }}><Icon n="shape" /></button>
+        })()}><Icon n="shape" /></button>
       <button className="iconbtn" id="newBtn" title={t("Новый чат — {0}", {0: shortcut("N")})} aria-label={t("Новый чат")} hidden={rv} onClick={newChat}><Icon n="plus" /></button>
       <button className="iconbtn" id="toSettings" title={`${t("Настройки")} — ${shortcut(",")}`} aria-label={t("Настройки")} hidden={rv}
         onClick={() => set({menu: null, settingsOpen: true})}><Icon n="gear" /></button>
@@ -253,9 +276,6 @@ function Banner() {
   if (s.S.doc.name && !s.S.doc.path) return b("warn", t("Сохраните файл"), t("Чаты хранятся рядом с файлом — у несохранённого их негде держать."));
   if (elsewhere) return b("info", t("Агенты работают ещё в {0}", {0: plural(elsewhere, ["файле", "файлах", "файлах"])}), t("Откройте файл в FigCraft, чтобы увидеть чат. Когда закончат — придёт уведомление."));
   const up = s.S.update;
-  if (up) return <div className="banner info" data-update={up.version}><i /><div><b>{t("Доступна версия {version}", {version: up.version})}</b>
-    <span>{up.auto ? t("Скачается и установится, приложение перезапустится.") : t("Скачайте её на странице релиза.")}</span>
-    <div className="row"><button className="btn" data-update-install onClick={() => api("/api/update", {}).catch((e) => toast(e.message))}>
-      {up.auto ? t("Обновить") : t("Открыть релиз")}</button></div></div></div>;
+  if (up) return <ReleaseUpdate update={up} />;
   return null;
 }

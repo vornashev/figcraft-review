@@ -1,7 +1,10 @@
 // What the page does: sending, the queue, remarks, skills, files, the server's events and the keys.
 import {lang, t} from "./i18n";
-import {projectBase, api, uploadFile, type Chat, type Comment, type Effort, type Lane, type Message, type Seg, type ServerState, type Skill, type VariantSettings} from "./api";
-import {canvasControl, showLayers} from "./canvas";
+import {projectBase, projectKey, api, uploadFile, type Chat, type Comment, type Effort, type Lane, type Message, type Seg, type ServerState, type Skill, type VariantSettings} from "./api";
+import {allowNavigation, canvasControl, showLayers, triggerCanvasSave, waitForCanvasSave} from "./canvas";
+import {askConfirm} from "./components/ConfirmDialog";
+import {markLeftRunningProject, showServerNotification, toast} from "./notifications";
+export {toast};
 import * as ed from "./composer";
 import {CATEGORIES, EXCLUSIVE, GROUPS, REMARKS, commentChip, layerChip, plural, remarkChip, short, skillChip} from "./lib/format";
 import {selectedLayers, agentOf, answered, autoOn, get, pinned, running, set, setSync, skillOf, waiting, type MenuKind, type State} from "./store";
@@ -13,31 +16,38 @@ import {moveInSkillGrid} from "./lib/skillGrid";
 import {matchesResourceKind} from "./lib/designResources";
 import {indexedOrigin, matchesLibraryQuery} from "./lib/skillSearch";
 
-// Notices that pass: at the top, under the bar, never over the input. An action (Вернуть, Повторить) keeps one longer.
-type Tone = "info" | "ok" | "danger";
-const TOAST_SVG: Record<Tone, string> = {
-  ok: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5 10 17.5 19 7"/></svg>',
-  danger: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>',
-  info: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4m0-3h.01"/></svg>',
-};
-export function toast(text: string, {tone = "info", action}: {tone?: Tone; action?: [string, () => void]} = {}) {
-  let box = document.getElementById("toasts");
-  if (!box) { box = Object.assign(document.createElement("div"), {id: "toasts"}); document.body.append(box); }
-  const t = Object.assign(document.createElement("div"), {className: `toast ${tone}`, role: "status"});
-  const ico = Object.assign(document.createElement("span"), {className: "toast-ico"});
-  ico.setAttribute("aria-hidden", "true");
-  ico.innerHTML = TOAST_SVG[tone];
-  t.append(ico, Object.assign(document.createElement("span"), {className: "grow", textContent: text}));
-  if (action) {
-    const b = Object.assign(document.createElement("button"), {textContent: action[0]});
-    b.onclick = () => { t.remove(); action[1](); };
-    t.append(b);
-  }
-  box.style.top = (document.getElementById("banner")?.getBoundingClientRect().bottom || 52) + 6 + "px";  // under the bar and its banner
-  box.append(t);
-  setTimeout(() => t.remove(), action ? 6000 : 4000);
-}
 const fail = (err: unknown) => toast((err as Error).message, {tone: "danger"});
+
+// Smooth exit to /projects or another project without native browser beforeunload dialogs.
+export async function navigateOut(url = "/projects") {
+  const s = get();
+  if (s.canvasSaving) {
+    await waitForCanvasSave().catch(() => {});
+  }
+  const latest = get();
+  if (latest.canvasSaveFailed) {
+    const choice = await askConfirm({
+      title: t("Сохранение не удалось"),
+      body: t("Изменения остаются в открытой сессии на сервере, но файл на диске не обновлён."),
+      confirmLabel: t("Повторить сохранение"),
+      secondaryLabel: t("Перейти всё равно"),
+      cancelLabel: t("Остаться"),
+      icon: "save",
+    });
+    if (choice === "cancel") return;
+    if (choice === "confirm") {
+      await triggerCanvasSave();
+      await waitForCanvasSave().catch(() => {});
+      if (get().canvasSaveFailed) return;
+    }
+  }
+  if (url === "/projects" && get().S.running.length > 0 && projectBase) {
+    const docName = get().S.doc.name || "";
+    if (docName) markLeftRunningProject(docName);
+  }
+  allowNavigation();
+  location.assign(url);
+}
 
 export function openMenu(kind: MenuKind) { set({menu: kind, slash: null, mention: null}); }
 export function closeMenu() { set({menu: null, slash: null, mention: null}); }
@@ -135,10 +145,11 @@ export const stop = () => { set({escArmed: false}); return api("/api/stop", {cha
 // a broken turn goes on in the same chat: the agent keeps what it did
 export const continueTurn = () => {
   const chat = get().chat;
+  const draft = Boolean(chat?.saveFirstDesign && chat.messages[0]?.draft);
   if (chat?.saveFirstDesign && !chat.session && chat.messages[0]?.segments) {
-    return handoff(chat.messages[0].segments, true);
+    return handoff(chat.messages[0].segments, draft);
   }
-  return handoff([{kind: "text", text: t("Продолжи с того места, где остановился: не повторяй сделанное")}], !!chat?.saveFirstDesign);
+  return handoff([{kind: "text", text: t("Продолжи с того места, где остановился: не повторяй сделанное")}], draft);
 };
 export const polishDraft = () => handoff([{kind: "text", text: t("Набросок утверждён. Доработай до чистовика: добавь детали, компоненты и состояния, проверь lint_frame и сделай финальный screenshot.")}]);
 export function spreadDraft() {
@@ -512,7 +523,7 @@ export function openLibrary() {
 export function libraryBack() {
   const lib = get().library!;
   if (lib.screen !== "catalog") { skillRequest++; set({library: {...lib, screen: "catalog", detail: null}}); }
-  else { setSync({library: null}); if (!get().settingsOpen) ed.editor().focus(); }
+  else { setSync({library: null}); if (!get().settingsOpen) ed.editor()?.focus(); }
 }
 export function librarySkills(s = get()) {
   const lib = s.library!, q = lib.q.toLowerCase().trim(), catalog = s.S.skills || [];
@@ -734,6 +745,15 @@ export function connect() {
       }
       else if (e.type === "selection") set((st) => ({S: {...st.S, selection: e.selection || []}}));
       else if (e.type === "running") { set((st) => ({S: {...st.S, running: e.running}})); flushQueue(); }
+      else if (e.type === "other-running") { set((st) => ({S: {...st.S, otherRunning: e.projects || []}})); }
+      else if (e.type === "host-dirty") { set((st) => ({S: {...st.S, hostDirty: Boolean(e.dirty)}})); }
+      else if (e.type === "notify" && e.notification) {
+        showServerNotification(e.notification, {
+          currentProjectKey: projectKey,
+          currentChatId: get().chat?.id,
+          onNavigate: (url) => { void navigateOut(url); },
+        });
+      }
       else if (e.type === "skills") {
         if (Array.isArray(e.skills)) {
           skillsVersionLoaded = e.skillsVersion;

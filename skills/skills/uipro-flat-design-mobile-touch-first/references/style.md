@@ -103,3 +103,7 @@ flat-design
 ## Preferred Mode
 
 auto
+
+## rtl_level
+
+full

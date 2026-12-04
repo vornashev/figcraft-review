@@ -8,7 +8,8 @@
     "Landing Page Pattern": "Feature-Rich Showcase",
     "Dashboard Style (if applicable)": "Sales Intelligence Dashboard",
     "Color Palette Focus": "Professional blue + neutral grey",
-    "Key Considerations": "Credibility essential. Clear ROI messaging."
+    "Key Considerations": "Credibility essential. Clear ROI messaging.",
+    "rtl_level": "full"
   },
   "palette": {
     "No": "5",

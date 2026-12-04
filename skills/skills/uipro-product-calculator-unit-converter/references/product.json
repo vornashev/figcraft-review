@@ -8,7 +8,8 @@
     "Landing Page Pattern": "Minimal & Direct",
     "Dashboard Style (if applicable)": "N/A - Utility focused",
     "Color Palette Focus": "Dark functional + orange operation keys + clear button hierarchy",
-    "Key Considerations": "Scientific mode toggle. Live currency rates. Calculation history. Widget support. Gesture input."
+    "Key Considerations": "Scientific mode toggle. Live currency rates. Calculation history. Widget support. Gesture input.",
+    "rtl_level": "full"
   },
   "palette": {
     "No": "116",

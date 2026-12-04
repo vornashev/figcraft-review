@@ -8,7 +8,8 @@
     "Landing Page Pattern": "Trust & Authority + Social Proof",
     "Dashboard Style (if applicable)": "Healthcare Analytics",
     "Color Palette Focus": "Calm Blue + Warm neutrals + Large text",
-    "Key Considerations": "Care services. Staff qualifications. Facility tour. Family portal. Large touch targets. High contrast. Accessibility-first."
+    "Key Considerations": "Care services. Staff qualifications. Facility tour. Family portal. Large touch targets. High contrast. Accessibility-first.",
+    "rtl_level": "full"
   },
   "palette": {
     "No": "57",

@@ -8,7 +8,8 @@
     "Landing Page Pattern": "Live Auction Feed + Countdown",
     "Dashboard Style (if applicable)": "N/A - Auction focused",
     "Color Palette Focus": "Dark bg + bid green + outbid red + countdown amber",
-    "Key Considerations": "Real-time bid updates. Countdown timer urgency. Auto-bid ceiling. Outbid notifications. Bid history. Reserve price indicator."
+    "Key Considerations": "Real-time bid updates. Countdown timer urgency. Auto-bid ceiling. Outbid notifications. Bid history. Reserve price indicator.",
+    "rtl_level": "partial"
   },
   "palette": {
     "No": "168",

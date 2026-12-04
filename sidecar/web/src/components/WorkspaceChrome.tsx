@@ -11,6 +11,7 @@ import type {IconName} from "../lib/icons";
 import {shortcut} from "../lib/keyboard";
 import {answered, remarksView, running, set, setSync, useApp, waiting} from "../store";
 import {Chip, Icon} from "./bits";
+import {askConfirm} from "./ConfirmDialog";
 import {AiStatusIcon, inferPhase} from "./primitives";
 
 // Fallback roving tabindex for toolbars ONLY when native `focusgroup` is unsupported.
@@ -68,9 +69,12 @@ export function WorkspaceChrome() {
   const s = useApp(s => [
     s.workspaceMode, s.canvasInspector, s.canvasOpen, s.canvasDirty, s.canvasSaving, s.canvasConnected,
     s.canvasZoom, s.canvasTool, s.canvasDevMode, s.view, s.settingsOpen, !!s.library, s.R, s.S.doc,
+    s.S.otherRunning, s.S.hostDirty,
   ]);
   const rv = remarksView(s);
   const waitN = waiting(s).length + answered(s).length;
+  const otherRunning = s.S.otherRunning || [];
+  const dirty = s.canvasDirty || Boolean(s.S.hostDirty);
   const cleanCanvas = !s.canvasInspector;
   const railRef = useRef<HTMLDivElement>(null);
   const zoomRef = useRef<HTMLDivElement>(null);
@@ -81,11 +85,24 @@ export function WorkspaceChrome() {
     ? t("Скрыть интерфейс FigCraft (чистый холст)")
     : t("Показать интерфейс FigCraft и правый инспектор");
 
-  const closeCanvas = () => {
-    if (document.querySelector(".live-canvas[data-unsaved]") &&
-        !window.confirm(t("На холсте есть несохранённые изменения. Закрыть его?"))) return;
+  const closeCanvas = async () => {
+    if (document.querySelector(".live-canvas[data-unsaved]")) {
+      const choice = await askConfirm({
+        title: t("Закрыть холст?"),
+        body: t("На холсте есть несохранённые изменения. Закрыть встроенный холст?"),
+        confirmLabel: t("Закрыть холст"),
+        confirmTone: "danger",
+        cancelLabel: t("Отмена"),
+        icon: "alert",
+      });
+      if (choice !== "confirm") return;
+    }
     set({canvasOpen: false, canvasLayers: []});
   };
+
+  const projectsTitle = otherRunning.length
+    ? t("Проекты · работают агенты ({n}): {list}", {n: otherRunning.length, list: otherRunning.map((p) => p.name).join(", ")})
+    : t("Проекты");
 
   const toggleRemarks = () => {
     if (rv) {
@@ -114,9 +131,27 @@ export function WorkspaceChrome() {
             <span>{t("Панель")}</span>
           </button>
           <span className="wpill-sep" aria-hidden="true" />
-          <a className="wpill-btn" href="/projects" title={t("Проекты")} aria-label={t("Проекты")}>
+          <a
+            className="wpill-btn"
+            id="projectsLink"
+            href="/projects"
+            title={projectsTitle}
+            aria-label={projectsTitle}
+            onClick={(e) => {
+              if (e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
+                e.preventDefault();
+                void A.navigateOut("/projects");
+              }
+            }}
+          >
             <Icon n="home" />
             <span className="wpill-hide-sm">{t("Проекты")}</span>
+            {otherRunning.length > 0 && (
+              <span className="wpill-live-badge" aria-hidden="true">
+                <i className="wpill-live-dot" />
+                {otherRunning.length}
+              </span>
+            )}
           </a>
           {!projectBase && (
             <>
@@ -128,7 +163,7 @@ export function WorkspaceChrome() {
                 aria-pressed={s.canvasOpen}
                 title={t("Закрыть холст")}
                 aria-label={t("Холст FigCraft")}
-                onClick={closeCanvas}
+                onClick={() => void closeCanvas()}
               >
                 <Icon n="shape" />
               </button>
@@ -138,7 +173,7 @@ export function WorkspaceChrome() {
 
         <div className="wpill wpill-doc">
           <span className="wpill-doc-name" title={s.S.doc.path || s.S.doc.name || ""}>
-            {s.canvasDirty && <i className="unsaved-dot" title={t("Есть несохранённые изменения")} aria-label={t("Есть несохранённые изменения")} />}
+            {dirty && <i className="unsaved-dot" title={t("Есть несохранённые изменения")} aria-label={t("Есть несохранённые изменения")} />}
             <span>{s.S.doc.name ? s.S.doc.name + (s.S.doc.path ? "" : t(" · не сохранён")) : projectBase ? "FigCraft Review" : t("FigCraft не открыт")}</span>
           </span>
           {projectBase && s.S.doc.path && (
@@ -147,7 +182,7 @@ export function WorkspaceChrome() {
               <span className="canvas-file-tools">
                 <button
                   type="button"
-                  className={`wpill-btn wpill-save${s.canvasDirty ? " dirty" : ""}`}
+                  className={`wpill-btn wpill-save${dirty ? " dirty" : ""}`}
                   disabled={!s.canvasConnected || s.canvasSaving}
                   title={`${t("Сохранить проект")} — ${shortcut("S")}`}
                   onClick={() => void triggerCanvasSave()}

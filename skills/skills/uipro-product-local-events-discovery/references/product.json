@@ -8,7 +8,8 @@
     "Landing Page Pattern": "Hero-Centric Design + Feature-Rich",
     "Dashboard Style (if applicable)": "Event Analytics",
     "Color Palette Focus": "City vibrant + event category colors + map accent + date highlight",
-    "Key Considerations": "Location-based discovery. Category filters. RSVP flow. Map view. Friend attendance. Organizer tools. Reminders."
+    "Key Considerations": "Location-based discovery. Category filters. RSVP flow. Map view. Friend attendance. Organizer tools. Reminders.",
+    "rtl_level": "partial"
   },
   "palette": {
     "No": "149",

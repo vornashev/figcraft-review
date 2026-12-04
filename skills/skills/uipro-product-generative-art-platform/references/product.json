@@ -8,7 +8,8 @@
     "Landing Page Pattern": "Bento Grid Showcase",
     "Dashboard Style (if applicable)": "Gallery / Portfolio",
     "Color Palette Focus": "Neutral #F5F5F5 (Canvas) + User Content",
-    "Key Considerations": "Content is king. Fast loading. Creator attribution. Minting flow."
+    "Key Considerations": "Content is king. Fast loading. Creator attribution. Minting flow.",
+    "rtl_level": "full"
   },
   "palette": {
     "No": "88",

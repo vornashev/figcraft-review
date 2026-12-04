@@ -86,9 +86,14 @@ def notify(app, title, body=""):
         _run(["powershell", "-NoProfile", "-Command",
               "Add-Type -AssemblyName System.Windows.Forms; $n = New-Object System.Windows.Forms.NotifyIcon; "
               "$n.Icon = [System.Drawing.SystemIcons]::Information; $n.Visible = $true; "
-              f"$n.ShowBalloonTip(3000, {_ps(title)}, {_ps(body or app)}, 'None'); Start-Sleep 3; $n.Dispose()"])
+              f"$n.ShowBalloonTip(5000, {_ps(title)}, {_ps(body or app)}, 'None'); Start-Sleep 5; $n.Dispose()"])
     elif shutil.which("notify-send"):
-        _run(["notify-send", "-a", app, "-t", "3000", title, body])
+        icon = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "sidecar", "icon.png")
+        cmd = ["notify-send", "-a", app, "-t", "5000"]
+        if os.path.isfile(icon):
+            cmd += ["-i", icon]
+        cmd += [title, body]
+        _run(cmd)
 
 
 def notify_later(app, title, body=""):
@@ -127,6 +132,46 @@ def open_path(path):
         subprocess.Popen(["open" if MAC else "xdg-open", path], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, **NO_WINDOW)
     except OSError:
         pass
+
+
+def reveal_path(path):
+    """Reveal a file in the system's file manager (falling back to opening its containing folder)."""
+    target = os.path.abspath(path)
+    if MAC:
+        cmd = ["open", "-R", target] if os.path.exists(target) else ["open", os.path.dirname(target)]
+    elif WINDOWS:
+        cmd = ["explorer", f"/select,{target}"] if os.path.exists(target) else ["explorer", os.path.dirname(target)]
+    else:
+        folder = os.path.dirname(target) if not os.path.isdir(target) else target
+        cmd = ["xdg-open", folder]
+    try:
+        subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, **NO_WINDOW)
+    except OSError:
+        pass
+
+
+def trash_path(path):
+    """Move a file to the OS Trash / Recycle Bin when a platform tool is available; False if unavailable."""
+    target = os.path.abspath(path)
+    if not os.path.exists(target):
+        return False
+    if MAC:
+        done = _run(["osascript", "-e", f'tell application "Finder" to delete POSIX file {_quote(target)}'])
+    elif WINDOWS:
+        done = _run([
+            "powershell", "-NoProfile", "-Command",
+            "Add-Type -AssemblyName Microsoft.VisualBasic; "
+            f"[Microsoft.VisualBasic.FileIO.FileSystem]::DeleteFile({_ps(target)}, 'OnlyErrorDialogs', 'SendToRecycleBin')",
+        ])
+    elif shutil.which("gio"):
+        done = _run(["gio", "trash", target])
+    elif shutil.which("kioclient"):
+        done = _run(["kioclient", "move", target, "trash:/"])
+    elif shutil.which("trash-put"):
+        done = _run(["trash-put", target])
+    else:
+        return False
+    return bool(done) and done.returncode == 0 and not os.path.exists(target)
 
 
 def terminate(p):

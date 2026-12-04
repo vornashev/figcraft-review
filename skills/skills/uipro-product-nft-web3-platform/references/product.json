@@ -8,7 +8,8 @@
     "Landing Page Pattern": "Feature-Rich Showcase",
     "Dashboard Style (if applicable)": "Crypto/Blockchain Dashboard",
     "Color Palette Focus": "Dark + Neon + Gold (#FFD700)",
-    "Key Considerations": "Wallet integration. Transaction feedback. Gas fees display. Dark mode essential."
+    "Key Considerations": "Wallet integration. Transaction feedback. Gas fees display. Dark mode essential.",
+    "rtl_level": "partial"
   },
   "palette": {
     "No": "19",

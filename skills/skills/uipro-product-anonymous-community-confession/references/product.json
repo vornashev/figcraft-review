@@ -8,7 +8,8 @@
     "Landing Page Pattern": "Social Proof-Focused + Feature-Rich",
     "Dashboard Style (if applicable)": "User Behavior Analytics",
     "Color Palette Focus": "Dark protective + subtle gradient + upvote green + empathy warm accent",
-    "Key Considerations": "Anonymous posting with moderation. Safety reporting. Reaction system. Trending topics. Mental health resources link."
+    "Key Considerations": "Anonymous posting with moderation. Safety reporting. Reaction system. Trending topics. Mental health resources link.",
+    "rtl_level": "full"
   },
   "palette": {
     "No": "148",

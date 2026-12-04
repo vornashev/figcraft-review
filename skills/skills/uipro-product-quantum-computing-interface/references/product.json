@@ -8,7 +8,8 @@
     "Landing Page Pattern": "Immersive/Interactive Experience",
     "Dashboard Style (if applicable)": "3D Spatial Data + Real-Time Monitor",
     "Color Palette Focus": "Quantum Blue #00FFFF + Deep Black + Interference patterns",
-    "Key Considerations": "Visualize complexity. Qubit states. Probability clouds. High-tech trust."
+    "Key Considerations": "Visualize complexity. Qubit states. Probability clouds. High-tech trust.",
+    "rtl_level": "caveats"
   },
   "palette": {
     "No": "85",

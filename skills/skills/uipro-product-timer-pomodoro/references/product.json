@@ -8,7 +8,8 @@
     "Landing Page Pattern": "Minimal & Direct",
     "Dashboard Style (if applicable)": "N/A - Utility focused",
     "Color Palette Focus": "High-contrast on dark + focus red/amber + break green",
-    "Key Considerations": "Large centered countdown digits. Circular progress ring. Session/break auto-switch. Session history log. Custom interval settings. Sound + haptic alerts. Focus stats chart."
+    "Key Considerations": "Large centered countdown digits. Circular progress ring. Session/break auto-switch. Session history log. Custom interval settings. Sound + haptic alerts. Focus stats chart.",
+    "rtl_level": "full"
   },
   "palette": {
     "No": "107",
