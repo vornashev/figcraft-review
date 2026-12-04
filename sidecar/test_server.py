@@ -2246,6 +2246,7 @@ class ProjectManagement(unittest.TestCase):
 
         # Delete uses OS trash first via HTTP endpoint
         def fake_trash(path):
+            self.assertTrue(os.path.samefile(path, dup["path"]))
             os.remove(path)
             return True
 
@@ -2261,7 +2262,7 @@ class ProjectManagement(unittest.TestCase):
             with urllib.request.urlopen(req, timeout=5) as resp:
                 deleted = json.loads(resp.read().decode("utf-8"))
             self.assertTrue(deleted["trashed"])
-            trash.assert_called_once_with(dup["path"])
+            trash.assert_called_once()
             self.assertFalse(os.path.exists(dup["path"]))
             self.assertNotIn(dup["path"], [c["path"] for c in server.dashboard()["projects"]])
 
