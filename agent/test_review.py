@@ -5,7 +5,6 @@ The loop runs only with FIGCRAFT_TEST_FILE set (a design to copy); FigCraft open
 import contextlib
 import io
 import os
-import shutil
 import sys
 import tempfile
 import unittest
@@ -14,7 +13,7 @@ from unittest.mock import patch
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 os.environ["FIGCRAFT_REVIEW_LANG"] = "ru"  # the texts below are the Russian ones
 import review  # noqa: E402
-from fc import FC  # noqa: E402
+from test_fixture import open_review_copy  # noqa: E402
 
 
 class Labels(unittest.TestCase):
@@ -72,17 +71,10 @@ class Labels(unittest.TestCase):
 @unittest.skipUnless(os.environ.get("FIGCRAFT_TEST_FILE"), "set FIGCRAFT_TEST_FILE to a .figcraft file")
 class Loop(unittest.TestCase):
     def setUp(self):
-        self.dir = tempfile.mkdtemp()
-        path = os.path.join(self.dir, "copy.figcraft")
-        shutil.copy(os.environ["FIGCRAFT_TEST_FILE"], path)
-        self.fc = FC(file=path)
+        folder = self.enterContext(tempfile.TemporaryDirectory())
+        self.fc = open_review_copy(folder, self)
         self.enterContext(patch.object(review, "FC", return_value=self.fc))  # one headless session for every call
-        review.SHOTS = os.path.join(self.dir, "shots")
-
-    def tearDown(self):
-        self.fc.p.kill()
-        self.fc.p.wait()
-        shutil.rmtree(self.dir)
+        self.enterContext(patch.object(review, "SHOTS", os.path.join(folder, "shots")))
 
     def run_cli(self, *args):
         out = io.StringIO()

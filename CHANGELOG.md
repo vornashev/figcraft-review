@@ -17,6 +17,7 @@ All notable changes to this project are documented here. The format follows [Kee
 - Moving a large selection after Ctrl+A no longer stalls on the first movement when a locked layer is outside the viewport.
 - Moving one or several frames keeps them at the drop position, including when you grab them again before the canvas finishes rendering.
 - During a drag, overlapping layers keep their stacking order and nested layers retain their parent's clipping and opacity.
+- The Remarks panel opens on documents with long layer names and comments. Long entries are shortened in the list and the full comment stays in the document.
 
 ## [0.6.1] - 2026-11-30
 

@@ -4,7 +4,6 @@ Needs FIGCRAFT_TEST_FILE (a .figcraft to copy) and the module built:
 cargo build --release --target wasm32-unknown-unknown
 """
 import os
-import shutil
 import sys
 import tempfile
 import unittest
@@ -13,7 +12,7 @@ from unittest.mock import patch
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 os.environ["FIGCRAFT_REVIEW_LANG"] = "ru"  # the texts below are the Russian ones
 import review  # noqa: E402
-from fc import FC  # noqa: E402
+from test_fixture import open_review_copy  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WASM = os.path.join(ROOT, "target/wasm32-unknown-unknown/release/figcraft_review.wasm")
@@ -22,17 +21,9 @@ WASM = os.path.join(ROOT, "target/wasm32-unknown-unknown/release/figcraft_review
 @unittest.skipUnless(os.environ.get("FIGCRAFT_TEST_FILE") and os.path.exists(WASM), "set FIGCRAFT_TEST_FILE and build the plugin")
 class Plugin(unittest.TestCase):
     def setUp(self):
-        self.dir = tempfile.mkdtemp()
-        path = os.path.join(self.dir, "copy.figcraft")
-        shutil.copy(os.environ["FIGCRAFT_TEST_FILE"], path)
-        self.fc = FC(file=path)
+        self.fc = open_review_copy(self.enterContext(tempfile.TemporaryDirectory()), self)
         self.fc.cmd("plugin.import", path=ROOT)
         self.language("ru")  # the plugin's setting outlives a run: start from Russian, the texts below
-
-    def tearDown(self):
-        self.fc.p.kill()
-        self.fc.p.wait()
-        shutil.rmtree(self.dir)
 
     def run_command(self, _id, **params):
         return self.fc.tool("run_command", {"command": _id, "params": params})

@@ -221,7 +221,8 @@ pub fn ordered(rs: &[Remark]) -> Vec<&Remark> {
 
 /// A list option: `○ #3 · Header — text`.
 pub fn option(r: &Remark) -> String {
-    format!("{} #{} · {} — {}", glyph(r.status), r.note.num.unwrap_or(0), short(&r.name, 24), short(&r.note.text, 60))
+    let label = format!("{} #{} · {} — {}", glyph(r.status), r.note.num.unwrap_or(0), short(&r.name, 24), r.note.text);
+    short(&label.replace(char::is_control, " "), 80)
 }
 
 /// The number an option or any `#N` text names.
@@ -595,6 +596,18 @@ mod tests {
             status,
             ..Remark::default()
         }
+    }
+
+    #[test]
+    fn long_panel_option_preserves_the_remark_number() {
+        let mut remark = r(Some(1234), Some("open"));
+        remark.name = "Длинное имя слоя".repeat(4);
+        remark.note.text = "Один\tдва\nтри ".repeat(10);
+        let label = option(&remark);
+        assert_eq!(label.chars().count(), 80);
+        assert_eq!(number_in(&label), Some(1234));
+        assert!(label.ends_with('…'));
+        assert!(!label.chars().any(char::is_control));
     }
 
     #[test]
