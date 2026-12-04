@@ -231,6 +231,8 @@ class LiveProject(unittest.TestCase):
         self.assertEqual(server.dashboard()["projects"], after)
 
     def test_history_card_and_legacy_link_reopen_the_same_project(self):
+        from bridge import INIT_INSTRUCTIONS
+
         server = self.server
         alias = os.path.join(os.path.dirname(self.first), ".", os.path.basename(self.first))
         if os.name == "nt":
@@ -274,4 +276,5 @@ class LiveProject(unittest.TestCase):
                                  "--port", str(httpd.server_port), "--token", app.token],
                                 input='{"id":1,"method":"initialize"}\n', capture_output=True, text=True,
                                 encoding="utf-8", timeout=15, check=True)
-        self.assertEqual(json.loads(bridge.stdout)["result"], guest.init)
+        expected = {**guest.init, "instructions": INIT_INSTRUCTIONS} if guest.init.get("instructions") else guest.init
+        self.assertEqual(json.loads(bridge.stdout)["result"], expected)
