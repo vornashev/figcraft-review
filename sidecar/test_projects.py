@@ -67,6 +67,22 @@ class LiveProject(unittest.TestCase):
             app.save_project({"snapshot": snapshot})
         self.assertEqual(reopened.node(external["id"])["name"], "External")
 
+    def test_review_host_is_local_and_keeps_mcp_file_and_network_limits(self):
+        from fc import FC, _cli, _mcp_help
+        from guests import invite_server
+
+        if "--review-host-file" not in _mcp_help(tuple(_cli())):
+            self.skipTest("requires the Review CLI for FigCraft 0.19")
+        fc = FC(file=self.first, host=True)
+        self.addCleanup(fc.close)
+        self.assertRegex(invite_server(fc.local_session["link"]), r"^ws://127\.0\.0\.1:\d+/?$")
+        with tempfile.TemporaryDirectory() as outside:
+            other = shutil.copyfile(self.first, os.path.join(outside, "other.figcraft"))
+            with self.assertRaisesRegex(RuntimeError, "outside"):
+                fc.cmd("file.open", path=other)
+        with self.assertRaises(RuntimeError):
+            fc.cmd("collab.host", bind="lan")
+
     def test_prepared_save_commits_exact_bytes_and_refuses_a_changed_revision(self):
         from fc import FC
         fc = FC(file=self.first)

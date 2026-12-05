@@ -1,3 +1,66 @@
+diff --git a/apps/figcraft-cli/src/args.rs b/apps/figcraft-cli/src/args.rs
+index 966b21ff8..7feb026c0 100644
+--- a/apps/figcraft-cli/src/args.rs
++++ b/apps/figcraft-cli/src/args.rs
+@@ -241,6 +241,9 @@ pub struct McpArgs {
+     /// Never use the open app: a session without a window, confined to the automation roots
+     #[arg(long, conflicts_with = "attach")]
+     pub headless: bool,
++    /// Open this file within the automation roots and host it on a fresh loopback port before serving MCP
++    #[arg(long, value_name = "FILE", requires = "headless")]
++    pub review_host_file: Option<String>,
+     /// How long the attached app may take over each request, in seconds (1–600; default 60)
+     #[arg(long, value_name = "SECONDS", requires = "attach", value_parser = clap::value_parser!(u64).range(1..=600))]
+     pub timeout: Option<u64>,
+diff --git a/apps/figcraft-cli/src/lib.rs b/apps/figcraft-cli/src/lib.rs
+index 04d7a7adf..3f004ccec 100644
+--- a/apps/figcraft-cli/src/lib.rs
++++ b/apps/figcraft-cli/src/lib.rs
+@@ -177,7 +177,7 @@ enum McpPlan {
+     /// `--attach ADDR`: the app started with `--control`, its token read from the file it wrote.
+     Attach { addr: String, timeout: Option<std::time::Duration> },
+     /// No window: `--headless`, or the ArtCraft Launcher's switch doesn't let agents use FigCraft.
+-    Headless(figcraft_engine::file_access::Roots),
++    Headless(figcraft_engine::file_access::Roots, Option<String>),
+     /// The open window while the launcher's switch lets agents in, otherwise headless (#2740).
+     Live(live::Options),
+ }
+@@ -205,7 +205,7 @@ fn mcp_plan(a: &McpArgs, allowed: &dyn Fn() -> bool) -> CliResult<McpPlan> {
+                 consent: Box::new(live::launcher_allows),
+             }))
+         }
+-        _ => Ok(McpPlan::Headless(mcp_roots(&a.roots, &a.automation_allow_servers)?)),
++        _ => Ok(McpPlan::Headless(mcp_roots(&a.roots, &a.automation_allow_servers)?, a.review_host_file.clone())),
+     }
+ }
+
+@@ -223,7 +223,17 @@ fn mcp(plan: McpPlan, io: &mut Io) -> CliResult<i32> {
+             };
+             (Box::new(b), None)
+         }
+-        McpPlan::Headless(roots) => (Box::new(figcraft_mcp::Headless::new()), Some(roots)),
++        McpPlan::Headless(roots, host_file) => {
++            let mut backend = figcraft_mcp::Headless::new();
++            if let Some(path) = host_file {
++                let scoped = std::sync::Arc::new(roots.clone());
++                figcraft_engine::file_access::confined(Some(&scoped), || backend.session.execute("file.open", &json!({"path": path})))
++                    .map_err(|e| CliError::Failed(e.to_string()))?;
++                // This one listener is requested at process launch. MCP calls still run with their usual roots and network restrictions.
++                backend.session.execute("collab.host", &json!({"bind": "local", "port": 0})).map_err(|e| CliError::Failed(e.to_string()))?;
++            }
++            (Box::new(backend), Some(roots))
++        }
+         // Each route confines itself: the window by the app's own roots, a headless session by its folders.
+         McpPlan::Live(options) => (Box::new(live::LiveBackend::new(options)), None),
+     };
+@@ -382,6 +392,7 @@ mod mcp_roots_tests {
+         McpArgs {
+             attach: attach.map(str::to_string),
+             headless,
++            review_host_file: None,
+             timeout: None,
+             automation_allow_servers: Vec::new(),
+             roots: RootArgs { automation_read_root: own(read), automation_write_root: own(write) },
 diff --git a/crates/doc/src/lib.rs b/crates/doc/src/lib.rs
 index 37b1e63e3..16361583d 100644
 --- a/crates/doc/src/lib.rs

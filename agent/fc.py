@@ -4,6 +4,7 @@ Attaches to the running app (`figcraft --control PORT`) through `figcraft-cli mc
 with FIGCRAFT_FILE (or `file=`), opens that file in a headless session (tests; nothing is saved).
 """
 import base64
+import functools
 import glob
 import json
 import os
@@ -42,6 +43,31 @@ def _cli():
     raise SystemExit("figcraft-cli not found: set FIGCRAFT_CLI")
 
 
+@functools.lru_cache(maxsize=8)
+def _mcp_help(cli):
+    return subprocess.check_output([*cli, "mcp", "--help"], text=True, encoding="utf-8", **NO_WINDOW)
+
+
+def headless_cli(path, *, host=False, server=None):
+    cli = _cli()
+    help_text = _mcp_help(tuple(cli))
+    cmd = [*cli, "mcp"]
+    if "--headless" not in help_text:
+        return cmd
+    root = os.path.dirname(os.path.realpath(path))
+    cmd += ["--headless", "--automation-read-root", root, "--automation-write-root", root]
+    if host:
+        if "--review-host-file" not in help_text:
+            raise RuntimeError("Hosting a Review project requires the bundled FigCraft CLI. Run scripts/figcraft_runtime.py to stage it.")
+        cmd += ["--review-host-file", os.path.realpath(path)]
+    if server:
+        cmd += ["--automation-allow-server", server]
+        images = os.path.join(desktop.state_dir(), "images")
+        os.makedirs(images, exist_ok=True)
+        cmd += ["--automation-read-root", images]
+    return cmd
+
+
 # The tools that take `document` (FigCraft 0.13): the call acts on that open file, the tab in front stays.
 DOC_TOOLS = {"run_command", "batch", "create_node", "set_properties", "inspect_document", "get_node", "select", "export",
              "screenshot", "save_file", "undo", "redo"}
@@ -53,10 +79,12 @@ class FC:
 
     supports_read_batch = True
 
-    def __init__(self, port=None, file=None, name="figcraft-review", document=None):
+    def __init__(self, port=None, file=None, name="figcraft-review", document=None, host=False):
         file = file or os.environ.get("FIGCRAFT_FILE")
         port = str(port or os.environ.get("FIGCRAFT_PORT", "7979"))
-        self.p = subprocess.Popen(_cli() + (["mcp"] if file else ["mcp", "--attach", port]), stdin=subprocess.PIPE,
+        cmd = headless_cli(file, host=host) if file else [*_cli(), "mcp", "--attach", port]
+        hosted = "--review-host-file" in cmd
+        self.p = subprocess.Popen(cmd, stdin=subprocess.PIPE,
                                   stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, encoding="utf-8", bufsize=1,
                                   **NO_WINDOW)
         self.n = 0
@@ -65,8 +93,10 @@ class FC:
             self.rpc("initialize", {"protocolVersion": "2025-06-18", "capabilities": {},
                                     "clientInfo": {"name": os.environ.get("FIGCRAFT_AGENT") or name, "version": "1"}})
             self._send({"jsonrpc": "2.0", "method": "notifications/initialized"})
-            if file:
+            if file and not hosted:
                 self.tool("open_file", {"path": os.path.abspath(file)})
+            if host:
+                self.local_session = self.cmd("collab.peers") if hosted else self.cmd("collab.host", bind="local", port=0)
         except (RuntimeError, OSError, ValueError):
             self.close()
             raise
