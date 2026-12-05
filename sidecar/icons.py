@@ -215,9 +215,13 @@ def build_catalog(icons_dir=None, dest=DATA):
         combined = " ".join(d for d in ds if d)
         if combined:
             out[f.stem] = combined
+    # Lucide keeps renamed icons as named exports pointing at their new modules.
+    exports = (src_dir.parent / "iconsAndAliases.mjs").read_text(encoding="utf-8")
+    for names, target in re.findall(r"export \{ ([^}]+) \} from '\./icons/([^']+)\.mjs';", exports):
+        for alias in re.findall(r"default as (\w+)", names):
+            out.setdefault(normalize_name(alias), out[target])
     raw = json.dumps(out, separators=(",", ":")).encode("utf-8")
-    with gzip.open(dest, "wb", compresslevel=9) as f:
-        f.write(raw)
+    Path(dest).write_bytes(gzip.compress(raw, compresslevel=9, mtime=0))
     return len(out), os.path.getsize(dest)
 
 

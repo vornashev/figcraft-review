@@ -671,6 +671,17 @@ class Bridge(unittest.TestCase):
         self.assertIn("14 Regular", issues["unstyledText"])
         self.assertEqual(issues["genericNames"]["count"], 3)
 
+    def test_renamed_lucide_icons_keep_their_paths(self):
+        import icons
+        for old, new in {
+            "accessibility": "person-wheelchair-mobility", "bike": "person-cycling",
+            "link-2": "link-horizontal", "link-2-off": "link-horizontal-off",
+            "person-standing": "person-arms-spread", "rectangle-landscape-play": "rectangle-horizontal-play",
+            "unlink": "link-broken", "unlink-2": "link-horizontal-broken",
+        }.items():
+            with self.subTest(old=old):
+                self.assertEqual(icons.lookup(old)[1], icons.lookup(new)[1])
+
     def test_build_icons_vectors_errors_and_inline_checks(self):
         tree = {
             "name": "Slide",

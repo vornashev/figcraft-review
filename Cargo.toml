@@ -9,7 +9,7 @@ publish = false
 crate-type = ["cdylib", "rlib"]
 
 [dependencies]
-figcraft-plugin-sdk = { git = "https://github.com/storytold/figcraft", rev = "90054a8" }
+figcraft-plugin-sdk = { git = "https://github.com/storytold/figcraft", rev = "929ccc1e7596bedc6f93b7b1496ec045648ecfc7" }
 
 [lints.clippy]
 unwrap_used = "deny"

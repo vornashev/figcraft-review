@@ -4,6 +4,12 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Changed
+
+- The chat and design agent use Lucide 1.88.0. The agent recognizes new icons and continues to accept earlier icon names such as `bike` and `link-2`.
+- The Windows and macOS installers bundle Python 3.15.2. The macOS tray uses PyObjC 13.1.
+- The web build uses TypeScript 7 and Vite 8.4. The theme importer reads TypeScript presets with Babel and accepts literal data without running downloaded code.
+
 ## [0.7.0] - 2026-12-05
 
 ### Added
