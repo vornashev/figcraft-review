@@ -9,10 +9,10 @@ import zipfile
 import zlib
 from pathlib import Path
 
-VERSION = "0.18.1"
+VERSION = "0.19.0"
 BUNDLE = f"figcraft-web-{VERSION}"
-DIGEST = "2fbeb93f5022b0a7cc9d8528f1ed7e2b54c94d213ef79e65128aa898c399f02b"
-ASSET = "https://api.github.com/repos/storytold/figcraft/releases/assets/737531590?download=1"
+DIGEST = "db0ac66af79f44a65d6f797d9687b82f0318f1d8d0e82f0ed6902d4874658302"
+ASSET = "https://api.github.com/repos/storytold/figcraft/releases/assets/810975475?download=1"
 _lock = threading.Lock()
 _index_cache = {}  # str(path) -> ((mtime_ns, size), {rel_name: (compress_type, data_offset, compress_size, file_size, crc)})
 _MIME = {".html": "text/html", ".js": "text/javascript", ".wasm": "application/wasm"}

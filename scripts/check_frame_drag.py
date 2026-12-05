@@ -304,7 +304,7 @@ def check_large_frame(browser, url):
 
 
 def main():
-    default = Path(__file__).resolve().parents[1] / "engine/figcraft-web-0.18.1.zip"
+    default = Path(__file__).resolve().parents[1] / "engine/figcraft-web-0.19.0.zip"
     with (
         tempfile.TemporaryDirectory() as folder,
         zipfile.ZipFile(sys.argv[1] if len(sys.argv) > 1 else default) as archive,

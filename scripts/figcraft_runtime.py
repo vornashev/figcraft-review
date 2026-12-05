@@ -1,4 +1,4 @@
-"""Stage the native Review CLI and the Review build of the FigCraft 0.18.1 browser engine for offline use."""
+"""Stage the native Review CLI and the Review build of the FigCraft 0.19.0 browser engine for offline use."""
 import hashlib
 import os
 import platform
@@ -14,13 +14,13 @@ import build_figcraft_web
 from build_figcraft_cli import PATCH, native_cli
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "0.18.1"
+VERSION = "0.19.0"
 WEB = f"figcraft-web-{VERSION}.zip"
 ASSETS = {
-    "web": (737531590, WEB, "2fbeb93f5022b0a7cc9d8528f1ed7e2b54c94d213ef79e65128aa898c399f02b"),
-    "linux": (737531213, f"figcraft-{VERSION}-linux-x86_64.tar.gz", "8276d2ac55c6f77f7af3a411a9b00415d3feb0b59607a54523311340e653fc19"),
-    "windows": (737531372, f"figcraft-{VERSION}-windows-x64-portable.zip", "158563f240eea42b939c328569dcf0d1b55545d89cbf035bfd5d354f351b0762"),
-    "macos": (737531520, f"figcraft-cli-{VERSION}-macos-universal.zip", "87efbca334e0925fce328ede159faef2df781b2a167d573888044127bfd4b0de"),
+    "web": (810975475, WEB, "db0ac66af79f44a65d6f797d9687b82f0318f1d8d0e82f0ed6902d4874658302"),
+    "linux": (810974991, f"figcraft-{VERSION}-linux-x86_64.tar.gz", "fd640e7b3af81a5a8661c808f353ce4f0902d2e05af111f61af9e8d603433b60"),
+    "windows": (810975234, f"figcraft-{VERSION}-windows-x64-portable.zip", "d7139c1cd72fc07aa48e703a0916ed89ec6df1a276e15ea034fcb45372e32e6c"),
+    "macos": (810975390, f"figcraft-cli-{VERSION}-macos-universal.zip", "435a282994cbcdb35d6dfbf9d52e303fce7b3ab47ed21b8759723704d1a546e7"),
 }
 
 
@@ -94,5 +94,5 @@ def stage(system, into):
 if __name__ == "__main__":
     target = {"darwin": "macos", "win32": "windows", "linux": "linux"}[sys.platform]
     if target == "linux" and platform.machine() not in ("x86_64", "AMD64"):
-        sys.exit("The bundled Linux CLI is x86_64. Set FIGCRAFT_CLI to a compatible FigCraft 0.18.1 CLI.")
+        sys.exit("The bundled Linux CLI is x86_64. Set FIGCRAFT_CLI to a compatible FigCraft 0.19.0 CLI.")
     stage(target, ROOT / "engine")
