@@ -1,11 +1,74 @@
+diff --git a/apps/figcraft-cli/src/args.rs b/apps/figcraft-cli/src/args.rs
+index 966b21ff8..7feb026c0 100644
+--- a/apps/figcraft-cli/src/args.rs
++++ b/apps/figcraft-cli/src/args.rs
+@@ -241,6 +241,9 @@ pub struct McpArgs {
+     /// Never use the open app: a session without a window, confined to the automation roots
+     #[arg(long, conflicts_with = "attach")]
+     pub headless: bool,
++    /// Open this file within the automation roots and host it on a fresh loopback port before serving MCP
++    #[arg(long, value_name = "FILE", requires = "headless")]
++    pub review_host_file: Option<String>,
+     /// How long the attached app may take over each request, in seconds (1–600; default 60)
+     #[arg(long, value_name = "SECONDS", requires = "attach", value_parser = clap::value_parser!(u64).range(1..=600))]
+     pub timeout: Option<u64>,
+diff --git a/apps/figcraft-cli/src/lib.rs b/apps/figcraft-cli/src/lib.rs
+index 04d7a7adf..3f004ccec 100644
+--- a/apps/figcraft-cli/src/lib.rs
++++ b/apps/figcraft-cli/src/lib.rs
+@@ -177,7 +177,7 @@ enum McpPlan {
+     /// `--attach ADDR`: the app started with `--control`, its token read from the file it wrote.
+     Attach { addr: String, timeout: Option<std::time::Duration> },
+     /// No window: `--headless`, or the ArtCraft Launcher's switch doesn't let agents use FigCraft.
+-    Headless(figcraft_engine::file_access::Roots),
++    Headless(figcraft_engine::file_access::Roots, Option<String>),
+     /// The open window while the launcher's switch lets agents in, otherwise headless (#2740).
+     Live(live::Options),
+ }
+@@ -205,7 +205,7 @@ fn mcp_plan(a: &McpArgs, allowed: &dyn Fn() -> bool) -> CliResult<McpPlan> {
+                 consent: Box::new(live::launcher_allows),
+             }))
+         }
+-        _ => Ok(McpPlan::Headless(mcp_roots(&a.roots, &a.automation_allow_servers)?)),
++        _ => Ok(McpPlan::Headless(mcp_roots(&a.roots, &a.automation_allow_servers)?, a.review_host_file.clone())),
+     }
+ }
+
+@@ -223,7 +223,17 @@ fn mcp(plan: McpPlan, io: &mut Io) -> CliResult<i32> {
+             };
+             (Box::new(b), None)
+         }
+-        McpPlan::Headless(roots) => (Box::new(figcraft_mcp::Headless::new()), Some(roots)),
++        McpPlan::Headless(roots, host_file) => {
++            let mut backend = figcraft_mcp::Headless::new();
++            if let Some(path) = host_file {
++                let scoped = std::sync::Arc::new(roots.clone());
++                figcraft_engine::file_access::confined(Some(&scoped), || backend.session.execute("file.open", &json!({"path": path})))
++                    .map_err(|e| CliError::Failed(e.to_string()))?;
++                // This one listener is requested at process launch. MCP calls still run with their usual roots and network restrictions.
++                backend.session.execute("collab.host", &json!({"bind": "local", "port": 0})).map_err(|e| CliError::Failed(e.to_string()))?;
++            }
++            (Box::new(backend), Some(roots))
++        }
+         // Each route confines itself: the window by the app's own roots, a headless session by its folders.
+         McpPlan::Live(options) => (Box::new(live::LiveBackend::new(options)), None),
+     };
+@@ -382,6 +392,7 @@ mod mcp_roots_tests {
+         McpArgs {
+             attach: attach.map(str::to_string),
+             headless,
++            review_host_file: None,
+             timeout: None,
+             automation_allow_servers: Vec::new(),
+             roots: RootArgs { automation_read_root: own(read), automation_write_root: own(write) },
 diff --git a/crates/doc/src/lib.rs b/crates/doc/src/lib.rs
-index 6a0c2ae..6b68873 100644
+index 37b1e63e3..16361583d 100644
 --- a/crates/doc/src/lib.rs
 +++ b/crates/doc/src/lib.rs
-@@ -342,6 +342,15 @@ impl Document {
+@@ -360,6 +360,15 @@ impl Document {
          NodeId(self.next_id.next)
      }
- 
+
 +    /// A serialization-only copy using the peer-local fields of another snapshot.
 +    /// Its allocator and selected page never replace the live session's.
 +    pub fn for_peer_comparison(&self, next: u64, page: Option<NodeId>) -> Self {
@@ -19,7 +82,7 @@ index 6a0c2ae..6b68873 100644
      pub fn client_id(&self) -> u32 {
          self.next_id.client
 diff --git a/crates/engine/src/cmd/file.rs b/crates/engine/src/cmd/file.rs
-index 0ed12b8..774d37e 100644
+index f1d7ea45d..fce559d88 100644
 --- a/crates/engine/src/cmd/file.rs
 +++ b/crates/engine/src/cmd/file.rs
 @@ -99,14 +99,14 @@ pub fn specs() -> Vec<CommandSpec> {
@@ -40,12 +103,12 @@ index 0ed12b8..774d37e 100644
              save_as
          ),
 diff --git a/crates/engine/src/cmd/file/save.rs b/crates/engine/src/cmd/file/save.rs
-index 4b8939c..e05192b 100644
+index 38e68460d..01ea43d21 100644
 --- a/crates/engine/src/cmd/file/save.rs
 +++ b/crates/engine/src/cmd/file/save.rs
-@@ -204,6 +204,39 @@ pub(super) fn mark_saved(s: &mut Session, _: &Value) -> Result<Value> {
+@@ -239,6 +239,39 @@ pub(super) fn mark_saved(s: &mut Session, _: &Value) -> Result<Value> {
  }
- 
+
  pub(super) fn save(s: &mut Session, p: &Value) -> Result<Value> {
 +    if let Some(guest) = p.get("matchingSnapshot") {
 +        if p.as_object().is_none_or(|o| o.len() != 1) {
@@ -83,9 +146,9 @@ index 4b8939c..e05192b 100644
      if let Some(path) = string(p, "path") {
          return save_to(s, Some(path));
      }
-@@ -228,6 +261,30 @@ pub(super) fn save(s: &mut Session, p: &Value) -> Result<Value> {
+@@ -263,6 +296,30 @@ pub(super) fn save(s: &mut Session, p: &Value) -> Result<Value> {
  }
- 
+
  pub(super) fn save_as(s: &mut Session, p: &Value) -> Result<Value> {
 +    if let Some(prepare) = p.get("prepare") {
 +        s.prepared_save = None;
@@ -115,19 +178,19 @@ index 4b8939c..e05192b 100644
          Some(mut path) => {
              if ext(&path).is_empty() {
 diff --git a/crates/engine/src/lib.rs b/crates/engine/src/lib.rs
-index 3e213d0..55b0ef5 100644
+index 835c1ad6f..3048ceb08 100644
 --- a/crates/engine/src/lib.rs
 +++ b/crates/engine/src/lib.rs
-@@ -117,6 +117,7 @@ pub use view_state::ViewState;
+@@ -127,6 +127,7 @@ pub use view_state::ViewState;
  /// The editing session: open documents, the current tool, clipboard and prefs.
  pub struct Session {
      pub docs: Vec<DocState>,
 +    prepared_save: Option<(cmd::file::FileSnapshot, Vec<u8>)>,
      pub active: usize,
-     pub clipboard: Clipboard,
-     /// Edit ▸ Set default properties: what new shapes and text drawn with the tools take.
+     /// Explicit file-selection revision; command rollback restores it along with the selection.
+     document_selection_revision: u64,
 diff --git a/crates/engine/src/session/new.rs b/crates/engine/src/session/new.rs
-index f3b75b6..f6429f7 100644
+index b27f1ad8d..b412a765a 100644
 --- a/crates/engine/src/session/new.rs
 +++ b/crates/engine/src/session/new.rs
 @@ -12,6 +12,7 @@ impl Session {
@@ -136,13 +199,31 @@ index f3b75b6..f6429f7 100644
              docs: Vec::new(),
 +            prepared_save: None,
              active: 0,
+             document_selection_revision: 0,
              clipboard: Clipboard::default(),
-             default_props: Default::default(),
+diff --git a/crates/format/Cargo.toml b/crates/format/Cargo.toml
+index 9a6b9372d..7fa25d9af 100644
+--- a/crates/format/Cargo.toml
++++ b/crates/format/Cargo.toml
+@@ -9,6 +9,7 @@ description = "FigCraft native file format (.figcraft: zip of document.json + im
+ workspace = true
+
+ [dependencies]
++zip = { workspace = true }
+ figcraft-doc = { workspace = true }
+ figcraft-pathops = { workspace = true }
+ figcraft-layout = { workspace = true }
+@@ -37,5 +38,3 @@ craft-develop = { workspace = true }
+ craft-color-transform = { workspace = true }
+ craft-geom = { workspace = true }
+
+-[dev-dependencies]
+-zip = { workspace = true }
 diff --git a/crates/format/src/lib.rs b/crates/format/src/lib.rs
-index 3fb3049..e75d47c 100644
+index f635ce40a..42bd48e6e 100644
 --- a/crates/format/src/lib.rs
 +++ b/crates/format/src/lib.rs
-@@ -122,7 +122,53 @@ enum Snapshot {
+@@ -77,7 +77,42 @@ enum Snapshot {
      Doc(Arc<Document>),
      /// As read from a file: its `document.json`-style JSON, parsed on first use, and the images
      /// it uses.
@@ -159,8 +240,8 @@ index 3fb3049..e75d47c 100644
 +}
 +
 +impl StoredVersion {
-+    fn keep<R: Read + Seek>(source: &mut zip::ZipArchive<R>, name: &str, json: Vec<u8>) -> Self {
-+        if json.len() >= 64 * 1024
++    fn keep_packed<R: Read + Seek>(&mut self, source: &mut zip::ZipArchive<R>, name: &str) {
++        if let Self::Json(json) = self
 +            && let Ok(file) = source.by_name(name)
 +            && file.compression() == zip::CompressionMethod::Deflated
 +            && file.compressed_size() <= json.len() as u64 / 2
@@ -169,10 +250,9 @@ index 3fb3049..e75d47c 100644
 +            if pack.raw_copy_file_rename(file, "version.json").is_ok()
 +                && let Ok(bytes) = pack.finish()
 +            {
-+                return Self::Packed(Arc::new(bytes.into_inner()));
++                *self = Self::Packed(Arc::new(bytes.into_inner()));
 +            }
 +        }
-+        Self::Json(Arc::new(json))
 +    }
 +
 +    fn bytes(&self) -> Result<std::borrow::Cow<'_, [u8]>, FormatError> {
@@ -184,20 +264,10 @@ index 3fb3049..e75d47c 100644
 +            }
 +        }
 +    }
-+
-+    fn write<W: Write + Seek>(&self, z: &mut zip::ZipWriter<W>, name: &str) -> Result<(), FormatError> {
-+        match self {
-+            Self::Json(json) => put(z, name, json_options(), json),
-+            Self::Packed(packed) => {
-+                let mut from = zip::ZipArchive::new(std::io::Cursor::new(packed.as_slice())).map_err(io_err)?;
-+                z.raw_copy_file_rename(from.by_name("version.json").map_err(io_err)?, name).map_err(io_err)
-+            }
-+        }
-+    }
  }
- 
+
  impl Version {
-@@ -144,7 +190,8 @@ impl Version {
+@@ -99,7 +134,8 @@ impl Version {
          match &self.snapshot {
              Snapshot::Doc(d) => Ok(d.clone()),
              Snapshot::Stored { json, images } => {
@@ -206,11 +276,11 @@ index 3fb3049..e75d47c 100644
 +                let text = std::str::from_utf8(&bytes).map_err(|e| FormatError::Corrupt(e.to_string()))?;
                  let (mut doc, _) = from_json(text)?;
                  doc.images = images.clone();
-                 Ok(Arc::new(doc))
-@@ -581,6 +628,46 @@ pub fn save_bytes_with_versions(doc: &Document, thumbnail_png: Option<&[u8]>, ve
+                 restore_image_dimensions(text, &mut doc.images)?;
+@@ -524,6 +560,51 @@ pub fn save_bytes_with_versions(doc: &Document, thumbnail_png: Option<&[u8]>, ve
      save_bytes_with_history(doc, thumbnail_png, versions, &[])
  }
- 
+
 +/// Verify the common live guest snapshot against native file serialization before
 +/// encoding the host's history. Other archive layouts use the full archive comparison.
 +pub fn matches_live_snapshot(doc: &Document, bytes: &[u8]) -> Result<bool, FormatError> {
@@ -219,16 +289,21 @@ index 3fb3049..e75d47c 100644
 +        next_id: Option<u64>,
 +        current_page: Option<figcraft_doc::NodeId>,
 +    }
-+    let mut z = zip::ZipArchive::new(std::io::Cursor::new(bytes)).map_err(io_err)?;
++    let mut z =
++        craft_figcraft_format::Archive::open(bytes, craft_figcraft_format::ArchiveLimits { max_entries: u64::MAX, max_total_bytes: u64::MAX })
++            .map_err(io_err)?;
++    if z.has_duplicate_names() {
++        return Ok(false);
++    }
 +    let mut images = Vec::new();
-+    for name in z.file_names() {
-+        match name {
++    for name in z.names() {
++        match name.as_ref() {
 +            "document.json" | "thumbnail.png" => {}
 +            name if name.starts_with("images/") => images.push(name.to_owned()),
 +            _ => return Ok(false),
 +        }
 +    }
-+    let packed = z.by_name("document.json").map_err(io_err)?.compressed_size();
++    let packed = z.compressed_size("document.json").unwrap_or(0);
 +    let mut budget = Unpacked::new(MAX_UNPACKED);
 +    let guest = budget.read(&mut z, "document.json", document_limit(packed, bytes.len() as u64))?;
 +    let fields: PeerFields = serde_json::from_slice(&guest).map_err(io_err)?;
@@ -244,7 +319,7 @@ index 3fb3049..e75d47c 100644
 +    for name in images {
 +        let Some(image) = doc.images.get(&name["images/".len()..]) else { return Ok(false) };
 +        let size = image.bytes.len() as u64;
-+        if z.by_name(&name).map_err(io_err)?.size() != size || budget.read(&mut z, &name, size)? != *image.bytes {
++        if z.declared_size(&name) != Some(size) || budget.read(&mut z, &name, size)? != *image.bytes {
 +            return Ok(false);
 +        }
 +    }
@@ -254,16 +329,121 @@ index 3fb3049..e75d47c 100644
  /// Write a `.figcraft` archive with a version history (oldest first) and branches to bytes.
  pub fn save_bytes_with_history(
      doc: &Document,
-@@ -644,7 +731,7 @@ fn put_versions<W: Write + Seek>(z: &mut zip::ZipWriter<W>, dir: &str, versions:
+@@ -545,7 +626,8 @@ pub fn save_bytes_with_history(
+     if let Some(t) = thumbnail_png {
+         put(&mut z, "thumbnail.png", stored, t)?;
+     }
+-    put_versions(&mut z, "versions", versions)?;
++    let mut packed = Vec::new();
++    put_versions(&mut z, "versions", versions, &mut packed)?;
+     if !branches.is_empty() {
+         let mut ids = BTreeSet::new();
+         let mut index = Vec::with_capacity(branches.len());
+@@ -555,7 +637,7 @@ pub fn save_bytes_with_history(
+             }
+             put_json(&mut z, &format!("branches/{}/base.json", b.id), &b.base)?;
+             put_json(&mut z, &format!("branches/{}/head.json", b.id), &b.head)?;
+-            put_versions(&mut z, &format!("branches/{}/versions", b.id), &b.versions)?;
++            put_versions(&mut z, &format!("branches/{}/versions", b.id), &b.versions, &mut packed)?;
+             let images = |d: &Document| d.images.keys().cloned().collect::<Vec<String>>();
+             index.push(NativeBranchEntry {
+                 id: b.id.clone(),
+@@ -581,12 +663,28 @@ pub fn save_bytes_with_history(
+     if let Some(lib) = &doc.published {
+         library::write(&mut z, lib, &written)?;
+     }
+-    z.finish().map_err(io_err)
++    let bytes = z.finish().map_err(io_err)?;
++    if packed.is_empty() {
++        return Ok(bytes);
++    }
++    // The native writer handles the document and its indices. Append validated, already
++    // compressed version members without inflating the history on each save.
++    let mut archive = zip::ZipWriter::new_append(std::io::Cursor::new(bytes)).map_err(io_err)?;
++    for (name, data) in packed {
++        let mut source = zip::ZipArchive::new(std::io::Cursor::new(data)).map_err(io_err)?;
++        archive.raw_copy_file_rename(source.by_name("version.json").map_err(io_err)?, name).map_err(io_err)?;
++    }
++    Ok(archive.finish().map_err(io_err)?.into_inner())
+ }
+
+ /// Write version history `versions` (oldest first) under `dir`: `<dir>/index.json` and one
+ /// `<dir>/<id>.json` snapshot per version. Nothing when there are none.
+-fn put_versions(z: &mut craft_figcraft_format::ArchiveWriter, dir: &str, versions: &[Version]) -> Result<(), FormatError> {
++fn put_versions<'a>(
++    z: &mut craft_figcraft_format::ArchiveWriter,
++    dir: &str,
++    versions: &'a [Version],
++    packed: &mut Vec<(String, &'a [u8])>,
++) -> Result<(), FormatError> {
+     if versions.is_empty() {
+         return Ok(());
+     }
+@@ -599,7 +697,8 @@ fn put_versions(z: &mut craft_figcraft_format::ArchiveWriter, dir: &str, version
          let name = format!("{dir}/{}.json", v.id);
          match &v.snapshot {
              Snapshot::Doc(d) => put_json(z, &name, d)?,
--            Snapshot::Stored { json, .. } => put(z, &name, json_options(), json)?,
-+            Snapshot::Stored { json, .. } => json.write(z, &name)?,
+-            Snapshot::Stored { json, .. } => put(z, &name, craft_figcraft_format::Compression::Level(3), json)?,
++            Snapshot::Stored { json: StoredVersion::Json(data), .. } => put(z, &name, craft_figcraft_format::Compression::Level(3), data)?,
++            Snapshot::Stored { json: StoredVersion::Packed(data), .. } => packed.push((name, data.as_slice())),
          }
-         let images: Vec<&String> = v.images().keys().collect();
-         let mut entry = json!({"id": v.id, "name": v.name, "description": v.description, "time": v.time, "images": images});
-@@ -914,7 +1001,8 @@ fn read_versions<R: Read + Seek>(
+         index.push(NativeVersionEntry {
+             id: v.id.clone(),
+@@ -625,7 +724,6 @@ pub fn load_bytes(bytes: &[u8]) -> Result<(Document, Vec<String>), FormatError>
+ }
+
+ /// Read a member from a foreign ZIP archive, refusing entries larger than `limit`.
+-#[cfg(test)]
+ pub(crate) fn read_member<R: Read + std::io::Seek>(z: &mut zip::ZipArchive<R>, name: &str, limit: u64) -> Result<Vec<u8>, FormatError> {
+     let f = z.by_name(name).map_err(|e| FormatError::Corrupt(format!("{name}: {e}")))?;
+     if f.size() > limit {
+@@ -663,10 +761,24 @@ pub(crate) fn load_limited(bytes: &[u8], budget: ImageBudget, total: u64) -> Res
+     let mut z =
+         craft_figcraft_format::Archive::open(bytes, craft_figcraft_format::ArchiveLimits { max_entries: u64::MAX, max_total_bytes: u64::MAX })
+             .map_err(|e| FormatError::Corrupt(e.to_string()))?;
+-    load_archive(&mut z, budget, total, bytes.len() as u64)
++    let mut raw = None;
++    load_archive(&mut z, budget, total, bytes.len() as u64, &mut |name, json| {
++        let large = json.len() >= 64 * 1024;
++        let mut stored = StoredVersion::Json(Arc::new(json));
++        if large && let Some(source) = raw.get_or_insert_with(|| zip::ZipArchive::new(std::io::Cursor::new(bytes)).ok()) {
++            stored.keep_packed(source, name);
++        }
++        stored
++    })
+ }
+
+-fn load_archive(z: &mut impl craft_figcraft_format::NativeArchive, budget: ImageBudget, total: u64, archive_len: u64) -> Result<Loaded, FormatError> {
++fn load_archive(
++    z: &mut impl craft_figcraft_format::NativeArchive,
++    budget: ImageBudget,
++    total: u64,
++    archive_len: u64,
++    store_version: &mut impl FnMut(&str, Vec<u8>) -> StoredVersion,
++) -> Result<Loaded, FormatError> {
+     let packed = z.compressed_size("document.json").unwrap_or(0);
+     let limit = document_limit(packed, archive_len);
+     let mut unpacked = Unpacked::new(total);
+@@ -680,8 +792,8 @@ fn load_archive(z: &mut impl craft_figcraft_format::NativeArchive, budget: Image
+         Err(e) => issues.push(format!("the published library was skipped: {e}")),
+     }
+     let mut budget = MAX_VERSION_BYTES;
+-    let versions = read_versions(z, "versions", &images, &mut issues, &mut budget, &mut unpacked);
+-    let branches = read_branches(z, &images, &mut issues, &mut unpacked);
++    let versions = read_versions(z, "versions", &images, &mut issues, &mut budget, &mut unpacked, store_version);
++    let branches = read_branches(z, &images, &mut issues, &mut unpacked, store_version);
+     // Images only the version history or branches use stay with them.
+     let branch_images =
+         branches.iter().flat_map(|b| b.base.images.keys().chain(b.head.images.keys()).chain(b.versions.iter().flat_map(|v| v.images().keys())));
+@@ -809,6 +921,7 @@ fn read_versions(
+     issues: &mut Vec<String>,
+     budget: &mut u64,
+     unpacked: &mut Unpacked,
++    store_version: &mut impl FnMut(&str, Vec<u8>) -> StoredVersion,
+ ) -> Vec<Version> {
+     let index_name = format!("{dir}/index.json");
+     if !z.contains(&index_name) {
+@@ -835,7 +948,8 @@ fn read_versions(
              issues.push("a version with an invalid id was skipped".into());
              continue;
          }
@@ -273,17 +453,43 @@ index 3fb3049..e75d47c 100644
              Ok(j) => j,
              Err(err) => {
                  issues.push(format!("version `{id}` was skipped: {err}"));
-@@ -937,7 +1025,7 @@ fn read_versions<R: Read + Seek>(
-             description: text("description", MAX_VERSION_DESCRIPTION),
-             time: e.get("time").and_then(Value::as_u64).unwrap_or(0),
-             auto: e.get("auto").and_then(Value::as_bool).unwrap_or(false),
+@@ -850,7 +964,7 @@ fn read_versions(
+             description: clip(&e.description, MAX_VERSION_DESCRIPTION),
+             time: e.time,
+             auto: e.auto,
 -            snapshot: Snapshot::Stored { json: Arc::new(json), images },
-+            snapshot: Snapshot::Stored { json: StoredVersion::keep(z, &member, json), images },
++            snapshot: Snapshot::Stored { json: store_version(&member, json), images },
          });
      }
      out
+@@ -863,6 +977,7 @@ fn read_branches(
+     images: &BTreeMap<String, ImageData>,
+     issues: &mut Vec<String>,
+     unpacked: &mut Unpacked,
++    store_version: &mut impl FnMut(&str, Vec<u8>) -> StoredVersion,
+ ) -> Vec<Branch> {
+     if !z.contains(BRANCH_INDEX) {
+         return Vec::new();
+@@ -915,7 +1030,7 @@ fn read_branches(
+                 NativeBranchState::Merged => BranchState::Merged,
+                 NativeBranchState::Archived => BranchState::Archived,
+             },
+-            versions: read_versions(z, &format!("branches/{id}/versions"), images, issues, &mut budget, unpacked),
++            versions: read_versions(z, &format!("branches/{id}/versions"), images, issues, &mut budget, unpacked, store_version),
+             base,
+             head,
+         });
+@@ -1000,7 +1115,7 @@ pub fn load_file(path: &std::path::Path) -> Result<(Document, Vec<String>), Form
+         return load_bytes(&bytes);
+     }
+     let mut archive = craft_figcraft_format::SeekArchive::open(file, u64::MAX).map_err(|e| FormatError::Corrupt(e.to_string()))?;
+-    let loaded = load_archive(&mut archive, IMAGE_BUDGET, MAX_UNPACKED, archive_len)?;
++    let loaded = load_archive(&mut archive, IMAGE_BUDGET, MAX_UNPACKED, archive_len, &mut |_, json| StoredVersion::Json(Arc::new(json)))?;
+     Ok((loaded.doc, loaded.issues))
+ }
+
 diff --git a/crates/format/src/version_tests.rs b/crates/format/src/version_tests.rs
-index 0fbf8ca..7f1fbd6 100644
+index 0fbf8cafd..7f1fbd682 100644
 --- a/crates/format/src/version_tests.rs
 +++ b/crates/format/src/version_tests.rs
 @@ -150,3 +150,33 @@ fn saving_refuses_bad_version_ids() {

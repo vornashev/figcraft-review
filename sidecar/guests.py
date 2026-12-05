@@ -10,10 +10,11 @@ import subprocess
 import sys
 import threading
 import time
+from urllib.parse import parse_qs, urlsplit, urlunsplit
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "agent"))
 from desktop import NO_WINDOW  # noqa: E402
-from fc import FC, _cli  # noqa: E402
+from fc import FC, headless_cli  # noqa: E402
 from texts import tr  # noqa: E402
 
 
@@ -40,6 +41,20 @@ def host_link(fc, path):
     return link
 
 
+def invite_server(link):
+    """Only the server endpoint goes on the command line. The invite token travels over stdin."""
+    endpoint = urlsplit(link)
+    if endpoint.scheme == "figcraft":
+        query = parse_qs(endpoint.query)
+        if "server" in query:
+            endpoint = urlsplit(query["server"][0])
+        elif "host" in query:
+            endpoint = urlsplit("ws://" + query["host"][0])
+    if endpoint.scheme not in ("ws", "wss") or not endpoint.hostname or endpoint.username is not None or endpoint.password is not None:
+        raise ValueError("Invalid FigCraft session endpoint")
+    return urlunsplit((endpoint.scheme, endpoint.netloc, endpoint.path, "", ""))
+
+
 class Guest(FC):
     """A headless FigCraft in the live session of one file; FC's helpers act on that file."""
 
@@ -47,29 +62,32 @@ class Guest(FC):
         self.path, self.link, self.name = path, link, name or tr("Агент")
         self.lock = threading.Lock()
         self.used = time.time()
-        self.p = subprocess.Popen(_cli() + ["mcp"], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+        self.p = subprocess.Popen(headless_cli(path, server=invite_server(link)), stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                                   stderr=subprocess.DEVNULL, text=True, encoding="utf-8", bufsize=1, **NO_WINDOW)
         self.n = 0
         self.document = None
         # the name the agent's comments are signed with ("<name> (agent)"), as its cursor is named
-        self.init = self.rpc("initialize", {"protocolVersion": "2025-06-18", "capabilities": {},
-                                            "clientInfo": {"name": name, "version": "1"}})
-        self._send({"jsonrpc": "2.0", "method": "notifications/initialized"})
         try:
-            self.cmd("pref.userName", name=name)  # what the designer sees on the agent's cursor
-        except RuntimeError:
-            pass
-        self.cmd("collab.join", link=link)
-        # Fast ramp: local WebSocket joins settle in ~20-40ms; keeps the same ~20s overall timeout.
-        for delay in ([0.02] * 10 + [0.05] * 10 + [0.2] * 95):
-            peers = self.cmd("collab.peers")
-            if peers.get("status") == "live":
-                return
-            if peers.get("status") == "failed":
-                break
-            time.sleep(delay)
-        self.close()
-        raise RuntimeError(tr("не подключился к файлу: {why}", why=peers.get("reason") or peers.get("status")))
+            self.init = self.rpc("initialize", {"protocolVersion": "2025-06-18", "capabilities": {},
+                                                "clientInfo": {"name": name, "version": "1"}})
+            self._send({"jsonrpc": "2.0", "method": "notifications/initialized"})
+            try:
+                self.cmd("pref.userName", name=name)  # what the designer sees on the agent's cursor
+            except RuntimeError:
+                pass
+            self.cmd("collab.join", link=link)
+            # Fast ramp: local WebSocket joins settle in ~20-40ms; keeps the same ~20s overall timeout.
+            for delay in ([0.02] * 10 + [0.05] * 10 + [0.2] * 95):
+                peers = self.cmd("collab.peers")
+                if peers.get("status") == "live":
+                    return
+                if peers.get("status") == "failed":
+                    break
+                time.sleep(delay)
+            raise RuntimeError(tr("не подключился к файлу: {why}", why=peers.get("reason") or peers.get("status")))
+        except BaseException:
+            self.close()
+            raise
 
     def live(self):
         if self.p.poll() is not None:

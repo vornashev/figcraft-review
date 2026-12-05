@@ -23,6 +23,6 @@ The Windows and macOS installers carry a Python runtime from [python-build-stand
 
 The chat page (`sidecar/web`) bundles React and React DOM (MIT), `@mdi/js` (Apache-2.0), and Golos Text and JetBrains Mono (OFL-1.1) from Fontsource. The plugin links [figcraft-plugin-sdk](https://github.com/storytold/figcraft).
 
-The chat and the agent's vector icon catalog use Lucide 1.80.0. The distribution includes the ISC and Feather MIT notices in [the Lucide license](docs/LICENSE-lucide.txt).
+The chat and the agent's vector icon catalog use Lucide 1.88.0. The distribution includes the ISC and Feather MIT notices in [the Lucide license](docs/LICENSE-lucide.txt).
 
-Release bundles include the FigCraft 0.18.1 CLI (Apache-2.0), built with Review’s [prepared-save patch](packaging/figcraft-prepared-save.patch), and the web engine from the same revision with Review’s [canvas motion patch](packaging/figcraft-canvas-motion.patch). Its shell and notices come from the [upstream release](https://github.com/storytold/figcraft/releases/tag/v0.18.1). The engine directory includes both patches. The native and web distributions include their accompanying licenses and notices.
+Release bundles include the FigCraft 0.19.0 CLI (Apache-2.0), built with Review’s [prepared-save patch](packaging/figcraft-prepared-save.patch), and the web engine from the same revision with Review’s [canvas motion patch](packaging/figcraft-canvas-motion.patch). Its shell and notices come from the [upstream release](https://github.com/storytold/figcraft/releases/tag/v0.19.0). The engine directory includes both patches. The native and web distributions include their accompanying licenses and notices.

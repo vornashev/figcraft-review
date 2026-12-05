@@ -84,7 +84,7 @@ class Collections(unittest.TestCase):
         self.assertEqual(parsed["border"], "1px solid rgba(255,255,255,0.3)")
         self.assertEqual(parsed["font-family"], "Arial, sans-serif")
 
-    @unittest.skipUnless((ROOT / "sidecar/web/node_modules/typescript").is_dir(), "needs npm --prefix sidecar/web ci")
+    @unittest.skipUnless((ROOT / "sidecar/web/node_modules/@babel/parser").is_dir(), "needs npm --prefix sidecar/web ci")
     def test_preset_reader_accepts_data_and_rejects_expressions(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "presets.ts"

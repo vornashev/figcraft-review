@@ -10,7 +10,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 PATCH = ROOT / "packaging" / "figcraft-prepared-save.patch"
-ENGINE_REV = "4acc293c2ec941ac1400837ee7e3ab51780399f8"
+ENGINE_REV = "929ccc1e7596bedc6f93b7b1496ec045648ecfc7"
 FONTS_REV = "37827adc41fd165f9a9234ac40f94dbad353aa69"
 
 

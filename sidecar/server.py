@@ -3474,9 +3474,9 @@ class ProjectApp(App):
         self.supports_matching_snapshot = True
         self.last_used = time.monotonic()
         self.port = owner.port
-        self.fc = FC(file=path, name="FigCraft Review")
+        self.fc = FC(file=path, name="FigCraft Review", host=True)
         try:
-            self.session = self.fc.cmd("collab.host", bind="local", port=0)
+            self.session = self.fc.local_session
             self.doc, self.page, _ = self.snapshot(self.fc)
             self.doc["path"] = path
         except BaseException:

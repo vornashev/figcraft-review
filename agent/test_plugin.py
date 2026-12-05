@@ -4,9 +4,11 @@ Needs FIGCRAFT_TEST_FILE (a .figcraft to copy) and the module built:
 cargo build --release --target wasm32-unknown-unknown
 """
 import os
+import shutil
 import sys
 import tempfile
 import unittest
+from pathlib import Path
 from unittest.mock import patch
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -21,8 +23,13 @@ WASM = os.path.join(ROOT, "target/wasm32-unknown-unknown/release/figcraft_review
 @unittest.skipUnless(os.environ.get("FIGCRAFT_TEST_FILE") and os.path.exists(WASM), "set FIGCRAFT_TEST_FILE and build the plugin")
 class Plugin(unittest.TestCase):
     def setUp(self):
-        self.fc = open_review_copy(self.enterContext(tempfile.TemporaryDirectory()), self)
-        self.fc.cmd("plugin.import", path=ROOT)
+        folder = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        module = folder / os.path.relpath(WASM, ROOT)
+        module.parent.mkdir(parents=True)
+        shutil.copyfile(WASM, module)
+        shutil.copyfile(Path(ROOT) / "figcraft-plugin.json", folder / "figcraft-plugin.json")
+        self.fc = open_review_copy(folder, self)
+        self.fc.cmd("plugin.import", path=str(folder))
         self.language("ru")  # the plugin's setting outlives a run: start from Russian, the texts below
 
     def run_command(self, _id, **params):
